@@ -542,14 +542,20 @@ platform.} The double-difference model is outside the scope of this paper.
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
 
-% TODO: Hakemin açık kalan küçük düzeltmeleri: (1) üç uydunun PRN numaraları ve
-%       efemeris kaynağı (Tablo II), (2) TLE satırları (NORAD 25544) ve yayılım
-%       modeli (SGP4), (3) üç uydunun hangi kuralla seçildiği, (4) örnekte
-%       kullanılan R_EB.
-To provide a realistic geometry, a kinematic scenario is initialized at
-02:15:22 UTC on November 17, 2024, using the ISS (Zarya) TLE epoch. The ECEF
-position of the ISS Zarya reference center at this epoch is given in
-Table~\ref{tab:zarya}.
+% KISMEN ÇÖZÜLDÜ (12 Ara 2026):
+%       (2) TLE ve SGP4 eklendi; zaman etiketi epok+5sa olarak düzeltildi.
+%       (4) R_EB (eq:rex) olarak basıldı.
+%       AÇIK (1) ve (3): Tablo II'deki üç uydunun yarıçapları 5 m içinde eşit
+%       (26559.710/715/713 km), yani konumlar gerçek efemeristen değil, nominal
+%       GPS yarıçaplı bir küre üzerine yerleştirilmiş. Bu haliyle PRN numarası
+%       ve efemeris kaynağı verilemez ve lookangles cümlesi tutarsız.
+%       KARAR: Tablo II gerçek efemerisle yeniden üretilecek; sonra Tablo III,
+%       IV, VI, VII de yenilenecek ve PRN'ler ile kaynak buraya yazılacak.
+To provide a realistic geometry, a kinematic scenario is built from the ISS
+(Zarya) two-line element set (NORAD 25544) with epoch 02:15:22 UTC on
+November 17, 2024, and propagated with SGP4 to \rev{07:15:22 UTC, five hours
+after the epoch}. The ECEF position of the ISS Zarya reference center at
+\rev{that time} is given in Table~\ref{tab:zarya}.
 
 \begin{table}[!t]
 \caption{Absolute ECEF Position of the ISS Zarya Center}
@@ -568,12 +574,22 @@ ISS (Zarya) & $+2.7698\times10^{6}$ & $-6.1860\times10^{6}$ & $-0.4484\times10^{
 Satellite visibility was computed with the MATLAB \texttt{lookangles} function
 using a $0^\circ$ mask. Three satellites are selected from the visible set. At
 the ISS position their elevations (geocentric vertical approximation) are
-$11.4^\circ$, $39.7^\circ$ and $43.0^\circ$, so a $10^\circ$ mask would select
-the same satellites. The body-frame antenna positions are
+\rev{$39.7^\circ$, $43.0^\circ$ and $11.4^\circ$ for $S_1$, $S_2$ and $S_3$},
+so a $10^\circ$ mask would select the same satellites. The body-frame antenna positions are
 $\mathbf{A}_{1,b}=[0,0,0]^{\top}$, $\mathbf{A}_{2,b}=[1,0,0]^{\top}$,
 $\mathbf{A}_{3,b}=[0,1,0]^{\top}$, and $\mathbf{A}_{4,b}=[0,0,1]^{\top}$
-(meters). The ECEF positions of the three satellites are listed in
-Table~\ref{tab:sats}.
+(meters). \rev{The attitude used in the example is the $3(5^\circ)$--$1(7^\circ)$--$3(2^\circ)$
+sequence, i.e.
+\begin{equation}
+\mathbf{R}_{EB}=\begin{bmatrix}
+ 0.9888 & -0.0829 &  0.1244\\
+ 0.0865 &  0.9960 & -0.0242\\
+-0.1219 &  0.0346 &  0.9919
+\end{bmatrix},
+\label{eq:rex}
+\end{equation}
+with $\det\mathbf{R}_{EB}=+1$ to twelve digits.} The ECEF positions of the
+three satellites are listed in Table~\ref{tab:sats}.
 
 \begin{table}[!t]
 \caption{ECEF Position Components of the Tracked GPS Satellites}
@@ -646,10 +662,10 @@ absolute carrier counts do not.
 Antenna & $S_1$ & $S_2$ & $S_3$\\
 \midrule
 $A_2$ & \rev{$-2.3069$} & \rev{$0.1221$} & \rev{$-1.7601$}\\
-$A_3$ & \rev{$-4.3584$} & \rev{$-3.7785$} & \rev{$-1.7559$}\\
+$A_3$ & \rev{$-4.3584$} & \rev{$-3.7825$} & \rev{$-1.7559$}\\
 $A_4$ & \rev{$1.8161$} & \rev{$-3.6460$} & \rev{$-4.6297$}\\
 \midrule
-\rev{$\|\mathbf{B}^{\top}\mathbf{s}_j\|$} (m) & $1.0001$ & $0.9995$ & $1.0001$\\
+\rev{$\|\mathbf{B}^{\top}\mathbf{s}_j\|$} (m) & \rev{$1.0000$} & \rev{$1.0000$} & \rev{$1.0000$}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -657,9 +673,13 @@ $A_4$ & \rev{$1.8161$} & \rev{$-3.6460$} & \rev{$-4.6297$}\\
 \rev{For each satellite, the last row gives
 $\lambda\,\|[y_{j1}\ y_{j2}\ y_{j3}]\|=\|\mathbf{B}^{\top}\mathbf{s}_j\|$, which
 equals $L$ for every unit vector $\mathbf{s}_j$ when
-$\mathbf{B}=L\,\mathbf{R}_{EB}$ is a scaled rotation. Values close to 1~m for
-all three satellites therefore confirm both the baseline length and the mutual
-orthogonality of the simulated array.} The SDs in the table are used only for
+$\mathbf{B}=L\,\mathbf{R}_{EB}$ is a scaled rotation. This is a necessary
+condition, not a sufficient one: three directions constrain only three of the
+six degrees of freedom of $\mathbf{B}\mathbf{B}^{\top}$, through
+$\mathbf{s}_j^{\top}(\mathbf{B}\mathbf{B}^{\top})\mathbf{s}_j=L^{2}$. The
+values confirm that the simulated single differences are consistent with a
+scaled rotation and with the far-field linear model, whose own error is
+$2.5\times10^{-8}$~m for this geometry.} The SDs in the table are used only for
 this consistency check; the Monte Carlo study in Section~\ref{sec:mc} is
 independent of them.
 
@@ -717,11 +737,15 @@ $e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$ over the three baselines}.
 The $N=300$ results were produced in MATLAB and reproduced exactly by an
 independent Python implementation on the same stored noise. The longer runs and
 the geometry study below use the Python implementation. \rev{Execution times
-are reported in Section~\ref{sec:timing}.}
+are reported in Section~\ref{sec:timing}. At $\sigma_m=0$ the covariance
+$\boldsymbol{\Sigma}_b$ vanishes and $T$ is undefined, so that row is computed
+with a covariance scale floored at $10^{-7}$~m; the reported $\bar{T}$ there is
+a numerical residual and not a test statistic.}
 
-% TODO: sigma_m = 0 satırında Sigma_b = 0 olur ve T tanımsızdır. Testte hangi
-%       sigma'nın varsayıldığını belirtin (ör. 1e-6 m tabanı) ya da satırı
-%       kaldırın.
+% ÇÖZÜLDÜ (12 Ara 2026): Kod sm = max(sigma_mm,1e-4)*1e-3 kullanıyor, yani
+%       sigma_m = 0'da kovaryans ölçeği 1e-7 m (0.1 mikrometre). Bu, Bölüm
+%       II-E'deki uzunluk ön-filtresinin 1e-6 m tabanından FARKLI bir sayıdır;
+%       ikisi karıştırılmamalı. Aşağıdaki cümle eklendi.
 \begin{table}[!t]
 \caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
 $\alpha=0.001$)}
@@ -776,8 +800,8 @@ Section~\ref{sec:longrun}.}
 
 \textit{Filter audit.} The true integer triple is retained by the feasibility
 bound and by the $4\sigma$ length pre-filter in every trial at every noise
-level. Feasible grid points number 1100--1210 per baseline, below the bound of
-$11^3=1331$. At 1~mm noise about half of the length-consistent triples are
+level. Feasible grid points number 1100--1210 per baseline \rev{at 1~mm noise,
+rising to 1146--1325 at 3~mm}, below the bound of $11^3=1331$. At 1~mm noise about half of the length-consistent triples are
 rejected by the $\det\mathbf{B}<0$ test, since reflections also satisfy
 $\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$. The determinant test is
 therefore required in addition to the orthonormality statistic. The true triple
@@ -857,7 +881,7 @@ in 9 of 30 geometries at $0^\circ$ and in 12 of 30 at $10^\circ$. The median
 baseline error grows with \rev{$\mathrm{DOP}_b$ (correlation 0.99--1.00), as
 expected from $\mathrm{E}[e^2]=2\sigma_m^2\tr(\mathbf{P})$; geometry therefore}
 governs accuracy as strongly as noise does. The ISS geometry of
-Section~\ref{sec:iss}, with 100\% correct fixes and a 7.8~mm median error at
+Section~\ref{sec:iss}, with 100\% correct fixes and a \rev{7.65}~mm median error at
 2~mm, is a favorable case within this set.
 
 \subsection{Effect of Receiver Channel Bias}
