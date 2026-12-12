@@ -28,6 +28,18 @@
 
 clear; clc;
 
+%% ---- Yol kurulumu ----
+% Betik code/matlab/ altinda, veri code/data/ altinda. Hangi klasorden
+% calistirilirsa calistirilsin veriyi bulsun diye yollar betigin kendi
+% konumuna gore cozuluyor.
+thisDir = fileparts(mfilename('fullpath'));
+if isempty(thisDir), thisDir = pwd; end
+dataDir = fullfile(thisDir, '..', 'data');
+outDir  = fullfile(thisDir, '..', 'output');
+if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
+addpath(dataDir);
+
+
 %% ---------------- Settings ----------------
 cfg.L             = 1.0;                                % baseline length [m]
 cfg.lambda        = 299792458/1575.42e6;  % GPS L1 wavelength [m]
@@ -41,6 +53,7 @@ cfg.dof           = 6;                                  % 3 norm + 3 orthogonali
 cfg.thr           = 2*gammaincinv(1 - cfg.alpha, cfg.dof/2);  % chi2_6 quantile (base MATLAB)
 cfg.pairs         = [1 1; 1 2; 1 3; 2 2; 2 3; 3 3];     % indices of vech(.) entries
 cfg.seed          = 1;                                  % reset per case (reproducible)
+cfg.dataDir       = '';                                 % asagida doldurulur
 
 % Channel bias cases (bias in cycles, one value per baseline)
 none_case = mkcase('ideal (no bias)',           'none',    zeros(3,1), false, 0);
@@ -54,7 +67,8 @@ cfg.bias_cases = [ ...
     mkcase('uniform, calibrated, res 0.001 cyc','uniform', zeros(3,1),              true,  0.001)];
 
 %% ---------------- Geometry ----------------
-load('sat.mat');                          % BE, ecefpos, s1e, s2e, s3e
+cfg.dataDir = dataDir;
+load(fullfile(dataDir,'sat.mat'));                          % BE, ecefpos, s1e, s2e, s3e
 geo.B0 = ecefpos(:);                      % receiver centre, ECEF [m] (assumed known)
 S      = [s1e(:)'; s2e(:)'; s3e(:)'];     % satellite ECEF positions, one per row [m]
 D      = S - geo.B0';                     % receiver-to-satellite vectors
@@ -156,7 +170,7 @@ sm      = max(sigma_mm, 1e-4)*1e-3;       % covariance scale [m]; floor avoids s
 rng(cfg.seed);                            % same random stream for each case
 % Cross-check option: if noise_s<sigma>.mat exists (variable E, 3x4xN, standard normal),
 % use it instead of randn so that MATLAB and Python see identical noise.
-noiseFile = sprintf('noise_s%g.mat', sigma_mm);
+noiseFile = fullfile(cfg.dataDir, sprintf('noise_s%g.mat', sigma_mm));
 if isfile(noiseFile)
     tmpE = load(noiseFile); E = tmpE.E;
 else

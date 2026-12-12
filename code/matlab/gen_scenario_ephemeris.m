@@ -36,8 +36,20 @@
 
 clear; clc;
 
+%% ---- Yol kurulumu ----
+% Betik code/matlab/ altinda, veri code/data/ altinda. Hangi klasorden
+% calistirilirsa calistirilsin veriyi bulsun diye yollar betigin kendi
+% konumuna gore cozuluyor.
+thisDir = fileparts(mfilename('fullpath'));
+if isempty(thisDir), thisDir = pwd; end
+dataDir = fullfile(thisDir, '..', 'data');
+outDir  = fullfile(thisDir, '..', 'output');
+if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
+addpath(dataDir);
+
+
 %% ---- Zaman ----
-tle     = "zarya.tle";
+tle     = fullfile(dataDir, "zarya.tle");
 tleData = tleread(tle);
 epoch   = tleData.Epoch;              % 2024-11-17 02:15:22.521 UTC
 
@@ -58,7 +70,7 @@ fprintf('  X = %+.4e  Y = %+.4e  Z = %+.4e m\n', ecefpos);
 fprintf('  Tablo I    : +2.7698e+06  -6.1860e+06  -4.4840e+05 m\n');
 
 %% ---- GPS uyduları: GERÇEK almanak ----
-almFile = "322.alm";
+almFile = fullfile(dataDir, "322.alm");
 if ~isfile(almFile)
     doy = day(stopTime, 'dayofyear');
     url = sprintf(['https://www.navcen.uscg.gov/sites/default/files/gps/' ...
@@ -116,7 +128,7 @@ gen_alm    = almFile;
 frame      = 'ECEF (WGS84), SGP4 via satelliteScenario';
 sat_prn    = prn;
 
-save('sat.mat', 's1e','s2e','s3e','ecefpos','BE', ...
+save(fullfile(dataDir,'sat.mat'), 's1e','s2e','s3e','ecefpos','BE', ...
      'gen_time','gen_script','gen_alm','frame','sat_prn');
 fprintf('\nsat.mat kaydedildi (kaynak bilgisiyle birlikte).\n');
 

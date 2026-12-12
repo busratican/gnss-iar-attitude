@@ -21,15 +21,24 @@ Yayımlanmamış çalışma. Depo **private**.
 ## Çalıştırma sırası
 
 ```matlab
-% 1. Senaryoyu üret (sat.mat yazar). MATLAB gerekir.
-run code/matlab/gen_scenario.mlx
+% 1. Senaryoyu üret (code/data/sat.mat yazar). MATLAB gerekir.
+%    Almanağı kendisi indirir; gerçek PRN numaraları verir.
+run code/matlab/gen_scenario_ephemeris.m   % Tablo I, II, III, IV
 
 % 2. Ana yöntem: gürültü taraması + kanal yanlılığı çalışması
-run code/matlab/gnss_sd_joint_ia.m        % Tablo VI, VII, X
+run code/matlab/gnss_sd_joint_ia.m         % Tablo VI, VII, X
 
 % 3. Karşılaştırmalar ve zamanlama
-run code/matlab/gnss_comparisons.m        % Tablo XI, Bölüm IV-C, IV-D
+run code/matlab/gnss_comparisons.m         % Tablo XI, Bölüm IV-C, IV-D
 ```
+
+Üç betik de yollarını kendi konumlarına göre çözer (`mfilename('fullpath')`),
+bu yüzden hangi klasörden çalıştırıldıkları fark etmez. Veriyi
+`code/data/`'dan okur, çıktıyı `code/output/`'a yazarlar.
+
+`gen_scenario.mlx` eski sürümdür: `gnssconstellation`'ı navigasyon verisi
+vermeden çağırdığı için ideal takımyıldız modeli kullanır (bütün uydular aynı
+nominal yarıçapta, PRN yok). Karşılaştırma için duruyor.
 
 **Toolbox gereksinimi:** `gen_scenario.mlx` Satellite Communications, Navigation
 ve Aerospace toolbox'larını kullanır (`tleread`, `satelliteScenario`,

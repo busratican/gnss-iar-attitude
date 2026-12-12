@@ -19,6 +19,18 @@
 
 clear; clc;
 
+%% ---- Yol kurulumu ----
+% Betik code/matlab/ altinda, veri code/data/ altinda. Hangi klasorden
+% calistirilirsa calistirilsin veriyi bulsun diye yollar betigin kendi
+% konumuna gore cozuluyor.
+thisDir = fileparts(mfilename('fullpath'));
+if isempty(thisDir), thisDir = pwd; end
+dataDir = fullfile(thisDir, '..', 'data');
+outDir  = fullfile(thisDir, '..', 'output');
+if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
+addpath(dataDir);
+
+
 %% ---------------- Settings ----------------
 cfg.L             = 1.0;                       % baseline length [m]
 cfg.lambda        = 299792458/1575.42e6;       % GPS L1 wavelength [m]
@@ -42,7 +54,7 @@ cfg.N_sun         = 300;                       % epochs for comparator D
 cfg.seed          = 1;
 
 %% ---------------- Geometry (same as gnss_sd_joint_ia_v3_crosscheck.m) ----------------
-load('sat.mat');                               % BE, ecefpos, s1e, s2e, s3e
+load(fullfile(dataDir,'sat.mat'));                               % BE, ecefpos, s1e, s2e, s3e
 geo.B0 = ecefpos(:);
 S      = [s1e(:)'; s2e(:)'; s3e(:)'];
 D      = S - geo.B0';
@@ -83,7 +95,7 @@ for si = 1:numel(cfg.sigma_list_mm)
     sig = cfg.sigma_list_mm(si);
     sm  = sig*1e-3;
     sig_phi = sm/cfg.lambda;
-    E   = load(sprintf('noise_s%d.mat', sig)); E = E.E;
+    E   = load(fullfile(dataDir, sprintf('noise_s%d.mat', sig))); E = E.E;
     Sg6 = cell(1,1); %#ok<NASGU>
     cntA = struct('ok_full',0,'ok_pruned',0,'same',0,'n_full',0,'n_pruned',0, ...
                   'ok_L1',0,'ok_L2',0,'n_det',0,'n_pass',0,'n_unique',0, ...
@@ -218,7 +230,7 @@ for pi_ = 1:numel(cfg.prior_deg)
         sig = cfg.sigma_list_mm(si);
         sm  = sig*1e-3;
         sig_phi = sm/cfg.lambda;
-        E   = load(sprintf('noise_s%d.mat', sig)); E = E.E;
+        E   = load(fullfile(dataDir, sprintf('noise_s%d.mat', sig))); E = E.E;
         Q   = sig_phi^2*kron(eye(3), cfg.Pm);       % row-major 9-vector covariance (cycles)
             Lq  = chol(Q, 'lower');
         okc = 0; tt = 0;
@@ -248,7 +260,8 @@ for pi_ = 1:numel(cfg.prior_deg)
     end
 end
 
-save('gnss_comparisons_results.mat', 'R', 'cfg');
+if ~isfolder(outDir), mkdir(outDir); end
+save(fullfile(outDir,'gnss_comparisons_results.mat'), 'R', 'cfg');
 fprintf('\nSaved gnss_comparisons_results.mat\n');
 
 %% ======================================================================
