@@ -14,9 +14,21 @@
 % gösterir. Ayrıca ideal model PRN numarası döndürmez; uydu kimliği için
 % almanak ya da RINEX dosyası gerekir.
 %
-% ÖNCE YAPILMASI GEREKEN: 2024 günü 322 için YUMA almanağını indirin.
-%   https://www.navcen.uscg.gov/sites/default/files/gps/almanac/2024/yuma/322.alm
-% Dosyayı code/data/ altına 322.alm olarak koyun.
+% ALMANAK: Betik dosyayı kendisi indirir (aşağıdaki websave). Elle indirmek
+% isterseniz doğru adres şu -- klasör adı BÜYÜK harfle "Yuma":
+%   https://www.navcen.uscg.gov/sites/default/files/gps/almanac/2024/Yuma/322.alm
+% NAVCEN'in programatik erişim belgesindeki kalıp: almanac/YYYY/Yuma/NNN.alm
+% (NNN = yılın günü; 17 Kasım 2024 -> 322). MathWorks belgesi bu yolu küçük
+% harfle yazıyor ve o adres çalışmıyor.
+% Alternatif ayna (tarayıcıdan indirilebilir, betikten indirilemez):
+%   https://celestrak.org/GPS/almanac/Yuma/2024/almanac.yuma.week0293.061440.txt
+%
+% HASSASİYET NOTU: Almanak, yayın efemerisinden kabadır (km mertebesinde yörünge
+% hatası). 20 000 km menzilde bu, LOS birim vektörlerini 1e-4 mertebesinde
+% etkiler, yani Tablo III'ün 4. ondalığına dokunabilir. Geometri örneği için
+% yeterlidir ve MATLAB'ın belgelenmiş iş akışı da budur; daha yüksek hassasiyet
+% isterseniz aynı ana ait RINEX yayın efemerisi (brdc3220.24n) kullanıp
+% gnssconstellation'a GNSSFileType="RINEX" ile verin.
 %
 % Gerekli toolbox: Navigation, Aerospace, Satellite Communications.
 % NOT: Bu betik MATLAB'da ÇALIŞTIRILMADI; bu ortamda MATLAB yok. Çıktısını
@@ -48,8 +60,11 @@ fprintf('  Tablo I    : +2.7698e+06  -6.1860e+06  -4.4840e+05 m\n');
 %% ---- GPS uyduları: GERÇEK almanak ----
 almFile = "322.alm";
 if ~isfile(almFile)
-    error(['%s bulunamadi. Indirin:\n' ...
-           '  https://www.navcen.uscg.gov/sites/default/files/gps/almanac/2024/yuma/322.alm'], almFile);
+    doy = day(stopTime, 'dayofyear');
+    url = sprintf(['https://www.navcen.uscg.gov/sites/default/files/gps/' ...
+                   'almanac/%d/Yuma/%03d.alm'], year(stopTime), doy);
+    fprintf('Almanak indiriliyor: %s\n', url);
+    websave(almFile, url);
 end
 alm = yumaread(almFile);
 [satPos, satVel, satID] = gnssconstellation(stopTime, alm);
