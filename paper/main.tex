@@ -228,17 +228,42 @@ wavelength $\lambda\approx0.1903$~m.
 \subsection{Single-Difference Phase Model}
 \label{sec:sd}
 
-% ÇÖZÜLDÜ (12 Ara 2026) -- işaret kuralı makalenin kendi sayılarıyla belirlendi.
-%       3x3 bir matriste det(-B) = -det(B) olduğundan determinant testi kesindir.
-%       Orijinal müsveddedeki Tablo IV ile:  B = +lambda*U^-1*Y  ->  det B = -0.9992
-%       (yansıma, fiziksel olarak imkansız);  B = -lambda*U^-1*Y  ->  det B = +0.9992.
-%       Yani KOD  y_jk = phi_(k+1),j - phi_1j  kullanıyor. Makale ise artık
-%       y_jk = phi_1j - phi_(k+1),j kullanıyor ve Tablo IV'ün dokuz değeri de buna
-%       göre çevrildi; bu haliyle det B = +0.9992, yani makale kendi içinde tutarlı.
-%       YAPILACAK (kodda, tek satır): SD hesabını phi_1j - phi_(k+1),j yapın.
-%       Alternatif: (eq:sd) ve (eq:cand)'e eksi koyup Tablo IV'ü eski hâline
-%       döndürün -- ama o zaman tamsayılar da işaret değiştirir. İlki önerilir,
-%       çünkü metindeki uzak alan türetmesi doğrudan artı işaretini veriyor.
+% ÇÖZÜLDÜ (12 Ara 2026) -- kod incelendi, işaret kuralı DOĞRU.
+%       Kodda (gnss_sd_joint_ia.m) SD şöyle hesaplanıyor:
+%           geo.y_true = -(geo.phi(:,2:4) - geo.phi(:,1));
+%       yani y_jk = phi_1j - phi_(k+1),j. Bu (eq:sd) ile AYNI kural.
+%       Doğrulama: kodun ürettiği geometride det(lambda*U^-1*Y) = +1.0000, yani
+%       B uygun bir dönme. Ters kural olsaydı 3x3'te det isaret degistirip -1
+%       verirdi. (eq:sd), (eq:cand) ve Tablo IV'ün işaretleri olduğu gibi kalmalı.
+%       NOT: Orijinal Word müsveddesindeki Tablo IV'ün dokuz değeri de ters
+%       işaretliydi; revizyonda çevrilmeleri kodla uyumu sağladı.
+
+% ÇÖZÜLDÜ (12 Ara 2026) -- ızgara sınırı kodda zaten doğru.
+%       Kod {-7,...,7} ızgarası kurup |n + delta-phi| <= L/lambda ile eliyor;
+%       gnss_sd_joint_ia.m ayrıca cfg.k_bound = 4 ile gürültü payı ekliyor.
+%       Yani (eq:interval) ile eşdeğer. Sabit {-5,...,5} ızgarası YOK.
+%       Gerçek tamsayının -6 olduğu durum gerçekten oluşuyor (kodun kendi
+%       geometrisinde 2. uydu / 1. baz için), kod bunu zaten kapsıyor.
+%       Eski sd_iar_single_epoch.m ve comparisons.m'de k_bound payı eksikti;
+%       bu iki dosya depodan çıkarıldı.
+
+% AÇIK (12 Ara 2026) -- BÖLÜM III'ÜN SAATİ YANLIŞ YAZILMIŞ. Aşağıdaki paragraf
+%       senaryonun 02:15:22 UTC'de başlatıldığını söylüyor; bu, TLE'nin epoğu.
+%       Ama üretici kod (gen_scenario.m, eski adı gemini2.mlx) şunu yapıyor:
+%           startTime = epoch;  stopTime = startTime + hours(5);
+%       ve bütün konumları stopTime'da hesaplıyor. Yani geometri
+%       2024-11-17 07:15:22 UTC'ye ait. SGP4 ile bu an için hesaplanan ECEF
+%       konumu Tablo I ile uyuşuyor (basitleştirilmiş TEME->ECEF ile 3.8 km;
+%       epoğun kendisinde fark 6165 km). YAPILACAK: cümleyi "TLE epoğundan
+%       5 saat sonra, 07:15:22 UTC" olacak şekilde düzeltin.
+%       AYRICA: depodaki sat.mat BAYAT. Ne epoğun ne de epok+5sa'in konumunu
+%       içeriyor; Tablo I-V ondan çıkmıyor. gen_scenario.m MATLAB'da yeniden
+%       çalıştırılıp sat.mat yeniden üretilmeli, sonra Tablo IV, V, VI, VII, X
+%       yeniden hesaplanmalı.
+%       Hakemin sorduğu ayrıntılar da üretici kodda: efemeris kaynağı MATLAB
+%       gnssconstellation(stopTime); uydular satPos satırları 2, 5, 6 ("ilk 4
+%       görünür uydu 2-5-6-7"); maske 0 derece; R_EB = angle2dcm(5,7,2,'ZYX').
+
 Let $\mathbf{s}_j\in\mathbb{R}^3$ be the unit LOS vector from the array center
 to satellite $j$, $j=1,2,3$, and let $\mathbf{U}\in\mathbb{R}^{3\times3}$ have
 rows $\mathbf{s}_j^{\top}$. For one baseline, the single-difference (SD)

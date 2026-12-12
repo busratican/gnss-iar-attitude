@@ -1,2 +1,4 @@
-*.mat binary
+*.m   text eol=lf
+*.tex text eol=lf
 *.mlx binary
+*.mat binary

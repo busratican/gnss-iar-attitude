@@ -30,7 +30,7 @@ clear; clc;
 
 %% ---------------- Settings ----------------
 cfg.L             = 1.0;                                % baseline length [m]
-cfg.lambda        = physconst('LightSpeed')/1575.42e6;  % GPS L1 wavelength [m]
+cfg.lambda        = 299792458/1575.42e6;  % GPS L1 wavelength [m]
 cfg.sigma_list_mm = [0 1 2 3];                          % phase noise levels to sweep [mm]
 cfg.sigma_bias_mm = 1;                                  % noise level for the bias study [mm]
 cfg.N_mc          = 300;                                % epochs per case
