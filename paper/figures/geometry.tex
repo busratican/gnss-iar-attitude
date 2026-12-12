@@ -1,0 +1,56 @@
+% Schematic of the ISS four-antenna array and the three tracked GPS satellites.
+% Not to scale. Included from main.tex with \input{figures/geometry.tex}.
+\begin{tikzpicture}[>=Latex, font=\footnotesize, scale=0.82]
+  \tikzset{
+    sat/.pic={
+      \fill[gray!65] (-0.13,-0.11) rectangle (0.13,0.11);
+      \fill[blue!30] (-0.55,-0.07) rectangle (-0.18,0.07);
+      \fill[blue!30] (0.18,-0.07) rectangle (0.55,0.07);
+      \draw[gray!60] (-0.18,0) -- (-0.13,0) (0.13,0) -- (0.18,0);
+    },
+    ant/.style={circle, fill=black, inner sep=1.4pt},
+    los/.style={->, dashed, gray!70!black},
+  }
+
+  % Earth limb (ECEF frame)
+  \fill[gray!12] (-4.3,-2.25) .. controls (-1.6,-1.55) and (1.6,-1.55) .. (4.3,-2.25)
+                 -- (4.3,-2.75) -- (-4.3,-2.75) -- cycle;
+  \draw[gray!55] (-4.3,-2.25) .. controls (-1.6,-1.55) and (1.6,-1.55) .. (4.3,-2.25);
+  \node[gray!50!black, anchor=east] at (4.2,-2.5) {Earth (ECEF frame)};
+
+  % Antennas and baselines (body axes)
+  \coordinate (A1) at (0,0);
+  \coordinate (A2) at (1.75,-0.65);
+  \coordinate (A3) at (-1.4,-0.75);
+  \coordinate (A4) at (0,1.6);
+
+  \draw[->, thin, gray] (A2) -- ($(A1)!1.32!(A2)$) node[right] {$x_b$};
+  \draw[->, thin, gray] (A3) -- ($(A1)!1.32!(A3)$) node[left] {$y_b$};
+  \draw[->, thin, gray] (A4) -- ($(A1)!1.25!(A4)$) node[above] {$z_b$};
+
+  \draw[very thick] (A1) -- (A2) node[midway, below, yshift=-1pt] {$\mathbf{b}_1$};
+  \draw[very thick] (A1) -- (A3) node[midway, below, yshift=-1pt] {$\mathbf{b}_2$};
+  \draw[very thick] (A1) -- (A4) node[pos=0.55, right] {$\mathbf{b}_3$};
+
+  \node[ant, label={[label distance=1pt]below:$A_1$}] at (A1) {};
+  \node[ant, label={[label distance=1pt]above:$A_2$}] at (A2) {};
+  \node[ant, label={[label distance=1pt]above:$A_3$}] at (A3) {};
+  \node[ant, label={[label distance=1pt]left:$A_4$}]  at (A4) {};
+
+  \node[anchor=north, align=center] at (0,-1.05) {ISS (Zarya), $L = 1$~m};
+
+  % Satellites and lines of sight
+  \coordinate (S1) at (-3.1,3.55);
+  \coordinate (S2) at (0.95,4.25);
+  \coordinate (S3) at (3.45,3.1);
+  \pic at (S1) {sat};
+  \pic at (S2) {sat};
+  \pic at (S3) {sat};
+  \node[above=3pt] at (S1) {$S_1$};
+  \node[above=3pt] at (S2) {$S_2$};
+  \node[above=3pt] at (S3) {$S_3$};
+
+  \draw[los] (A1) -- ($(A1)!0.86!(S1)$) node[pos=0.62, left]  {$\mathbf{s}_1$};
+  \draw[los] (A1) -- ($(A1)!0.88!(S2)$) node[pos=0.72, right] {$\mathbf{s}_2$};
+  \draw[los] (A1) -- ($(A1)!0.86!(S3)$) node[pos=0.62, below right] {$\mathbf{s}_3$};
+\end{tikzpicture}
