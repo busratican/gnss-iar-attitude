@@ -65,7 +65,7 @@ iss = satellite(sc, tle);
 [ecefpos, ecefvel] = states(iss, stopTime, 'coordinateFrame', 'ecef');
 ecefpos = ecefpos(:);
 
-fprintf('ISS ECEF @ %s\n', datestr(stopTime,'yyyy-mm-dd HH:MM:SS.FFF'));
+fprintf('ISS ECEF @ %s\n', string(stopTime, 'yyyy-MM-dd HH:mm:ss.SSS'));
 fprintf('  X = %+.4e  Y = %+.4e  Z = %+.4e m\n', ecefpos);
 fprintf('  Tablo I    : +2.7698e+06  -6.1860e+06  -4.4840e+05 m\n');
 
@@ -94,66 +94,116 @@ if (max(r)-min(r)) < 1e3
              'modeli kullaniyor; almanak okunmamis olabilir.']);
 end
 
-%% ---- Görünürlük ----
-lla       = ecef2lla(ecefpos');
-maskAngle = 0;
-[az, el, vis] = lookangles(lla, satPos, maskAngle);
-fprintf('%d uydu gorunur (maske %d derece).\n', nnz(vis), maskAngle);
+%% ---- Gorunurluk ve secim kisiti ----
+% BUNLAR FARKLI IKI SEY, karistirmayin:
+%   maskAngle     : FIZIKSEL gorunurluk. 420 km'de Dunya limbi yerel -20.3
+%                   derecede oldugu icin 0 derece gecerli bir varsayimdir, ama
+%                   bir VARSAYIMDIR ve metne yazilmalidir.
+%   selMinElevDeg : SECIM kisiti, bir tasarim karari. Alcak elevasyonda
+%                   (a) zenite bakan antende boresight'tan ~82 derece sapma ->
+%                       anten faz merkezi degisimi (PCV) cm mertebesinde ve
+%                       1 m bazda ortak mod DEGIL,
+%                   (b) ISS yapisindan (radyator, dizi, truss, kenetli arac)
+%                       cok yolluluk: tasiyici fazda tipik 5-10 mm, en kotu
+%                       lambda/4 = 48 mm.
+%                   Diferansiyel troposfer/iyonosfer ISS'te sorun DEGILDIR
+%                   (LOS yukari gider, limb ustunde kalir); gerekce (a) ve (b).
+maskAngle     = 0;
+selMinElevDeg = 10;        % <-- KARAR NOKTASI. 10 asgari, 15 daha guvenli.
 
-% SECIM KURALI: gorunur uydular arasindan baz DOP'unu en kucuk yapan ucluyu
-% ara. Makalede secim kurali yazili degildi; hakem bunu soruyor, dolayisiyla
-% kural burada tanimlanip metne de yazilmalidir.
+lla = ecef2lla(ecefpos');
+[az, el, vis] = lookangles(lla, satPos, maskAngle);
+fprintf('%d uydu gorunur (maske %g derece).\n', nnz(vis), maskAngle);
+
+%% ---- Uydu secimi ----
+% KURAL: asgari elevasyonu selMinElevDeg'in uzerinde olan ucluler arasindan
+% baz DOP'unu (sqrt(tr((U'U)^-1))) en kucuk yapani sec. Esitlik halinde PRN
+% toplami kucuk olan. Kural deterministik ve argmin oldugu icin almanaktaki
+% kucuk pertürbasyonlara karsi kararlidir -- medyan kurali DEGILDIR, cunku
+% medyan civarinda DOP degerleri ~0.01 araliginda yogun ve siralama ziplar.
 %
-% NEDEN EN YUKSEK ELEVASYON DEGIL: "en yuksek elevasyonlu uc uydu" kurali kotu
-% geometri verir. Uc uydu da yuksekteyse bakis dogrultulari zenit cevresinde
-% kumelenir ve U tekillesmeye yaklasir. Bu almanakta o kural PRN 13/19/15'i
-% (63/55/37 derece) seciyordu: det U = -0.024, sqrt(tr(P)) = 52.1, yani 1 mm
-% gurultude beklenen RMS baz hatasi 73.7 mm. Makalenin orijinal geometrisinde
-% 11.4 derecelik ALCAK bir uydu vardi ve sqrt(tr(P)) = 3.11 idi.
+% NEDEN EN YUKSEK ELEVASYON DEGIL: uc uydu da yuksekteyse LOS'lar zenit
+% cevresinde kumelenir ve U tekillesir. Bu almanakta o kural PRN 13/19/15'i
+% seciyordu: sqrt(tr(P)) = 52.1, 1 mm fazda 73.7 mm baz hatasi.
 visIdx = find(vis);
-nv     = numel(visIdx);
-if nv < 3, error('Gorunur uydu sayisi 3''ten az: %d', nv); end
-combos = nchoosek(1:nv, 3);
-dopAll = inf(size(combos,1), 1);
-for q = 1:size(combos,1)
-    idx = visIdx(combos(q,:));
+if numel(visIdx) < 3, error('Gorunur uydu sayisi 3''ten az: %d', numel(visIdx)); end
+combos = nchoosek(visIdx(:)', 3);
+nC     = size(combos,1);
+dopAll = inf(nC,1);
+minElv = zeros(nC,1);
+for q = 1:nC
+    idx = combos(q,:);
     Dq  = satPos(idx,:) - ecefpos';
     Uq  = Dq ./ vecnorm(Dq, 2, 2);
-    if abs(det(Uq)) < 1e-6, continue; end        % neredeyse es duzlemli
-    dopAll(q) = sqrt(trace(inv(Uq'*Uq)));
+    sv  = svd(Uq);
+    if min(sv) < 1e-3, continue; end             % neredeyse es duzlemli
+    dopAll(q) = sqrt(sum(1 ./ sv.^2));           % = sqrt(tr((U'U)^-1))
+    minElv(q) = min(el(idx));
 end
-[bestDop, qb] = min(dopAll);
-finite_dop = dopAll(isfinite(dopAll));
-fprintf(['\nDOP_b dagilimi (%d gorunur uydunun %d uclusu): ' ...
-         'min %.3f, medyan %.3f, maks %.1f\n'], ...
-        nv, numel(finite_dop), bestDop, median(finite_dop), max(finite_dop));
+okAll = isfinite(dopAll);
+okSel = okAll & (minElv >= selMinElevDeg);
+assert(any(okAll), 'Hicbir uclu kosullandirilabilir degil.');
+assert(any(okSel), 'Elevasyon kisitini saglayan uclu yok (selMinElevDeg = %g).', selMinElevDeg);
 
-% Secilen ucluyu elevasyona gore azalan sirada yaz (S1, S2, S3 sirasi tanimli olsun)
-sel        = visIdx(combos(qb,:));
-[~, ordEl] = sort(el(sel), 'descend');
-sel        = sel(ordEl);
+fprintf(['\nDOP_b dagilimi (%d gorunur uydu, %d gecerli uclu): ' ...
+         'min %.3f, medyan %.3f, maks %.1f\n'], ...
+        numel(visIdx), nnz(okAll), min(dopAll(okAll)), median(dopAll(okAll)), max(dopAll(okAll)));
+fprintf('  Elevasyon kisiti >= %g derece: %d uclu kaliyor, en iyisi %.3f\n', ...
+        selMinElevDeg, nnz(okSel), min(dopAll(okSel)));
+
+% Secim + esitlik bozma (PRN toplami)
+cand   = find(okSel);
+[~, o] = sortrows([dopAll(cand), arrayfun(@(q) sum(idnum(satID(combos(q,:)))), cand)]);
+qb     = cand(o(1));
+sel    = combos(qb,:);
+
+% Kararlilik: en iyi bes ve marj. Marj %1'in altindaysa secim kirilgandir.
+top       = dopAll(cand(o(1:min(5,numel(o)))));
+if numel(top) >= 2
+    dopMargin = (top(2) - top(1)) / top(1);
+else
+    dopMargin = Inf;        % tek aday: rekabet yok, kirilganlik sorusu anlamsiz
+end
+fprintf('  En iyi %d DOP: %s\n', numel(top), strjoin(compose('%.4f', top(:)'), ', '));
+fprintf('  Marj (dop2-dop1)/dop1 = %.3f%%', 100*dopMargin);
+if dopMargin < 0.01
+    fprintf('   <-- UYARI: marj %%1''in altinda, secim kirilgan\n');
+else
+    fprintf('\n');
+end
+
+% Duyarlilik vakasi: medyana en yakin uclu (makalede ikinci vaka olarak verilecek)
+[~, im]  = min(abs(dopAll(cand) - median(dopAll(okAll))));
+selMed   = combos(cand(im),:);
+prnMed   = satID(selMed);
+dopMed   = dopAll(cand(im));
+fprintf('  Duyarlilik vakasi (medyana en yakin): PRN %s, DOP_b = %.4f\n', ...
+        strjoin(string(prnMed(:))', '/'), dopMed);
+
+% S1,S2,S3 sirasi: PRN artan (almanaktan bagimsiz, deterministik)
+[~, ordP] = sort(idnum(satID(sel)));
+sel = sel(ordP);
 s1e = satPos(sel(1),:);
 s2e = satPos(sel(2),:);
 s3e = satPos(sel(3),:);
 prn = satID(sel);
 
-fprintf('\nSecilen uydular (PRN / elevasyon):\n');
+fprintf('\nSecilen uydular (PRN artan sirada):\n');
 for k = 1:3
-    fprintf('  PRN %-3s %6.2f deg   [%+.4e %+.4e %+.4e]  r = %.3f km\n', ...
+    fprintf('  PRN %-3s %6.2f deg   [%+.6e %+.6e %+.6e]  r = %.3f km\n', ...
             string(prn(k)), el(sel(k)), satPos(sel(k),:), norm(satPos(sel(k),:))/1e3);
 end
 
-% Secilen geometrinin kalitesi. Makalenin eski degeri sqrt(tr(P)) = 3.11 idi.
 Dsel = satPos(sel,:) - ecefpos';
 Usel = Dsel ./ vecnorm(Dsel, 2, 2);
-Psel = inv(Usel)*inv(Usel)';
-fprintf(['\nGeometri: det U = %+.4f, sqrt(tr(P)) = %.4f, cond(U) = %.2f\n' ...
+svSel = svd(Usel);
+dopSel = sqrt(sum(1 ./ svSel.^2));
+fprintf(['\nGeometri: det U = %+.4f, DOP_b = %.4f, cond(U) = %.2f\n' ...
          '  1 mm gurultude beklenen RMS baz hatasi = %.2f mm ' ...
          '(eski makale geometrisi: 3.11 -> 4.39 mm)\n'], ...
-        det(Usel), sqrt(trace(Psel)), cond(Usel), sqrt(2*trace(Psel)));
-if sqrt(trace(Psel)) > 10
-    warning('Geometri kotu kosullanmis. Secim kuralini gozden gecirin.');
-end
+        det(Usel), dopSel, svSel(1)/svSel(3), sqrt(2)*dopSel);
+fprintf('  U (makaleye basilacak, tam hassasiyet):\n');
+for r = 1:3, fprintf('    %+.6f  %+.6f  %+.6f\n', Usel(r,:)); end
 
 %% ---- Tutum ----
 % 3(5deg)-1(7deg)-3(2deg), gövde çerçevesi ECEF'e göre. Degistirmeyin:
@@ -162,17 +212,44 @@ BE = angle2dcm(5*pi/180, 7*pi/180, 2*pi/180, 'ZYX');
 assert(abs(det(BE) - 1) < 1e-12, 'BE uygun bir donme degil');
 
 %% ---- Kaynak bilgisiyle kaydet ----
-% Bu alanlar, dosyanin hangi senaryodan geldigini belgeler. Eski sat.mat'in
-% bayatlamasinin sebebi tam da bu bilginin olmamasiydi.
-gen_time   = stopTime;
-gen_script = mfilename('fullpath');
-gen_alm    = almFile;
-frame      = 'ECEF (WGS84), SGP4 via satelliteScenario';
-sat_prn    = prn;
+% Hakemin tablolari dogrulayabilmesinin tek yolu bu. Eski sat.mat'in sessizce
+% bayatlamasinin sebebi tam olarak bu alanlarin olmamasiydi.
+gen_time    = stopTime;
+gen_script  = mfilename('fullpath');
+gen_alm     = almFile;
+frame       = 'ECEF (WGS84), SGP4 via satelliteScenario';
+sat_prn     = prn;
+sel_rule    = sprintf(['min DOP_b over C(n,3) with min elevation >= %g deg, ' ...
+                       'ties by ascending PRN sum'], selMinElevDeg);
+mask_angle  = maskAngle;
+sel_min_elev= selMinElevDeg;
+dop_b       = dopSel;
+dop_top5    = top(:)';
+dop_margin  = dopMargin;
+dop_median  = median(dopAll(okAll));
+vis_prn     = satID(visIdx);
+sens_prn    = prnMed;
+sens_dop    = dopMed;
+matlab_ver  = version;
+try, tb_ver = struct2cell(ver); tb_ver = tb_ver(:)'; catch, tb_ver = {}; end
+
+% Almanagin SHA-256'si: farkli gun indirilirse sessizce farkli tablo cikmasin.
+alm_sha256 = '';
+try
+    fid = fopen(almFile, 'r'); bytes = fread(fid, inf, '*uint8'); fclose(fid);
+    md  = java.security.MessageDigest.getInstance('SHA-256');
+    alm_sha256 = lower(reshape(dec2hex(typecast(md.digest(bytes), 'uint8'))', 1, []));
+    fprintf('\nAlmanak SHA-256: %s\n', alm_sha256);
+catch
+    warning('SHA-256 hesaplanamadi; almanagin surumunu elle not edin.');
+end
 
 save(fullfile(dataDir,'sat.mat'), 's1e','s2e','s3e','ecefpos','BE', ...
-     'gen_time','gen_script','gen_alm','frame','sat_prn');
-fprintf('\nsat.mat kaydedildi (kaynak bilgisiyle birlikte).\n');
+     'gen_time','gen_script','gen_alm','frame','sat_prn','sel_rule', ...
+     'mask_angle','sel_min_elev','dop_b','dop_top5','dop_margin','dop_median', ...
+     'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver');
+fprintf('sat.mat kaydedildi (kaynak bilgisiyle birlikte).\n');
+fprintf('MATLAB: %s\n', matlab_ver);
 
 %% ---- Kontrol ----
 % Tablo I ile farki birkac yuz metreyi asmamali. Asiyorsa zaman ya da
@@ -181,4 +258,13 @@ d = norm(ecefpos - [2.7698e6; -6.1860e6; -0.4484e6]);
 fprintf('Tablo I ile fark: %.1f m\n', d);
 if d > 1e3
     warning('Tablo I ile fark 1 km''den buyuk. Zamani ve yayilim modelini kontrol edin.');
+end
+
+%% ======================================================================
+function n = idnum(v)
+%IDNUM  satID'yi sayiya cevirir. gnssconstellation surume gore sayisal PRN
+% ya da "G19" gibi metin dondurebilir; ikisini de kaldirir.
+n = str2double(regexprep(string(v), '[^0-9]', ''));
+n(isnan(n)) = 0;
+n = n(:);
 end
