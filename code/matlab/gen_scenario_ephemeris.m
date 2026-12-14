@@ -79,7 +79,11 @@ if ~isfile(almFile)
     websave(almFile, url);
 end
 alm = yumaread(almFile);
-[satPos, satVel, satID] = gnssconstellation(stopTime, alm);
+
+% GNSSFileType ZORUNLU. Belirtilmezse gnssconstellation navigasyon verisini
+% varsayilan tipe gore ayristirmaya calisir ve GNSSConstellationObject icinde
+% hata verir. Gecerli degerler: "RINEX", "SEM", "YUMA", "galalmanac".
+[satPos, satVel, satID] = gnssconstellation(stopTime, alm, 'GNSSFileType', 'YUMA');
 
 % Yarıçap saçılması: gerçek almanak onlarca-yuzlerce km vermeli.
 r = vecnorm(satPos, 2, 2);
