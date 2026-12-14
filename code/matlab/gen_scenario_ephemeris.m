@@ -100,12 +100,38 @@ maskAngle = 0;
 [az, el, vis] = lookangles(lla, satPos, maskAngle);
 fprintf('%d uydu gorunur (maske %d derece).\n', nnz(vis), maskAngle);
 
-% Secim kurali: gorunur uydular arasindan en yuksek elevasyonlu UC tanesi.
-% (Makalede secim kurali yaziLi degildi; hakem M-maddesi bunu soruyor.
-%  Burada acik bir kural tanimlanip makaleye de yazilmalidir.)
-visIdx            = find(vis);
-[~, ord]          = sort(el(visIdx), 'descend');
-sel               = visIdx(ord(1:3));
+% SECIM KURALI: gorunur uydular arasindan baz DOP'unu en kucuk yapan ucluyu
+% ara. Makalede secim kurali yazili degildi; hakem bunu soruyor, dolayisiyla
+% kural burada tanimlanip metne de yazilmalidir.
+%
+% NEDEN EN YUKSEK ELEVASYON DEGIL: "en yuksek elevasyonlu uc uydu" kurali kotu
+% geometri verir. Uc uydu da yuksekteyse bakis dogrultulari zenit cevresinde
+% kumelenir ve U tekillesmeye yaklasir. Bu almanakta o kural PRN 13/19/15'i
+% (63/55/37 derece) seciyordu: det U = -0.024, sqrt(tr(P)) = 52.1, yani 1 mm
+% gurultude beklenen RMS baz hatasi 73.7 mm. Makalenin orijinal geometrisinde
+% 11.4 derecelik ALCAK bir uydu vardi ve sqrt(tr(P)) = 3.11 idi.
+visIdx = find(vis);
+nv     = numel(visIdx);
+if nv < 3, error('Gorunur uydu sayisi 3''ten az: %d', nv); end
+combos = nchoosek(1:nv, 3);
+dopAll = inf(size(combos,1), 1);
+for q = 1:size(combos,1)
+    idx = visIdx(combos(q,:));
+    Dq  = satPos(idx,:) - ecefpos';
+    Uq  = Dq ./ vecnorm(Dq, 2, 2);
+    if abs(det(Uq)) < 1e-6, continue; end        % neredeyse es duzlemli
+    dopAll(q) = sqrt(trace(inv(Uq'*Uq)));
+end
+[bestDop, qb] = min(dopAll);
+finite_dop = dopAll(isfinite(dopAll));
+fprintf(['\nDOP_b dagilimi (%d gorunur uydunun %d uclusu): ' ...
+         'min %.3f, medyan %.3f, maks %.1f\n'], ...
+        nv, numel(finite_dop), bestDop, median(finite_dop), max(finite_dop));
+
+% Secilen ucluyu elevasyona gore azalan sirada yaz (S1, S2, S3 sirasi tanimli olsun)
+sel        = visIdx(combos(qb,:));
+[~, ordEl] = sort(el(sel), 'descend');
+sel        = sel(ordEl);
 s1e = satPos(sel(1),:);
 s2e = satPos(sel(2),:);
 s3e = satPos(sel(3),:);
@@ -113,8 +139,20 @@ prn = satID(sel);
 
 fprintf('\nSecilen uydular (PRN / elevasyon):\n');
 for k = 1:3
-    fprintf('  %s  %6.2f deg   [%+.4e %+.4e %+.4e]\n', ...
-            string(prn(k)), el(sel(k)), satPos(sel(k),:));
+    fprintf('  PRN %-3s %6.2f deg   [%+.4e %+.4e %+.4e]  r = %.3f km\n', ...
+            string(prn(k)), el(sel(k)), satPos(sel(k),:), norm(satPos(sel(k),:))/1e3);
+end
+
+% Secilen geometrinin kalitesi. Makalenin eski degeri sqrt(tr(P)) = 3.11 idi.
+Dsel = satPos(sel,:) - ecefpos';
+Usel = Dsel ./ vecnorm(Dsel, 2, 2);
+Psel = inv(Usel)*inv(Usel)';
+fprintf(['\nGeometri: det U = %+.4f, sqrt(tr(P)) = %.4f, cond(U) = %.2f\n' ...
+         '  1 mm gurultude beklenen RMS baz hatasi = %.2f mm ' ...
+         '(eski makale geometrisi: 3.11 -> 4.39 mm)\n'], ...
+        det(Usel), sqrt(trace(Psel)), cond(Usel), sqrt(2*trace(Psel)));
+if sqrt(trace(Psel)) > 10
+    warning('Geometri kotu kosullanmis. Secim kuralini gozden gecirin.');
 end
 
 %% ---- Tutum ----
