@@ -151,23 +151,37 @@ fprintf(['\nDOP_b dagilimi (%d gorunur uydu, %d gecerli uclu): ' ...
 fprintf('  Elevasyon kisiti >= %g derece: %d uclu kaliyor, en iyisi %.3f\n', ...
         selMinElevDeg, nnz(okSel), min(dopAll(okSel)));
 
-% Secim + esitlik bozma (PRN toplami)
-cand   = find(okSel);
-[~, o] = sortrows([dopAll(cand), arrayfun(@(q) sum(idnum(satID(combos(q,:)))), cand)]);
-qb     = cand(o(1));
-sel    = combos(qb,:);
+% SECIM: %1'lik DOP bandi icinde PRN toplamina gore deterministik secim.
+% Saf argmin KIRILGANDIR: bu almanakta 10 derece maske altinda en iyi iki DOP
+% 1.7699 ve 1.7719, yani %0.11 arayla. Almanagin km mertebesindeki yorunge
+% hatasi LOS'lari 1e-4 etkiliyor ve bu kadar yakin degerlerde SIRALAMAYI
+% ziplatabiliyor; secilen uclunun PRN kimligi girdinin sureksiz fonksiyonu
+% oluyor. Band icindeki ucluler geometrik olarak esdeger (DOP farki %1'den az)
+% oldugundan, aralarindan sabit bir kuralla secmek hem deterministik hem
+% pertürbasyona dayanikli.
+dopTol  = 0.01;
+bestIn  = min(dopAll(okSel));
+band    = okSel & (dopAll <= bestIn*(1 + dopTol));
+cand    = find(band);
+prnSum  = arrayfun(@(q) sum(idnum(satID(combos(q,:)))), cand);
+[~, oP] = sortrows([prnSum, dopAll(cand)]);
+qb      = cand(oP(1));
+sel     = combos(qb,:);
+fprintf('  %%1 bandi: %d uclu (DOP <= %.4f), PRN toplamina gore secildi\n', ...
+        numel(cand), bestIn*(1 + dopTol));
 
-% Kararlilik: en iyi bes ve marj. Marj %1'in altindaysa secim kirilgandir.
+% Tani: band icindeki en iyi DOP'lar ve saf argmin'in marji.
+[~, o]    = sort(dopAll(cand));
 top       = dopAll(cand(o(1:min(5,numel(o)))));
 if numel(top) >= 2
     dopMargin = (top(2) - top(1)) / top(1);
 else
     dopMargin = Inf;        % tek aday: rekabet yok, kirilganlik sorusu anlamsiz
 end
-fprintf('  En iyi %d DOP: %s\n', numel(top), strjoin(compose('%.4f', top(:)'), ', '));
-fprintf('  Marj (dop2-dop1)/dop1 = %.3f%%', 100*dopMargin);
-if dopMargin < 0.01
-    fprintf('   <-- UYARI: marj %%1''in altinda, secim kirilgan\n');
+fprintf('  Band icindeki en iyi %d DOP: %s\n', numel(top), strjoin(compose('%.4f', top(:)'), ', '));
+fprintf('  Saf argmin marji (dop2-dop1)/dop1 = %.3f%%', 100*dopMargin);
+if dopMargin < dopTol
+    fprintf('  (argmin kirilgan olurdu; band kurali bunu kapatiyor)\n');
 else
     fprintf('\n');
 end
@@ -219,14 +233,16 @@ gen_script  = mfilename('fullpath');
 gen_alm     = almFile;
 frame       = 'ECEF (WGS84), SGP4 via satelliteScenario';
 sat_prn     = prn;
-sel_rule    = sprintf(['min DOP_b over C(n,3) with min elevation >= %g deg, ' ...
-                       'ties by ascending PRN sum'], selMinElevDeg);
+sel_rule    = sprintf(['among triples with min elevation >= %g deg, those ' ...
+                       'within %g%% of the minimum DOP_b; of these, the one ' ...
+                       'with the smallest PRN sum'], selMinElevDeg, 100*dopTol);
 mask_angle  = maskAngle;
 sel_min_elev= selMinElevDeg;
 dop_b       = dopSel;
 dop_top5    = top(:)';
 dop_margin  = dopMargin;
 dop_median  = median(dopAll(okAll));
+dop_tol     = dopTol;
 vis_prn     = satID(visIdx);
 sens_prn    = prnMed;
 sens_dop    = dopMed;
@@ -247,7 +263,7 @@ end
 save(fullfile(dataDir,'sat.mat'), 's1e','s2e','s3e','ecefpos','BE', ...
      'gen_time','gen_script','gen_alm','frame','sat_prn','sel_rule', ...
      'mask_angle','sel_min_elev','dop_b','dop_top5','dop_margin','dop_median', ...
-     'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver');
+     'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol');
 fprintf('sat.mat kaydedildi (kaynak bilgisiyle birlikte).\n');
 fprintf('MATLAB: %s\n', matlab_ver);
 
