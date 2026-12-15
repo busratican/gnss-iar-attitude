@@ -50,12 +50,19 @@ cfg.lambda        = 299792458/1575.42e6;  % GPS L1 wavelength [m]
 cfg.sigma_list_mm = [0 1 2 3];                          % phase noise levels to sweep [mm]
 cfg.sigma_bias_mm = 1;                                  % noise level for the bias study [mm]
 cfg.N_mc          = 300;                                % epochs per case
-cfg.k_pre         = 4;                                  % norm pre-filter half-width [sigma]
+cfg.k_pre         = [];                                 % asagida sqrt(cfg.thr) olarak set edilir
 cfg.k_bound       = 4;                                  % integer-grid bound margin [SD-noise sigma]
 cfg.alpha         = 0.001;                              % significance level of the chi-square test
 cfg.dof           = 6;                                  % 3 norm + 3 orthogonality conditions
 cfg.thr           = 2*gammaincinv(1 - cfg.alpha, cfg.dof/2);  % chi2_6 quantile (base MATLAB)
 cfg.pairs         = [1 1; 1 2; 1 3; 2 2; 2 3; 3 3];     % indices of vech(.) entries
+% Uzunluk on-filtresinin yari genisligi. kappa = sqrt(thr) secildiginde zincir
+% KAYIPSIZ olur: uzunluk artigi kappa*sigma'yi asan bir aday, ortonormalligin
+% ilk uc kosulundan yalnizca biriyle bile T > thr verir, yani ki-kare testinde
+% zaten elenirdi. Dolayisiyla on-filtre hicbir kabul edilebilir adayi atmaz ve
+% makalenin "4 sigma on-filtresi gercek adaylarin ~6e-5'ini atar" hesabi
+% gereksizlesir. Onceki deger 4 idi (kayip 6.33e-5).
+cfg.k_pre         = sqrt(cfg.thr);                      % = 4.7389, kayipsiz
 cfg.seed          = 1;                                  % reset per case (reproducible)
 cfg.dataDir       = '';                                 % asagida doldurulur
 
@@ -119,7 +126,19 @@ for i = 1:numel(res)
         r.sigma_mm, r.truth_in, r.correct, r.unique, r.T_mean, r.T_p99, ...
         r.rmse_mm, r.median_mm, r.p95_mm);
 end
-fprintf('\nMean candidates per baseline (after 4-sigma pre-filter):\n');
+fprintf(['\n%6s | %7s %7s %9s | %9s %9s | %9s\n'], ...
+    'sigma', 'P_s', 'P_f', 'P_f silent', 'ang med', 'ang P95', 'T2 med');
+for i = 1:numel(res)
+    r = res{i};
+    fprintf('%4g mm | %7.4f %7.4f %9.4f | %7.3f deg %7.3f deg | %9.2f\n', ...
+        r.sigma_mm, r.P_s, r.P_f, r.P_f_silent, ...
+        r.ang_median_deg, r.ang_p95_deg, r.T2_median);
+end
+fprintf(['P_s + P_f + P_u = 1. "P_f silent" = yanlis sabitleme VE tek kabul\n' ...
+         'edilebilir uclu, yani yontemin uyari verecek rakibi yok.\n' ...
+         'T2 = secilenin en yakin rakibinin T degeri (ayirt edicilik).\n']);
+
+fprintf('\nMean candidates per baseline (after %.4f-sigma pre-filter):\n', cfg.k_pre);
 for i = 1:numel(res)
     fprintf('  sigma %g mm: %s\n', res{i}.sigma_mm, mat2str(res{i}.mean_cands, 3));
 end
@@ -189,8 +208,11 @@ P    = Ui*Ui';
 SigN = kron([2 1 1; 1 2 1; 1 1 2], P);            % 9 x 9, unit scale
 
 n_truth_in = 0; n_correct = 0; n_failed = 0; n_unique = 0;
+n_uniq_wrong = 0;          % tek kabul edilebilir uclu VAR ama YANLIS (sessiz hata)
 T_truth    = [];
+T_second   = [];           % secilenin en yakin rakibinin T'si (ayirt edicilik)
 err_mm_all = [];
+ang_deg_all = [];          % tutum hatasi, derece
 cand_count = zeros(cfg.N_mc, 3);
 % Filter audit counters (do not change the random stream)
 grid_count = zeros(cfg.N_mc, 3);   % feasible grid points per baseline
@@ -267,7 +289,7 @@ for mc = 1:cfg.N_mc
     end
 
     % Joint chi-square test over all candidate triples
-    bestT = inf; bi = [0 0 0]; n_pass = 0;
+    bestT = inf; secondT = inf; bi = [0 0 0]; n_pass = 0;
     ntr = 0; ndet = 0; nrc = 0;
     for i1 = 1:size(candB{1},2)
         for i2 = 1:size(candB{2},2)
@@ -286,7 +308,9 @@ for mc = 1:cfg.N_mc
                 end
                 T      = (g' * (Sn \ g)) / sm^2; % T = g' (sm^2 Sn)^-1 g
                 if T < bestT
-                    bestT = T; bi = [i1 i2 i3];
+                    secondT = bestT; bestT = T; bi = [i1 i2 i3];
+                elseif T < secondT
+                    secondT = T;
                 end
                 if T < cfg.thr
                     n_pass = n_pass + 1;
@@ -321,9 +345,27 @@ for mc = 1:cfg.N_mc
     est_N = [candN{1}(:,bi(1)), candN{2}(:,bi(2)), candN{3}(:,bi(3))];
     est_B = [candB{1}(:,bi(1)), candB{2}(:,bi(2)), candB{3}(:,bi(3))];
     err_mm_all(end+1) = sqrt(mean(sum((est_B - geo.bl_true).^2, 1)))*1000; %#ok<AGROW>
-    if all(est_N(:) == truthDec(:))
+    T_second(end+1) = secondT; %#ok<AGROW>
+
+    isCorrect = all(est_N(:) == truthDec(:));
+    if isCorrect
         n_correct = n_correct + 1;
+    elseif n_pass == 1
+        % Tek aday kabul edildi ve YANLIS: yontemin uyari verecek ikinci adayi
+        % yok. Fazlalik olmadigi icin bu durum gozlemlerden tespit edilemez.
+        n_uniq_wrong = n_uniq_wrong + 1;
     end
+
+    % Tutum hatasi (derece). Secilen baz matrisi SO(3)'e izdusurulur, sonra
+    % gercek donmeyle arasindaki aci: theta = acos((tr(R'*Rhat)-1)/2).
+    Rtrue = geo.bl_true / L;
+    [Uu, ~, Vv] = svd(est_B / L);
+    Rh = Uu*Vv';
+    if det(Rh) < 0
+        Uu(:,3) = -Uu(:,3);
+        Rh = Uu*Vv';
+    end
+    ang_deg_all(end+1) = acosd(max(-1, min(1, (trace(Rtrue'*Rh) - 1)/2))); %#ok<AGROW>
 end
 
 N = cfg.N_mc;
@@ -331,6 +373,11 @@ r.sigma_mm   = sigma_mm;
 r.truth_in   = n_truth_in / N;
 r.correct    = n_correct / N;
 r.unique     = n_unique / N;
+% P_s + P_f + P_u = 1 ayrismasi (basarili / yanlis sabitleme / cozumsuz)
+r.P_s        = n_correct / N;
+r.P_u        = n_failed  / N;
+r.P_f        = 1 - r.P_s - r.P_u;
+r.P_f_silent = n_uniq_wrong / N;   % yanlis, ustelik tek aday: sessiz hata
 r.mean_cands = mean(cand_count, 1);
 r.n_failed   = n_failed;
 
@@ -361,6 +408,22 @@ else
     r.T_p99  = v(ceil(0.99*numel(v)));
 end
 
+if isempty(ang_deg_all)
+    r.ang_median_deg = NaN; r.ang_p95_deg = NaN;
+else
+    r.ang_median_deg = median(ang_deg_all);
+    va = sort(ang_deg_all);
+    r.ang_p95_deg = va(ceil(0.95*numel(va)));
+end
+% DIKKAT: T_second bos olmayabilir ama tamami Inf olabilir (sigma = 0'da
+% genellikle tek aday kalir, rakip yoktur). Suzgecten sonra bosluk kontrolu
+% sart; dogrudan median(...) Octave'de hata veriyor.
+T2v = T_second(isfinite(T_second));
+if isempty(T2v)
+    r.T2_median = NaN;
+else
+    r.T2_median = median(T2v);
+end
 if isempty(err_mm_all)
     r.rmse_mm = NaN; r.median_mm = NaN; r.p95_mm = NaN; r.frac_under_5mm = NaN;
 else
