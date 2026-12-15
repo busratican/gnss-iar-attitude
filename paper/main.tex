@@ -189,15 +189,31 @@ as a limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
 \item[\rev{(A1)}] All four antennas are connected to one receiver that shares a
   common oscillator. Receiver clock and satellite clock errors therefore cancel
   in single differences.
-\item[\rev{(A2)}] Baselines are short (here $L=1$~m), so tropospheric and
-  ionospheric delays are identical across antennas and cancel in single
-  differences.
+\item[\rev{(A2)}] \rev{Differential atmospheric delays are negligible. The
+  receiver is at an altitude of about $420$~km, above the neutral atmosphere
+  and near the F2 peak, and for any satellite above the local horizon the line
+  of sight recedes monotonically from the Earth. No ranging path therefore
+  traverses the troposphere, and the residual ionospheric path differs by less
+  than $10^{-6}$~m over a $1$~m baseline. Both terms cancel in the single
+  differences. This argument is specific to a low Earth orbit; for a terrestrial
+  array the cancellation follows instead from the short baseline.}
 \item[\rev{(A3)}] Satellite positions are known, and the LOS vectors from the
   array center to each satellite are parallel to those from each antenna
   (far-field approximation).
 \item[\rev{(A4)}] Multipath and thermal noise are represented as zero-mean,
   white, Gaussian phase noise. Multipath is not cancelled by single
-  differencing and is not modeled explicitly here.
+  differencing and is not modeled explicitly here. \rev{This is the weakest
+  assumption of the model: multipath is correlated over the minutes of a pass
+  rather than white, so within a single epoch it acts as a bias that no
+  snapshot estimator can average down.}
+\item[\rev{(A5)}] \rev{Differential antenna phase-center variation is
+  neglected. Unlike the atmospheric terms of (A2), it does not cancel in the
+  single differences, because it depends on the direction of arrival at each
+  antenna rather than on the propagation path. It is of millimeter order, the
+  same magnitude as the error budget of the method
+  (Table~\ref{tab:budget}), and it is not captured by the zero-baseline
+  calibration of Section~\ref{sec:bias}, which removes only the
+  direction-independent channel bias.}
 \end{itemize}
 
 \subsection{Array Geometry}
@@ -1064,6 +1080,31 @@ shown for completeness.}
 \section{Discussion and Limitations}
 \label{sec:disc}
 
+\begin{table}[!t]
+\caption{\rev{Error Budget for a 1~m Baseline at GPS L1 ($\lambda=0.1903$~m).
+SD Denotes the Between-Antenna Single Difference.}}
+\label{tab:budget}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.5cm}cp{2.2cm}}
+\toprule
+\rev{Term} & \rev{Cancels in SD} & \rev{Baseline error}\\
+\midrule
+\rev{Receiver and satellite clock} & \rev{yes} & \rev{$0$ (A1)}\\
+\rev{Differential troposphere} & \rev{yes} & \rev{$0$ (A2)}\\
+\rev{Differential ionosphere} & \rev{yes} & \rev{$<10^{-6}$~mm (A2)}\\
+\rev{Far-field approximation} & \rev{no} & \rev{$2.5\times10^{-5}$~mm (A3)}\\
+\rev{Array position error, 1 / 10 / 100~km} & \rev{no} & \rev{$0.04$ / $0.37$ / $3.7$~mm}\\
+\rev{Satellite position error, 1 / 100~m} & \rev{no} & \rev{$7\times10^{-5}$ / $7\times10^{-3}$~mm}\\
+\rev{Inter-channel bias} & \rev{partly} & \rev{calibrated, Table~\ref{tab:bias}}\\
+\midrule
+\rev{Differential phase-center variation} & \rev{no} & \rev{$1$--$3$~mm at $16.5^{\circ}$, \emph{not modeled} (A5)}\\
+\rev{Structural multipath} & \rev{no} & \rev{$5$--$20$~mm at low elevation, \emph{not modeled} (A4)}\\
+\rev{Phase noise $\sigma_m$} & \rev{no} & \rev{$\sqrt{2}\,\mathrm{DOP}_b\,\sigma_m$}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
 The method enumerates a bounded integer grid, applies a known-length constraint
 and a noise-based orthonormality test, and selects a joint triple. For the ISS
 geometry it resolves the correct set with high probability at 1--2~mm noise,
@@ -1074,8 +1115,11 @@ The following limitations apply to all reported results:
 \item Single epoch and white Gaussian noise only. The main tables use one ISS
   geometry; the sensitivity study uses 60 synthetic geometries that are not
   derived from GPS ephemerides.
-\item No multipath, residual atmosphere, or residual clock error is simulated.
-  Assumptions (A1), (A2), and (A4) must be verified on hardware.
+\item \rev{The two largest unmodeled terms are differential phase-center
+  variation (A5) and structural multipath (A4). Table~\ref{tab:budget} places
+  both at or above the error budget of the method, and neither is captured by
+  the zero-baseline calibration, which removes only the direction-independent
+  channel bias. Both must be characterized on hardware.}
 \item The median baseline error (3.7~mm at 1~mm noise) is several times the
   noise level. The method is therefore not a sub-millimeter attitude solution.
 \item Timing was measured in one MATLAB environment only
