@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  15 DEC 2026 21:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  15 DEC 2026 21:20
 entering extended mode
 **main.tex
 (./main.tex
@@ -623,7 +623,7 @@ f-dist/fonts/enc/dvips/base/8r.enc}
 
 ] [2] [3]
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 6
-03.
+05.
 
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
@@ -677,7 +677,7 @@ re/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></usr/share/texlive/texm
 f-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texlive/texmf-dist/fonts/t
 ype1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/
 utmri8a.pfb>
-Output written on main.pdf (8 pages, 357875 bytes).
+Output written on main.pdf (8 pages, 357914 bytes).
 PDF statistics:
  181 PDF objects out of 1000 (max. 8388607)
  111 compressed objects within 2 object streams

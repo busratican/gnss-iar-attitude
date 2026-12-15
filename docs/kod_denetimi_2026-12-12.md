@@ -128,9 +128,16 @@ hakemin M3 ve M9 maddelerini birlikte kapatır.
 **Yöntem yalnızca tam üç uydu için tanımlı.** `b = λU⁻¹y` denklemi U kare ve
 tersinirken geçerli. Dördüncü uyduyu kullanamıyor, yani yanlış sabitlemeyi
 yakalamanın tek doğal yolu olan fazlalığı atıyor. Metin bu kapsam kısıtını hiç
-yazmıyor. Teunissen (2011)'in "verilen bilgiyi tam kullanmıyor" eleştirisinin
-gerçekten ısırdığı nokta burası; makale o eleştiriye hiçbir yerde cevap
-vermiyor (`ad hoc`, `suboptimal` gibi terimler metinde hiç geçmiyor).
+yazmıyor. Teunissen'in "verilen bilgiyi tam kullanmıyor" eleştirisinin gerçekten
+ısırdığı nokta burası; makale o eleştiriye hiçbir yerde cevap vermiyor
+(`ad hoc`, `suboptimal` gibi terimler metinde hiç geçmiyor).
+
+**DÜZELTME (15 Ara 2026):** Bu eleştiri Teunissen (2011)'de değil, **Teunissen
+(2010), J. Geodesy 84:433-447** (`teunissen2010compass`) içinde. Doğrudan
+doğrulandı: Bölüm 1, "such methods are still ad hoc as this validity check does
+not do full justice to the given information"; Bölüm 3.2, "Although good results
+are reported, the baseline constraints are still not used to their fullest".
+Cevap o kaynağa verilmeli.
 
 **Sessiz yanlış sabitleme.** Tablo IX'da ortalama `Unique` 0.974 / `Correct`
 0.934 (0° maske) ve 0.980 / 0.890 (10° maske). Epokların %4–9'unda tek bir
