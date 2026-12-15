@@ -186,13 +186,19 @@ else
     fprintf('\n');
 end
 
-% Duyarlilik vakasi: medyana en yakin uclu (makalede ikinci vaka olarak verilecek)
-[~, im]  = min(abs(dopAll(cand) - median(dopAll(okAll))));
-selMed   = combos(cand(im),:);
+% Duyarlilik vakasi: makalede ikinci vaka olarak verilecek, medyan geometri.
+% DIKKAT: 'cand' artik %1 BANDI; medyan aramasi onun icinde yapilamaz. Arama
+% birincil secimle ayni elevasyon kisitini saglayan tum ucluler uzerinde
+% (okSel) yapilir, boylece iki vaka karsilastirilabilir olur.
+selIdx   = find(okSel);
+medSel   = median(dopAll(okSel));
+[~, im]  = min(abs(dopAll(selIdx) - medSel));
+selMed   = combos(selIdx(im),:);
 prnMed   = satID(selMed);
-dopMed   = dopAll(cand(im));
-fprintf('  Duyarlilik vakasi (medyana en yakin): PRN %s, DOP_b = %.4f\n', ...
-        strjoin(string(prnMed(:))', '/'), dopMed);
+dopMed   = dopAll(selIdx(im));
+fprintf(['  Duyarlilik vakasi (>= %g derece ucluleri icinde medyana en yakin, ' ...
+         'medyan %.4f): PRN %s, DOP_b = %.4f\n'], ...
+        selMinElevDeg, medSel, strjoin(string(prnMed(:))', '/'), dopMed);
 
 % S1,S2,S3 sirasi: PRN artan (almanaktan bagimsiz, deterministik)
 [~, ordP] = sort(idnum(satID(sel)));
@@ -243,6 +249,7 @@ dop_top5    = top(:)';
 dop_margin  = dopMargin;
 dop_median  = median(dopAll(okAll));
 dop_tol     = dopTol;
+dop_median_sel = medSel;
 vis_prn     = satID(visIdx);
 sens_prn    = prnMed;
 sens_dop    = dopMed;
@@ -263,7 +270,7 @@ end
 save(fullfile(dataDir,'sat.mat'), 's1e','s2e','s3e','ecefpos','BE', ...
      'gen_time','gen_script','gen_alm','frame','sat_prn','sel_rule', ...
      'mask_angle','sel_min_elev','dop_b','dop_top5','dop_margin','dop_median', ...
-     'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol');
+     'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol','dop_median_sel');
 fprintf('sat.mat kaydedildi (kaynak bilgisiyle birlikte).\n');
 fprintf('MATLAB: %s\n', matlab_ver);
 
