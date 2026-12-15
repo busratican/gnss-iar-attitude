@@ -571,11 +571,36 @@ ISS (Zarya) & $+2.7698\times10^{6}$ & $-6.1860\times10^{6}$ & $-0.4484\times10^{
 \end{tabular}
 \end{table}
 
-Satellite visibility was computed with the MATLAB \texttt{lookangles} function
-using a $0^\circ$ mask. Three satellites are selected from the visible set. At
-the ISS position their elevations (geocentric vertical approximation) are
-\rev{$39.7^\circ$, $43.0^\circ$ and $11.4^\circ$ for $S_1$, $S_2$ and $S_3$},
-so a $10^\circ$ mask would select the same satellites. The body-frame antenna positions are
+\rev{Satellite positions are taken from the GPS almanac broadcast for day 322
+of 2024 in YUMA format, so the tracked satellites are identified by their PRN
+numbers. Visibility was computed with the MATLAB \texttt{lookangles} function
+using a $0^\circ$ mask, which is appropriate at the ISS altitude of about
+420~km, where the Earth limb lies near $-20^\circ$ in the local frame;
+14 satellites are visible.
+
+Exactly three satellites must be selected, because \eqref{eq:cand} inverts a
+square $\mathbf{U}$. The selection rule is fixed a priori and does not depend
+on the resolution results reported below. Of the $\binom{14}{3}=364$ triples,
+363 are non-degenerate; their baseline dilution of precision
+$\mathrm{DOP}_b=\sqrt{\tr((\mathbf{U}^{\top}\mathbf{U})^{-1})}$ ranges from
+$1.75$ to $344.5$, with a median of $3.29$. Triples whose minimum elevation
+falls below $10^\circ$ are discarded, because at low elevation the antenna
+phase center variation and the multipath contributed by the station structure
+are largest and are not common to the two antennas of a 1~m baseline; 164
+triples remain. Among these, the triples within $1\%$ of the smallest
+$\mathrm{DOP}_b$ are retained and the one with the smallest PRN sum is taken.
+The $1\%$ band is used rather than a plain minimum because the two best
+triples differ by only $0.11\%$ in $\mathrm{DOP}_b$, so an argument-of-minimum
+rule would not be stable against the kilometre-level orbit error of the
+almanac.
+
+The rule selects PRN 5, 6 and 13, whose elevations (geocentric vertical
+approximation) are $36.3^\circ$, $16.5^\circ$ and $63.1^\circ$, giving
+$\mathrm{DOP}_b=1.770$ and $\operatorname{cond}(\mathbf{U})=1.29$. Because this
+is a well conditioned geometry, Section~\ref{sec:mc} also reports a second
+case built on the median geometry of the same admissible set (PRN 5, 17 and 22,
+$\mathrm{DOP}_b=3.087$), so that the reported performance is not tied to a
+single favourable choice.} The body-frame antenna positions are
 $\mathbf{A}_{1,b}=[0,0,0]^{\top}$, $\mathbf{A}_{2,b}=[1,0,0]^{\top}$,
 $\mathbf{A}_{3,b}=[0,1,0]^{\top}$, and $\mathbf{A}_{4,b}=[0,0,1]^{\top}$
 (meters). \rev{The attitude used in the example is the $3(5^\circ)$--$1(7^\circ)$--$3(2^\circ)$
@@ -599,10 +624,11 @@ three satellites are listed in Table~\ref{tab:sats}.
 \begin{tabular}{lccc}
 \toprule
 Coordinate & $S_1$ & $S_2$ & $S_3$\\
+\rev{PRN} & \rev{5} & \rev{6} & \rev{13}\\
 \midrule
-$X_e$ (m) & $-4.225681\times10^{6}$ & $+2.691022\times10^{6}$ & $-7.296791\times10^{6}$\\
-$Y_e$ (m) & $-2.511735\times10^{7}$ & $-2.116817\times10^{7}$ & $-1.448386\times10^{7}$\\
-$Z_e$ (m) & $+7.528648\times10^{6}$ & $-1.581409\times10^{7}$ & $-2.103314\times10^{7}$\\
+$X_e$ (m) & \rev{$-3.753620\times10^{6}$} & \rev{$+2.172049\times10^{7}$} & \rev{$+1.140660\times10^{7}$}\\
+$Y_e$ (m) & \rev{$-2.409385\times10^{7}$} & \rev{$-6.229766\times10^{6}$} & \rev{$-2.145208\times10^{7}$}\\
+$Z_e$ (m) & \rev{$+1.027162\times10^{7}$} & \rev{$+1.412474\times10^{7}$} & \rev{$-1.067391\times10^{7}$}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -634,12 +660,17 @@ scale.}
 \toprule
 Satellite & $x$-comp. & $y$-comp. & $z$-comp.\\
 \midrule
-$\mathbf{s}_1$ & $-0.3223$ & $-0.8723$ & $0.3676$\\
-$\mathbf{s}_2$ & $-0.0037$ & $-0.6981$ & $-0.7160$\\
-$\mathbf{s}_3$ & $-0.4131$ & $-0.3405$ & $-0.8447$\\
+$\mathbf{s}_1$ & \rev{$-0.298322$} & \rev{$-0.818945$} & \rev{$+0.490238$}\\
+$\mathbf{s}_2$ & \rev{$+0.792710$} & \rev{$-0.001832$} & \rev{$+0.609597$}\\
+$\mathbf{s}_3$ & \rev{$+0.425397$} & \rev{$-0.751916$} & \rev{$-0.503646$}\\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\rev{The sign of $\det\mathbf{U}$ reflects only the handedness of the chosen
+line-of-sight triple and carries no physical meaning here; it is unrelated to
+the condition $\det\mathbf{B}>0$ in~\eqref{eq:orth}, which constrains the
+baseline matrix and rejects reflections.}
 
 For each satellite $j$ and antenna $i$, the total carrier phase in cycles is
 $\phi_{ij}=\|\mathbf{r}_{s,j}-\mathbf{A}_{i,e}\|/\lambda$. \rev{The single
@@ -661,9 +692,9 @@ absolute carrier counts do not.
 \toprule
 Antenna & $S_1$ & $S_2$ & $S_3$\\
 \midrule
-$A_2$ & \rev{$-2.3069$} & \rev{$0.1221$} & \rev{$-1.7601$}\\
-$A_3$ & \rev{$-4.3584$} & \rev{$-3.7825$} & \rev{$-1.7559$}\\
-$A_4$ & \rev{$1.8161$} & \rev{$-3.6460$} & \rev{$-4.6297$}\\
+$A_2$ & \rev{$-2.2363$} & \rev{$+3.7277$} & \rev{$+2.1911$}\\
+$A_3$ & \rev{$-4.0670$} & \rev{$-0.2438$} & \rev{$-4.2123$}\\
+$A_4$ & \rev{$+2.4644$} & \rev{$+3.6960$} & \rev{$-2.2519$}\\
 \midrule
 \rev{$\|\mathbf{B}^{\top}\mathbf{s}_j\|$} (m) & \rev{$1.0000$} & \rev{$1.0000$} & \rev{$1.0000$}\\
 \bottomrule
