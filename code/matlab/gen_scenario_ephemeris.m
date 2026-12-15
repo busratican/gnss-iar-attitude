@@ -111,6 +111,14 @@ end
 maskAngle     = 0;
 selMinElevDeg = 10;        % <-- KARAR NOKTASI. 10 asgari, 15 daha guvenli.
 
+% IKINCI VAKA (duyarlilik): kurali uygulamak yerine belirli PRN'leri zorla.
+% Bos birakilirsa kural uygulanir ve birincil vaka uretilir.
+%   Birincil vaka : forcePRN = [];          outName = 'sat.mat';
+%   Medyan vaka   : forcePRN = [5 17 22];   outName = 'sat_median.mat';
+% Ikisi ayri dosyaya yazilir ki birbirinin uzerine yazmasin.
+forcePRN = [];
+outName  = 'sat.mat';
+
 lla = ecef2lla(ecefpos');
 [az, el, vis] = lookangles(lla, satPos, maskAngle);
 fprintf('%d uydu gorunur (maske %g derece).\n', nnz(vis), maskAngle);
@@ -200,6 +208,29 @@ fprintf(['  Duyarlilik vakasi (>= %g derece ucluleri icinde medyana en yakin, ' 
          'medyan %.4f): PRN %s, DOP_b = %.4f\n'], ...
         selMinElevDeg, medSel, strjoin(string(prnMed(:))', '/'), dopMed);
 
+% Zorlanmis PRN varsa kurali gecersiz kil (DOP dagilimi yine de yukarida
+% raporlandi, boylece ikinci vakanin dagilim icindeki yeri gorunur kalir).
+if ~isempty(forcePRN)
+    allNum = idnum(satID);
+    sel = zeros(1,3);
+    for k = 1:3
+        hit = find(allNum == forcePRN(k), 1);
+        if isempty(hit)
+            error('PRN %g bu almanakta yok.', forcePRN(k));
+        end
+        sel(k) = hit;
+    end
+    if ~all(ismember(sel, visIdx))
+        warning('Zorlanan PRN''lerden en az biri gorunur kumede degil.');
+    end
+    Df = satPos(sel,:) - ecefpos';
+    Uf = Df ./ vecnorm(Df, 2, 2);
+    svf = svd(Uf);
+    fprintf(['\n  ZORLANMIS SECIM: PRN %s, DOP_b = %.4f, en dusuk elevasyon ' ...
+             '%.2f derece\n'], strjoin(string(forcePRN(:))', '/'), ...
+            sqrt(sum(1./svf.^2)), min(el(sel)));
+end
+
 % S1,S2,S3 sirasi: PRN artan (almanaktan bagimsiz, deterministik)
 [~, ordP] = sort(idnum(satID(sel)));
 sel = sel(ordP);
@@ -239,9 +270,14 @@ gen_script  = mfilename('fullpath');
 gen_alm     = almFile;
 frame       = 'ECEF (WGS84), SGP4 via satelliteScenario';
 sat_prn     = prn;
-sel_rule    = sprintf(['among triples with min elevation >= %g deg, those ' ...
-                       'within %g%% of the minimum DOP_b; of these, the one ' ...
-                       'with the smallest PRN sum'], selMinElevDeg, 100*dopTol);
+if ~isempty(forcePRN)
+    sel_rule = sprintf('forced PRNs %s (sensitivity case)', ...
+                       strjoin(string(forcePRN(:))', '/'));
+else
+    sel_rule = sprintf(['among triples with min elevation >= %g deg, those ' ...
+                        'within %g%% of the minimum DOP_b; of these, the one ' ...
+                        'with the smallest PRN sum'], selMinElevDeg, 100*dopTol);
+end
 mask_angle  = maskAngle;
 sel_min_elev= selMinElevDeg;
 dop_b       = dopSel;
@@ -267,11 +303,11 @@ catch
     warning('SHA-256 hesaplanamadi; almanagin surumunu elle not edin.');
 end
 
-save(fullfile(dataDir,'sat.mat'), 's1e','s2e','s3e','ecefpos','BE', ...
+save(fullfile(dataDir,outName), 's1e','s2e','s3e','ecefpos','BE', ...
      'gen_time','gen_script','gen_alm','frame','sat_prn','sel_rule', ...
      'mask_angle','sel_min_elev','dop_b','dop_top5','dop_margin','dop_median', ...
      'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol','dop_median_sel');
-fprintf('sat.mat kaydedildi (kaynak bilgisiyle birlikte).\n');
+fprintf('%s kaydedildi (kaynak bilgisiyle birlikte).\n', outName);
 fprintf('MATLAB: %s\n', matlab_ver);
 
 %% ---- Kontrol ----

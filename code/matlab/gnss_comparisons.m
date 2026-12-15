@@ -30,6 +30,10 @@ outDir  = fullfile(thisDir, '..', 'output');
 if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
 addpath(dataDir);
 
+% Senaryo dosyasi. Ikinci (duyarlilik) vakasi icin 'sat_median.mat' yapin;
+% gen_scenario_ephemeris.m onu forcePRN = [5 17 22] ile uretir.
+scenarioFile = 'sat.mat';
+
 
 %% ---------------- Settings ----------------
 cfg.L             = 1.0;                       % baseline length [m]
@@ -54,7 +58,7 @@ cfg.N_sun         = 300;                       % epochs for comparator D
 cfg.seed          = 1;
 
 %% ---------------- Geometry (same as gnss_sd_joint_ia_v3_crosscheck.m) ----------------
-load(fullfile(dataDir,'sat.mat'));                               % BE, ecefpos, s1e, s2e, s3e
+load(fullfile(dataDir,scenarioFile));                     % BE, ecefpos, s1e, s2e, s3e
 geo.B0 = ecefpos(:);
 S      = [s1e(:)'; s2e(:)'; s3e(:)'];
 D      = S - geo.B0';

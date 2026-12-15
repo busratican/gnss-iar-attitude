@@ -39,6 +39,10 @@ outDir  = fullfile(thisDir, '..', 'output');
 if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
 addpath(dataDir);
 
+% Senaryo dosyasi. Ikinci (duyarlilik) vakasi icin 'sat_median.mat' yapin;
+% gen_scenario_ephemeris.m onu forcePRN = [5 17 22] ile uretir.
+scenarioFile = 'sat.mat';
+
 
 %% ---------------- Settings ----------------
 cfg.L             = 1.0;                                % baseline length [m]
@@ -68,7 +72,7 @@ cfg.bias_cases = [ ...
 
 %% ---------------- Geometry ----------------
 cfg.dataDir = dataDir;
-load(fullfile(dataDir,'sat.mat'));                          % BE, ecefpos, s1e, s2e, s3e
+load(fullfile(dataDir,scenarioFile));                     % BE, ecefpos, s1e, s2e, s3e
 geo.B0 = ecefpos(:);                      % receiver centre, ECEF [m] (assumed known)
 S      = [s1e(:)'; s2e(:)'; s3e(:)'];     % satellite ECEF positions, one per row [m]
 D      = S - geo.B0';                     % receiver-to-satellite vectors
