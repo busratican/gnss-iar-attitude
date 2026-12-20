@@ -51,8 +51,9 @@ Attitude Determination Using Unit Baseline and DCM Constraints}
 \thanks{The authors are with the Department of \ldots, University of \ldots,
 City, Country (e-mail: \ldots).}}
 
-\markboth{IEEE Transactions on Aerospace and Electronic Systems}%
-{Bounded-Grid Single-Epoch Integer Ambiguity Resolution for GNSS Attitude Determination}
+\markboth{Electrica}%
+{Author \MakeLowercase{\textit{et al.}}: Direct Geometry-Driven Integer
+Ambiguity Resolution}
 
 \maketitle
 
@@ -363,8 +364,8 @@ $\chi^2_1$ to first order for the true pair. A triple is passed to the joint
 evaluation only if all three pair statistics are below the $1-\alpha_p$
 quantile of $\chi^2_1$ with $\alpha_p=10^{-6}$, i.e., 23.93. The selection rule
 is unchanged: among the surviving triples, the one with the smallest $T$ is
-chosen. Under the model, the pair test removes the true triple with probability
-of about $3\alpha_p$ per epoch.
+chosen. \rev{By Proposition~\ref{prop:pair} the pair test removes no triple that the
+chi-square rule would accept, so it adds no loss.}
 
 \rev{%
 \begin{proposition}[Lossless pair pruning]
@@ -668,8 +669,13 @@ error is obtained by projecting $\widehat{\mathbf{B}}/L$ onto $SO(3)$ by
 singular value decomposition and taking
 $\theta=\arccos\!\big((\tr(\mathbf{R}^\top\widehat{\mathbf{R}})-1)/2\big)$.}
 The noise is drawn once and stored, so every reported count is reproducible
-from the stored sequence. In each trial, Gaussian phase noise with
-standard deviation $\sigma_m$ is added to the SD observations, and the full
+from the stored sequence. In each trial, \rev{independent zero-mean Gaussian noise of standard
+deviation $\sigma_m$ is added to each of the twelve satellite-antenna carrier
+phases, and the single differences are formed from the noisy phases. The SD
+observations therefore have variance $2\sigma_m^2$ and are correlated across
+baselines through the shared antenna $A_1$, exactly as
+in~\eqref{eq:sigma}; noise is not added to the single differences directly,
+which would give the wrong correlation structure.} \rev{T}he full
 pipeline (grid enumeration, length tolerance, chi-square test, and joint
 selection) is run. Results are reported for the true integer set being in the
 candidate list (truth-in-list), the selected joint triple being correct
@@ -751,8 +757,7 @@ $\mathbf{E}$ collects the SD noise in cycles, so
 $\mathrm{E}[e^2]=2\sigma_m^2\tr(\mathbf{P})$. For the ISS geometry
 $\sqrt{\tr(\mathbf{P})}=\mathrm{DOP}_b=1.770$, which gives an RMS error of
 2.50~mm at $\sigma_m=1$~mm, in line with the 2.28~mm median and 3.50~mm 95th
-percentile reported above; the observed values at 1 and 2~mm agree with this
-prediction to within 5\%. The median
+percentile reported above. The median
 error is therefore several times the phase noise because of the geometry factor
 $\mathrm{DOP}_b=\sqrt{\tr(\mathbf{U}^{-1}\mathbf{U}^{-\top})}$, which is used in
 Section~\ref{sec:longrun}.}
@@ -762,8 +767,8 @@ bound and by the length pre-filter in every trial at every noise level.
 \rev{With the lossless setting $\kappa=\sqrt{\tau}=4.739$ the feasible grid
 averages 1328 points per baseline at 1~mm and 1331 at 3~mm, that is, it
 saturates the bound of $11^3=1331$; the pre-filter rather than the grid is what
-limits the search, reducing 1328 grid points to 31 length-consistent integers
-per baseline at 1~mm.} At 1~mm noise about half of the length-consistent triples are
+limits the search, reducing about 1328 grid points to 26.5 length-consistent
+integers per baseline on average at 1~mm.} At 1~mm noise about half of the length-consistent triples are
 rejected by the $\det\mathbf{B}<0$ test, since reflections also satisfy
 $\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$. The determinant test is
 therefore required in addition to the orthonormality statistic. The true triple
@@ -867,34 +872,40 @@ Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
 cases.
 
 \begin{table}[!t]
-\caption{Effect of Channel Bias on Baseline Error, Uniqueness and Correct-Fix
-Rate ($\sigma_m=1$~mm, $N=300$). \rev{Uncalibrated Rows Apply the
-Deterministic Vector $[1,-2,1.5]\beta$ Cycles; Calibrated Rows Leave a
-Zero-Mean Gaussian Residual of the Stated $1\sigma$, in Cycles.}}
+\caption{\rev{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
+$P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is
+Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$
+With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the
+Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
+$2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
+$1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
+Set Is Never Enumerated.}}
 \label{tab:bias}
 \centering
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrccr}
+\begin{tabular}{lrrrrr}
 \toprule
-Case & Median & P95 & Unique & Correct & $\bar{T}$\\
- & (mm) & (mm) & & & \\
+Case & $P_s$ & $P_f$ & $P_u$ & Median & $\bar{T}$\\
+ & & & & (mm) & \\
 \midrule
-Ideal, no bias & 2.28 & 3.50 & 1.000 & 1.000 & 6.0\\
-Uncal., $\beta=10^{-3}$ & 2.31 & 3.54 & 0.997 & 1.000 & 6.7\\
-Uncal., $\beta=10^{-2}$ & 5.29 & 1609.21 & 0.000 & 0.840 & 79.1\\
-Cal., $1\sigma=10^{-2}$ & 3.61 & 6.00 & 0.590 & 0.980 & 23.3\\
-Cal., $1\sigma=10^{-3}$ & 2.31 & 3.62 & 1.000 & 1.000 & 6.2\\
+Ideal, no bias & 1.000 & 0.000 & 0.000 & 2.28 & 6.0\\
+Uncal., $\beta=10^{-3}$ & 0.997 & 0.000 & 0.003 & 2.31 & 6.7\\
+Uncal., $\beta=10^{-2}$ & 0.000 & 0.000 & 1.000 & 5.29 & 79.1\\
+Uncal., $\beta=10^{-1}$ & 0.000 & 0.000 & 1.000 & -- & --\\
+Uncal., $\beta\sim\mathcal{U}[0,1)$ & 0.000 & 0.000 & 1.000 & -- & 44.9\\
+Cal., $1\sigma=10^{-2}$ & 0.590 & 0.000 & 0.410 & 3.61 & 23.3\\
+Cal., $1\sigma=10^{-3}$ & 1.000 & 0.000 & 0.000 & 2.31 & 6.2\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\rev{Two further uncalibrated cases were run and are omitted from
-Table~\ref{tab:bias} because every column is degenerate: at $\beta=0.1$~cycle
-the correct-fix rate is 0, and for a bias drawn uniformly on $[0,1)$ cycles it
-is 0.003. In both the offset moves the true integer set outside the length
-tolerance, so the true set is never enumerated and the statistic of the true
-triple is undefined. The graded row at $\beta=0.01$~cycle already locates the
-onset of failure.}
+\rev{The decisive column is $P_f$, the rate of silent wrong fixes. It is
+zero in every row, including the two largest uncalibrated biases, where the
+offset moves the true integer set outside the length tolerance so that the
+true set is never enumerated at all. In those rows no trial produced a single
+admissible triple, so no attitude was returned; the epochs are reported as
+unresolved. With 0 silent failures in 300 trials per row the upper 95\%
+confidence bound on $P_f$ is 1.2\%.}
 
 \rev{The informative result is not the error growth but the uniqueness column.
 A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
@@ -968,7 +979,7 @@ SD Denotes the Between-Antenna Single Difference.}}
 \midrule
 \rev{Receiver and satellite clock} & \rev{yes} & \rev{$0$ (A1)}\\
 \rev{Differential troposphere} & \rev{yes} & \rev{$0$ (A2)}\\
-\rev{Differential ionosphere} & \rev{yes} & \rev{$<10^{-6}$~mm (A2)}\\
+\rev{Differential ionosphere} & \rev{yes} & \rev{$<10^{-6}$~m (A2)}\\
 \rev{Far-field approximation} & \rev{no} & \rev{$2.5\times10^{-5}$~mm (A3)}\\
 \rev{Array position error, 1 / 10 / 100~km} & \rev{no} & \rev{$0.04$ / $0.37$ / $3.7$~mm}\\
 \rev{Satellite position error, 1 / 100~m} & \rev{no} & \rev{$7\times10^{-5}$ / $7\times10^{-3}$~mm}\\
