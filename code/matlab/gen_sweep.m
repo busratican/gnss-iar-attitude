@@ -37,7 +37,12 @@ cfg.alpha_pair = 1e-6;
 cfg.thr_pair   = 2*gammaincinv(1 - cfg.alpha_pair, 1/2);    % 23.928
 cfg.seed       = 1;
 
-cfg.N_tail        = 2000;        % Tablo VIII
+% Tablo VIII (ki-kare kuyrugu) makaleden cikarildi: N = 2000 ile 1e-3'un altini
+% cozemiyor, yani olctugunu iddia ettigi seyi olcemiyor. Bolum A varsayilan
+% olarak atlanir; yeniden uretmek icin true yapin.
+cfg.run_tail      = false;
+
+cfg.N_tail        = 2000;        % Tablo VIII (yalnizca run_tail = true ise)
 cfg.sigma_tail_mm = [1 2 3];
 cfg.n_geom        = 30;          % Tablo IX, maske basina
 cfg.masks_deg     = [0 10];
@@ -53,8 +58,10 @@ g1 = floor(-bound)-1 : ceil(bound)+1;
 Ngrid = [G1(:)'; G2(:)'; G3(:)'];
 
 %% ======================================================================
-%% BOLUM A — Tablo VIII: ISS geometrisi, N = 2000
+%% BOLUM A — Tablo VIII: ISS geometrisi, N = 2000   (varsayilan: ATLANIR)
 %% ======================================================================
+tailRes = struct([]);
+if cfg.run_tail
 S = load(fullfile(dataDir, scenarioFile));
 geoA.B0 = S.ecefpos(:);
 Sp = [S.s1e(:)'; S.s2e(:)'; S.s3e(:)'];
@@ -131,6 +138,9 @@ for t = tailRes
 end
 fprintf('Referans: chi2_6 ortalama 6.00, %%99 kuantil 16.81, P(T>%.2f) = %g\n', ...
         cfg.thr, cfg.alpha);
+else
+    fprintf('Bolum A atlandi (cfg.run_tail = false): Tablo VIII makaleden cikarildi.\n');
+end
 
 %% ======================================================================
 %% BOLUM B — Tablo IX: sentetik geometri taramasi

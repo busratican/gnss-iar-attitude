@@ -802,9 +802,9 @@ candidate list (truth-in-list), the selected joint triple being correct
 (correct), the selected triple being unique (unique), the orthonormality
 statistic $T$, and \rev{the RMS baseline error
 $e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$ over the three baselines}.
-The $N=300$ results were produced in MATLAB and reproduced exactly by an
-independent Python implementation on the same stored noise. The longer runs and
-the geometry study below use the Python implementation. \rev{Execution times
+\rev{The $N=300$ results and the geometry study below were produced in MATLAB
+from the stored noise sequence and a fixed seed; two independent runs of the
+full case set reproduced every reported figure bit for bit.} \rev{Execution times
 are reported in Section~\ref{sec:timing}. At $\sigma_m=0$ the covariance
 $\boldsymbol{\Sigma}_b$ vanishes and $T$ is undefined, so that row is computed
 with a covariance scale floored at $10^{-7}$~m; the reported $\bar{T}$ there is
@@ -817,8 +817,8 @@ a numerical residual and not a test statistic.}
 \begin{table}[!t]
 \caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
 $\alpha=0.001$). \rev{RMSE Is Conditional on a Correct Fix (300, 300, 300 and
-297 Trials) and Is Compared With the Prediction of
-Section~\ref{sec:longrun}.}}
+297 Trials) and Is Compared With the Closed-Form Prediction of
+Section~\ref{sec:noise}.}}
 \label{tab:mc}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -856,8 +856,7 @@ The mean $T$ values (5.66 to 6.04) are close to the $\chi^2_6$ mean of 6,
 which supports the noise-based threshold. The true integer set was present in
 the candidate list in every trial at every noise level, so that column is
 omitted. \rev{The sample 99th percentile at $N=300$ is the third largest of
-300 draws and is too noisy to report; the tail is examined in the longer runs
-of Section~\ref{sec:longrun}.}
+300 draws and is too noisy to report.}
 
 \rev{The RMSE in Table~\ref{tab:mc} is conditional on a correct fix. This
 matters only at $\sigma_m=3$~mm, where 3 of 300 trials selected a wrong set.
@@ -889,48 +888,25 @@ $\mathrm{DOP}_b=\sqrt{\tr(\mathbf{U}^{-1}\mathbf{U}^{-\top})}$, which is used in
 Section~\ref{sec:longrun}.}
 
 \textit{Filter audit.} The true integer triple is retained by the feasibility
-bound and by the $4\sigma$ length pre-filter in every trial at every noise
-level. Feasible grid points number 1100--1210 per baseline \rev{at 1~mm noise,
-rising to 1146--1325 at 3~mm}, below the bound of $11^3=1331$. At 1~mm noise about half of the length-consistent triples are
+bound and by the length pre-filter in every trial at every noise level.
+\rev{With the lossless setting $\kappa=\sqrt{\tau}=4.739$ the feasible grid
+averages 1328 points per baseline at 1~mm and 1331 at 3~mm, that is, it
+saturates the bound of $11^3=1331$; the pre-filter rather than the grid is what
+limits the search, reducing 1328 grid points to 31 length-consistent integers
+per baseline at 1~mm.} At 1~mm noise about half of the length-consistent triples are
 rejected by the $\det\mathbf{B}<0$ test, since reflections also satisfy
 $\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$. The determinant test is
 therefore required in addition to the orthonormality statistic. The true triple
 passes the chi-square test in every trial at 1 and 2~mm, and in 99.7\% of
-trials at 3~mm, against a nominal 99.9\%; the larger runs in
-Section~\ref{sec:longrun} give the nominal rate. At 1 and 2~mm every trial has
-exactly one admissible triple. At 3~mm, about 2\% of trials have two or more
-admissible triples, which is why the unique rate falls to 98.0\%.
+trials at 3~mm, against a nominal 99.9\%\rev{, which at $N=300$ is one
+rejection where 0.3 are expected}. At 1 and 2~mm every trial has exactly one
+admissible triple. \rev{At 3~mm, 19.3\% of trials have two or more admissible
+triples, which is why the unique rate falls to 80.7\%. Those epochs are
+reported as unresolved, not as attitude solutions.}
 
-\subsection{Long-Run Chi-Square Check and Geometry Sensitivity}
+\subsection{Geometry Sensitivity}
 \label{sec:longrun}
 
-\subsubsection{Chi-Square Tail}
-The 1~mm case was run once with $N=2000$ trials; the 2 and 3~mm cases were each
-run as two independent sets of 1000 trials with different seeds.
-Table~\ref{tab:tail} reports the results. The Trials column counts epochs in
-which the true triple is a candidate in every per-baseline list.
-
-\begin{table}[!t]
-\caption{Chi-Square Test at $N=2000$ per Noise Level ($\alpha=0.001$,
-Threshold 22.46)}
-\label{tab:tail}
-\centering
-\begin{tabular}{cccccc}
-\toprule
-$\sigma_m$ (mm) & Correct & Unique & $\bar{T}$ (dof 6) & $P(T>22.46)$ & Trials\\
-\midrule
-1 & 0.9995 & 0.9985 & 5.92 & 0.0010 & 1999\\
-2 & 0.9995 & 0.9990 & 5.91 & 0.0005 & 1999\\
-3 & 0.9980 & 0.9820 & 5.96 & 0.0005 & 2000\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The exceedance rate lies between 0.0005 and 0.0010, consistent with the nominal
-$\alpha=0.001$, and the mean of $T$ is close to 6. The heavier tail seen at
-$N=300$ is therefore sampling variation.
-
-\subsubsection{Geometry Sensitivity}
 % TODO: (1) Tablo IX'a "truth in list" sütunu ekleyin; (2) LOS örnekleme
 %       yöntemini yazın; (3) mümkünse bir ISS yörüngesi boyunca gerçek GPS
 %       efemerisi kullanın; (4) ISS çalışmasında tutumu da rastgele seçin
@@ -1171,7 +1147,8 @@ The method enumerates a bounded integer grid, applies a known-length constraint
 and a noise-based orthonormality test, and selects a joint triple. For the ISS
 geometry it resolves the correct set with high probability at 1--2~mm noise,
 and across 60 synthetic geometries the median correct-fix rate is 0.97--0.995.
-Its orthonormality statistic follows the chi-square distribution at $N=2000$.
+\rev{Its orthonormality statistic is calibrated: the mean of $T$ over 300
+trials is 5.66 to 6.04 against the $\chi^2_6$ mean of 6.}
 The following limitations apply to all reported results:
 \begin{itemize}
 \item Single epoch and white Gaussian noise only. The main tables use one ISS
@@ -1203,8 +1180,11 @@ The following limitations apply to all reported results:
 \item \rev{Channel biases are assumed constant between calibrations;
   temperature-dependent drift, which can be large on an orbiting platform, is
   not modeled.}
-\item The $\chi^2$ tail was checked with $N=2000$ per noise level, which does
-  not resolve false-alarm rates much below $10^{-3}$.
+\item \rev{All rates are estimated from $N=300$ trials per case, which
+  resolves nothing below about $10^{-2}$. Establishing the $10^{-5}$ to
+  $10^{-6}$ failure rates that a spacecraft application would require is beyond
+  plain Monte Carlo sampling at any practical $N$ and needs a rare-event
+  method; it is left for future work.}
 \item The MC-LAMBDA comparison covers only the decision rule and the
   length-only ablation\rev{~\cite{giorgi2012instantaneous}}. Search-space size and runtime relative to MC-LAMBDA are
   not measured.
