@@ -919,36 +919,65 @@ epochs. These geometries are not derived from GPS ephemerides and are used only
 to show sensitivity. Table~\ref{tab:geom} summarizes the results.
 
 \begin{table}[!t]
-\caption{Synthetic Geometry Study at $\sigma_m=2$~mm (30 Geometries per Mask,
-100 Epochs Each)}
+\caption{\rev{Synthetic Geometry Study at $\sigma_m=2$~mm, Grouped by
+$\mathrm{DOP}_b$ (60 Geometries, 100 Epochs Each). The Last Column Is the
+Closed-Form RMS Prediction at the Band's Median $\mathrm{DOP}_b$.}}
 \label{tab:geom}
 \centering
-\begin{tabular}{cccc}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
 \toprule
-Mask & Correct & Unique & \rev{$\mathrm{DOP}_b$}\\
- & (med.\ / mean / min) & (mean / min) & \\
+\rev{$\mathrm{DOP}_b$} & \rev{$n$} & \rev{Median} & \rev{Correct} &
+\rev{Unique} & \rev{Median} & \rev{$\sqrt{2}\sigma_m\mathrm{DOP}_b$}\\
+\rev{band} & & \rev{$\mathrm{DOP}_b$} & \rev{$=1$} & \rev{min} &
+\rev{err.\ (mm)} & \rev{(mm)}\\
 \midrule
-$0^\circ$ & 0.995 / 0.934 / 0.52 & 0.974 / 0.60 & 2.1--17.5\\
-$10^\circ$ & 0.970 / 0.890 / 0.55 & 0.980 / 0.55 & 1.9--15.9\\
+\rev{$<3$} & \rev{20} & \rev{2.54} & \rev{20/20} & \rev{0.84} & \rev{6.5} & \rev{7.2}\\
+\rev{3--5} & \rev{9} & \rev{3.89} & \rev{9/9} & \rev{0.91} & \rev{9.8} & \rev{11.0}\\
+\rev{5--10} & \rev{15} & \rev{6.51} & \rev{15/15} & \rev{0.88} & \rev{15.7} & \rev{18.4}\\
+\rev{$>10$} & \rev{16} & \rev{17.32} & \rev{11/16} & \rev{0.06} & \rev{39.3} & \rev{49.0}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-% TODO (acik): Bu paragraftaki tarama degerleri (0.995 / 0.970, 14.4 / 15.8 mm,
-%       23.8 / 22.0 mm, 9/30 ve 12/30) hala ESKI geometriden geliyor.
-%       gen_sweep.m kosulup Tablo VIII ve IX yenilendikten sonra bu paragraf
-%       tumuyle yeniden yazilmalidir. ISS degeri (4.62 mm) guncellendi.
-The median correct-fix rate is 0.995 for the $0^\circ$ mask and 0.970 for the
-$10^\circ$ mask, but the mean is lower and the worst geometries fall to about
-0.5. The median baseline error (mean over geometries) is 14.4~mm for the
-$0^\circ$ mask and 15.8~mm for the $10^\circ$ mask, with 95th percentiles of
-23.8 and 22.0~mm (medians over geometries). The correct-fix rate is below 0.95
-in 9 of 30 geometries at $0^\circ$ and in 12 of 30 at $10^\circ$. The median
-baseline error grows with \rev{$\mathrm{DOP}_b$ (correlation 0.99--1.00), as
-expected from $\mathrm{E}[e^2]=2\sigma_m^2\tr(\mathbf{P})$; geometry therefore}
-governs accuracy as strongly as noise does. The ISS geometry of
-Section~\ref{sec:iss}, with 100\% correct fixes and a \rev{4.62}~mm median
-error at 2~mm, is a favorable case within this set.
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dop_error.png}
+\caption{\rev{Median baseline error against $\mathrm{DOP}_b$ for 60 synthetic
+geometries at $\sigma_m=2$~mm, 100 single epochs each. The line is the
+closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
+Points lie slightly below it because a median is below the RMS of the same
+error distribution. Open markers denote the four geometries that fixed the
+integers correctly in fewer than 99 of 100 epochs; a wrong fix displaces the
+baseline by about one wavelength and places the point above the line.}}
+\label{fig:doperr}
+\end{figure}
+
+\rev{The sampled geometries span $\mathrm{DOP}_b$ from 1.86 to 218, far wider
+than a receiver would accept in practice, and $\mathrm{DOP}_b$ rather than the
+mask is what organizes the results. Table~\ref{tab:geom} therefore groups them
+by $\mathrm{DOP}_b$ and Fig.~\ref{fig:doperr} plots every geometry. The
+integers are resolved in all 100 epochs in 44 of the 44 geometries with
+$\mathrm{DOP}_b<10$, and in 11 of the 16 above it; the five failures all lie
+above $\mathrm{DOP}_b=20$, and the worst, at $\mathrm{DOP}_b=218$, fixes
+correctly in 15 of 100 epochs. Accuracy follows the closed-form prediction over
+the whole range: the rank correlation between $\mathrm{DOP}_b$ and the median
+error is 0.995, and for the 56 geometries that fix correctly in at least 99 of
+100 epochs the ratio of median error to $\sqrt{2}\sigma_m\mathrm{DOP}_b$ is
+0.87 (range 0.75--0.99), the deficit being the difference between a median and
+an RMS. Geometry therefore governs accuracy as strongly as noise does, and it
+does so through a quantity that is known before any measurement is processed.}
+
+\rev{The two masks differ in a way that argues for the selection rule of
+Section~\ref{sec:iss} rather than against it. The $10^\circ$ mask halves the
+median $\mathrm{DOP}_b$, from 7.49 to 3.81, and 19 of its 30 geometries fall
+below $\mathrm{DOP}_b=5$ against 10 of 30 without the mask; its worst case is
+nevertheless poorer ($\mathrm{DOP}_b=218$ against 153), because three
+satellites that all clear a higher mask can still be clustered. A mask alone
+does not guarantee geometry, which is why the triple is chosen by
+$\mathrm{DOP}_b$ and the mask only restricts the pool. The ISS geometry of
+Section~\ref{sec:iss}, at $\mathrm{DOP}_b=1.770$ with a 4.62~mm median error at
+2~mm, is better than every geometry sampled here and is a favorable case.}
 
 \subsection{Effect of Receiver Channel Bias}
 \label{sec:biasmc}
@@ -1146,7 +1175,8 @@ SD Denotes the Between-Antenna Single Difference.}}
 The method enumerates a bounded integer grid, applies a known-length constraint
 and a noise-based orthonormality test, and selects a joint triple. For the ISS
 geometry it resolves the correct set with high probability at 1--2~mm noise,
-and across 60 synthetic geometries the median correct-fix rate is 0.97--0.995.
+\rev{and across 60 synthetic geometries it resolves the integers in every
+epoch whenever $\mathrm{DOP}_b<10$.}
 \rev{Its orthonormality statistic is calibrated: the mean of $T$ over 300
 trials is 5.66 to 6.04 against the $\chi^2_6$ mean of 6.}
 The following limitations apply to all reported results:
@@ -1190,8 +1220,10 @@ The following limitations apply to all reported results:
   not measured.
 % TODO: Bu madde ve bölümün ilk paragrafındaki "0.97--0.995" değeri, tamsayı
 %       aralığı düzeltildikten sonra büyük olasılıkla değişecek.
-\item Performance is geometry dependent: the correct-fix rate is below 0.95 in
-  9 of 30 geometries at a $0^\circ$ mask and in 12 of 30 at a $10^\circ$ mask.
+\item \rev{Performance is geometry dependent: at $\sigma_m=2$~mm the integers
+  are resolved in every epoch for all 44 sampled geometries with
+  $\mathrm{DOP}_b<10$, but for only 11 of the 16 above it. The method requires
+  a $\mathrm{DOP}_b$ screen, not merely an elevation mask.}
 \end{itemize}
 
 %% ===========================================================================
