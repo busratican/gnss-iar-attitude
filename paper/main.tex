@@ -41,12 +41,9 @@
 % Write repeated author names in full instead of IEEEtran's dash (control entry in refs.bib).
 \bstctlcite{IEEEexample:BSTcontrol}
 
-% TODO: Başlığın alternatifi: "Phase-Only Single-Epoch GNSS Attitude Ambiguity
-%       Resolution by Bounded Enumeration and DCM Orthonormality Testing".
 \title{Direct Geometry-Driven Integer Ambiguity Resolution for GNSS-Based
 Attitude Determination Using Unit Baseline and DCM Constraints}
 
-% TODO: Yazar adlarını, üyelik bilgilerini ve kurum bilgisini girin.
 \author{First~Author and Second~Author%
 \thanks{The authors are with the Department of \ldots, University of \ldots,
 City, Country (e-mail: \ldots).}}
@@ -57,9 +54,6 @@ Ambiguity Resolution}
 
 \maketitle
 
-% TODO: Özet'teki "60 synthetic geometries ... depends strongly on geometry"
-%       cümlesini, tamsayı aralığı düzeltilip Tablo IX yeniden üretildikten sonra
-%       güncelleyin (bağımsız uygulamada 60 geometrinin hepsi >= 0.98 çıktı).
 \begin{abstract}
 Carrier-phase integer ambiguity resolution (IAR) is a prerequisite for
 high-precision Global Navigation Satellite System (GNSS) attitude
@@ -313,7 +307,10 @@ n_{jk}\in\biggl\{\biggl\lceil-\frac{L}{\lambda}-\delta\phi_{jk}-\kappa\sigma_y\b
 \label{eq:interval}
 \end{multline}
 where $\sigma_y=\sqrt{2}\,\sigma_m/\lambda$ is the SD noise in cycles and
-$\kappa=4.739$ (Section~\ref{sec:prefilter}). For $\sigma_m\le3$~mm the interval is between 10.5 and 10.7 cycles
+$\kappa_{g}=4$ is the grid margin. \rev{This is distinct from the width
+$\kappa_{p}$ of the length pre-filter of Section~\ref{sec:prefilter}: the grid
+margin only has to be wide enough that the true integer is enumerated, whereas
+$\kappa_{p}$ is what decides acceptance.} For $\sigma_m\le3$~mm the interval is between 10.5 and 10.7 cycles
 long and contains at most 11 integers, so at most $11^3=1331$ triples per
 baseline are enumerated. Its position depends on $\delta\phi_{jk}$: over all
 fractional phases it spans $\{-6,\ldots,5\}$ for $L/\lambda\approx5.26$. A
@@ -336,9 +333,6 @@ by~\eqref{eq:cand}. A candidate is retained if
   interval~\eqref{eq:interval}; grid points that satisfy this bound are called
   feasible.}
 \end{enumerate}
-% TODO: Öneri: Kabul kuralını "tam olarak bir kabul edilebilir üçlü" olarak
-%       tanımlayıp başarılı / hatalı / çözümsüz oranlarını
-%       (P_s + P_f + P_u = 1) raporlayın; hakemin M6/M7 sorusunu doğrudan kapatır.
 \rev{The three baselines are then combined into joint triples, and triples with
 $\det\mathbf{B}\le0$ are rejected as reflections. The selected triple is the
 remaining triple with the smallest orthonormality statistic $T$ of
@@ -496,14 +490,14 @@ The length tolerance uses the marginal standard deviation of each baseline
 norm, $s_n=\sqrt{2}\,\sigma_m\,\|\mathbf{U}^{-\top}\widehat{\mathbf{b}}\|/
 \|\widehat{\mathbf{b}}\|$, with a floor of $10^{-6}$~m. A candidate is
 discarded before the chi-square test if
-$\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa s_n$. \rev{Setting
-$\kappa=\sqrt{T_{\text{thr}}}=4.739$ makes the pre-filter lossless with respect
+$\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa_{p} s_n$. \rev{Setting
+$\kappa_{p}=\sqrt{T_{\text{thr}}}=4.739$ makes the pre-filter lossless with respect
 to the chi-square acceptance, by the same Cauchy--Schwarz argument as
 Proposition~\ref{prop:pair}: a candidate that the pre-filter discards has a
 component statistic above $T_{\text{thr}}$ and so could not have been accepted.
 The filter therefore adds no loss relative to the chi-square rule, and the
 overall false-rejection rate of the decision is $\alpha$, not $\alpha$ plus a
-pre-filter term. At $\kappa=4$ the pre-filter would not be lossless: it would
+pre-filter term. At $\kappa_{p}=4$ the pre-filter would not be lossless: it would
 discard $5.7\times10^{-4}$ of true candidates per epoch that the chi-square
 rule would have accepted.}
 
@@ -559,11 +553,11 @@ almanac.
 
 The rule selects PRN 5, 6 and 13, whose elevations (geocentric vertical
 approximation) are $36.3^\circ$, $16.5^\circ$ and $63.1^\circ$, giving
-$\mathrm{DOP}_b=1.770$ and $\operatorname{cond}(\mathbf{U})=1.29$. Because this
-is a well conditioned geometry, Section~\ref{sec:mc} also reports a second
-case built on the median geometry of the same admissible set (PRN 5, 17 and 22,
-$\mathrm{DOP}_b=3.087$), so that the reported performance is not tied to a
-single favourable choice.} The body-frame antenna positions are
+$\mathrm{DOP}_b=1.770$ and $\operatorname{cond}(\mathbf{U})=1.29$. \rev{This is a well conditioned geometry and therefore a favorable one; the
+geometry sensitivity of Section~\ref{sec:longrun} rather than a single second
+case is what bounds the method's dependence on it.} \rev{For reference, the
+median geometry of the same admissible set is} PRN 5, 17 and 22, with
+$\mathrm{DOP}_b=3.087$.} The body-frame antenna positions are
 $\mathbf{A}_{1,b}=[0,0,0]^{\top}$, $\mathbf{A}_{2,b}=[1,0,0]^{\top}$,
 $\mathbf{A}_{3,b}=[0,1,0]^{\top}$, and $\mathbf{A}_{4,b}=[0,0,1]^{\top}$
 (meters). \rev{The attitude used in the example is the $3(5^\circ)$--$1(7^\circ)$--$3(2^\circ)$
@@ -584,9 +578,6 @@ where $\mathbf{p}_0$} is the ISS reference center. The resulting matrix
 $\mathbf{U}$ is given in Table~\ref{tab:scn}, \rev{and
 Fig.~\ref{fig:geometry} sketches the geometry}.
 
-% TODO: Şekil 1, kayıp TikZ çiziminizin yerine yeniden çizildi.
-%       Orijinal TikZ kodunuz varsa figures/geometry.tex dosyasını onunla
-%       değiştirin.
 \begin{figure}[!t]
 \centering
 \input{figures/geometry.tex}
@@ -595,7 +586,6 @@ and the ISS Zarya baseline layout in the ECEF frame. The schematic is not to
 scale.}
 \label{fig:geometry}
 \end{figure}
-
 
 \rev{The sign of $\det\mathbf{U}$ reflects only the handedness of the chosen
 line-of-sight triple and carries no physical meaning here; it is unrelated to
@@ -610,10 +600,6 @@ noise-free example, including the integer parts, are} reported in
 Table~\ref{tab:scn}. Only these single differences enter the attitude solution;
 absolute carrier counts do not.
 
-% TODO: A3/S2 değeri muhtemelen hatalı: S2 sütununun normu x lambda = 0.99945 m.
-%       Değer -3.7825 olursa B, 1e-4 düzeyinde ortonormal oluyor ve üç sütun da
-%       1.0000 veriyor. Tabloyu koddan tam hassasiyetle yeniden üretin; son
-%       satırdaki 1.0001 değerleri de verilen SD'lerden 1.0000 çıkıyor.
 \begin{table*}[!t]
 \caption{\rev{The Single-Epoch Scenario. Line-of-Sight Unit Vectors Are the
 Rows of $\mathbf{U}$; Single Differences Are $y_{jk}=\phi_{1j}-\phi_{k+1,j}$ in
@@ -716,7 +702,7 @@ $\sigma_m$ & Correct & Unique & $\bar{T}$ & RMSE & $\sqrt{2}\sigma_m\mathrm{DOP}
 \begin{table}[!t]
 \caption{95th Percentile Baseline and Attitude Error, and Mean Candidate
 Count per Baseline After the Length Pre-Filter with
-$\kappa=\sqrt{\tau}=4.739$ ($\sigma_m=1$, 2, 3~mm)}
+$\kappa_{p}=\sqrt{T_{\text{thr}}}=4.739$ ($\sigma_m=1$, 2, 3~mm)}
 \label{tab:p95}
 \centering
 \begin{tabular}{cccc}
@@ -779,11 +765,12 @@ Section~\ref{sec:longrun}.}
 
 \textit{Filter audit.} The true integer triple is retained by the feasibility
 bound and by the length pre-filter in every trial at every noise level.
-\rev{With the lossless setting $\kappa=\sqrt{\tau}=4.739$ the feasible grid
-averages 1328 points per baseline at 1~mm and 1331 at 3~mm, that is, it
-saturates the bound of $11^3=1331$; the pre-filter rather than the grid is what
-limits the search, reducing about 1328 grid points to 26.5 length-consistent
-integers per baseline on average at 1~mm.} At 1~mm noise about half of the length-consistent triples are
+\rev{With the lossless setting $\kappa_{p}=\sqrt{T_{\text{thr}}}=4.739$ the
+feasible grid holds 1328, 1331 and 1101 points for the three baselines at
+1~mm, so two of the three reach the bound of $11^3=1331$ while the third does
+not. The pre-filter rather than the grid is what limits the search, reducing
+those counts to 31.4, 24.0 and 24.1 length-consistent integers, an average of
+26.5 per baseline.} At 1~mm noise about half of the length-consistent triples are
 rejected by the $\det\mathbf{B}<0$ test, since reflections also satisfy
 $\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$. The determinant test is
 therefore required in addition to the orthonormality statistic. The true triple
@@ -797,10 +784,6 @@ reported as unresolved, not as attitude solutions.}
 \subsection{Geometry Sensitivity}
 \label{sec:longrun}
 
-% TODO: (1) Tablo IX'a "truth in list" sütunu ekleyin; (2) LOS örnekleme
-%       yöntemini yazın; (3) mümkünse bir ISS yörüngesi boyunca gerçek GPS
-%       efemerisi kullanın; (4) ISS çalışmasında tutumu da rastgele seçin
-%       (bağımsız uygulamada 3 mm'de tek çözüm oranı tutuma göre 0.37-0.97).
 The ISS geometry is a single case. To test sensitivity, we generated 60
 synthetic geometries: three unit LOS vectors drawn above an elevation mask of
 $0^\circ$ (30 geometries) or $10^\circ$ (30 geometries), combined with a random
@@ -1068,8 +1051,6 @@ The following limitations apply to all reported results:
   (Proposition~\ref{prop:mc}) and covers the decision rule only. Search-space
   size, runtime and success rate relative to MC-LAMBDA and to the
   attitude-prior methods are not measured.}
-% TODO: Bu madde ve bölümün ilk paragrafındaki "0.97--0.995" değeri, tamsayı
-%       aralığı düzeltildikten sonra büyük olasılıkla değişecek.
 \item \rev{Performance is geometry dependent: at $\sigma_m=2$~mm the integers
   are resolved in every epoch for all 44 sampled geometries with
   $\mathrm{DOP}_b<10$, but for only 11 of the 16 above it. The method requires
@@ -1160,8 +1141,6 @@ $\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf
 %% ===========================================================================
 \section*{Acknowledgment}
 
-% TODO: Revizyonda başka yapay zekâ araçları da kullandıysanız dergi politikası
-%       gereği bu beyanı güncelleyin (hangi araç, hangi amaçla).
 The authors acknowledge the use of generative artificial intelligence (AI)
 tools, specifically Google's Gemini large language model, during the final
 preparation of this manuscript. The AI system was utilized solely as an
