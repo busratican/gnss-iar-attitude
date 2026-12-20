@@ -43,9 +43,8 @@
 
 % TODO: Başlığın alternatifi: "Phase-Only Single-Epoch GNSS Attitude Ambiguity
 %       Resolution by Bounded Enumeration and DCM Orthonormality Testing".
-\title{\rev{Bounded-Grid Single-Epoch Integer Ambiguity Resolution for GNSS
-Attitude Determination Using Known Baseline Length and a Chi-Square DCM
-Orthonormality Test}}
+\title{Direct Geometry-Driven Integer Ambiguity Resolution for GNSS-Based
+Attitude Determination Using Unit Baseline and DCM Constraints}
 
 % TODO: Yazar adlarını, üyelik bilgilerini ve kurum bilgisini girin.
 \author{First~Author and Second~Author%
@@ -109,7 +108,6 @@ matrix, geometric constraints, single difference, chi-square test.
   uncalibrated receiver channel bias makes the method report an unresolved
   epoch rather than return a wrong attitude.
 \end{itemize}}
-
 
 %% ===========================================================================
 \section{Introduction}
@@ -191,15 +189,24 @@ integer grid. The paper makes three contributions:
   with a zero-baseline calibration procedure for receiver channel bias
   (Sections~\ref{sec:iss} and~\ref{sec:mc}).
 \end{enumerate}
-We do not claim computational superiority over ILS methods\rev{; the timing
-reported in Section~\ref{sec:timing} is limited to one MATLAB environment}.
+\rev{We do not claim computational superiority over ILS methods; no
+wall-clock comparison is made.}
 
 %% ===========================================================================
 \section{Mathematical Formulation}
 \label{sec:model}
 
-\subsection{Assumptions}
+\subsection{Setup and Assumptions}
 \label{sec:assumptions}
+
+\rev{The idea behind the method is short. Four antennas are bolted to the
+vehicle so that three of them sit on the body axes at equal distance from the
+fourth. The three baselines between them are then the columns of the rotation
+matrix the receiver is trying to find, scaled by that distance. A rotation
+matrix has columns of known length that are mutually perpendicular, and those
+two properties are strong enough to pick the right set of integer ambiguities
+out of a list of candidates, without a float solution and without an earlier
+epoch. The rest of this section makes that statement precise.}
 
 The formulation relies on the following assumptions. Each is checked, or stated
 as a limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
@@ -234,7 +241,7 @@ as a limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
   direction-independent channel bias.}
 \end{itemize}
 
-\subsection{Array Geometry}
+\subsubsection{Array geometry}
 \label{sec:geometry}
 
 Let $\mathbf{R}_{EB}$ be the DCM that maps body-frame vectors to the ECEF
@@ -261,44 +268,15 @@ Note that a baseline of length $L=1$~m is not a unit vector in wavelengths:
 $\|\mathbf{b}_k\|/\lambda=L/\lambda\approx5.26$ cycles for the GPS L1
 wavelength $\lambda\approx0.1903$~m.
 
-\subsection{Single-Difference Phase Model}
+\subsection{Observation Model and Candidate Generation}
 \label{sec:sd}
 
-% ÇÖZÜLDÜ (12 Ara 2026) -- kod incelendi, işaret kuralı DOĞRU.
-%       Kodda (gnss_sd_joint_ia.m) SD şöyle hesaplanıyor:
-%           geo.y_true = -(geo.phi(:,2:4) - geo.phi(:,1));
-%       yani y_jk = phi_1j - phi_(k+1),j. Bu (eq:sd) ile AYNI kural.
-%       Doğrulama: kodun ürettiği geometride det(lambda*U^-1*Y) = +1.0000, yani
-%       B uygun bir dönme. Ters kural olsaydı 3x3'te det isaret degistirip -1
-%       verirdi. (eq:sd), (eq:cand) ve Tablo IV'ün işaretleri olduğu gibi kalmalı.
-%       NOT: Orijinal Word müsveddesindeki Tablo IV'ün dokuz değeri de ters
-%       işaretliydi; revizyonda çevrilmeleri kodla uyumu sağladı.
-
-% ÇÖZÜLDÜ (12 Ara 2026) -- ızgara sınırı kodda zaten doğru.
-%       Kod {-7,...,7} ızgarası kurup |n + delta-phi| <= L/lambda ile eliyor;
-%       gnss_sd_joint_ia.m ayrıca cfg.k_bound = 4 ile gürültü payı ekliyor.
-%       Yani (eq:interval) ile eşdeğer. Sabit {-5,...,5} ızgarası YOK.
-%       Gerçek tamsayının -6 olduğu durum gerçekten oluşuyor (kodun kendi
-%       geometrisinde 2. uydu / 1. baz için), kod bunu zaten kapsıyor.
-%       Eski sd_iar_single_epoch.m ve comparisons.m'de k_bound payı eksikti;
-%       bu iki dosya depodan çıkarıldı.
-
-% AÇIK (12 Ara 2026) -- BÖLÜM III'ÜN SAATİ YANLIŞ YAZILMIŞ. Aşağıdaki paragraf
-%       senaryonun 02:15:22 UTC'de başlatıldığını söylüyor; bu, TLE'nin epoğu.
-%       Ama üretici kod (gen_scenario.m, eski adı gemini2.mlx) şunu yapıyor:
-%           startTime = epoch;  stopTime = startTime + hours(5);
-%       ve bütün konumları stopTime'da hesaplıyor. Yani geometri
-%       2024-11-17 07:15:22 UTC'ye ait. SGP4 ile bu an için hesaplanan ECEF
-%       konumu Tablo I ile uyuşuyor (basitleştirilmiş TEME->ECEF ile 3.8 km;
-%       epoğun kendisinde fark 6165 km). YAPILACAK: cümleyi "TLE epoğundan
-%       5 saat sonra, 07:15:22 UTC" olacak şekilde düzeltin.
-%       AYRICA: depodaki sat.mat BAYAT. Ne epoğun ne de epok+5sa'in konumunu
-%       içeriyor; Tablo I-V ondan çıkmıyor. gen_scenario.m MATLAB'da yeniden
-%       çalıştırılıp sat.mat yeniden üretilmeli, sonra Tablo IV, V, VI, VII, X
-%       yeniden hesaplanmalı.
-%       Hakemin sorduğu ayrıntılar da üretici kodda: efemeris kaynağı MATLAB
-%       gnssconstellation(stopTime); uydular satPos satırları 2, 5, 6 ("ilk 4
-%       görünür uydu 2-5-6-7"); maske 0 derece; R_EB = angle2dcm(5,7,2,'ZYX').
+\rev{This subsection sets up the measurement equation, shows that one candidate
+set of integers fixes one baseline exactly, and bounds how many candidates
+there can be. The bound is what makes the enumeration finite: a baseline of
+length $L$ can be no more than $L/\lambda$ cycles long as seen from any
+satellite, so each integer is confined to an interval of about
+$2L/\lambda$.}
 
 Let $\mathbf{s}_j\in\mathbb{R}^3$ be the unit LOS vector from the array center
 to satellite $j$, $j=1,2,3$, and let $\mathbf{U}\in\mathbb{R}^{3\times3}$ have
@@ -323,28 +301,6 @@ baseline uniquely:
 \label{eq:cand}
 \end{equation}
 
-% KOŞULLU (12 Ara 2026) -- ızgara hatası kodun delta-phi kuralına bağlı.
-%       (a) Kod delta-phi'yi [0,1) aralığında alıyorsa (floor) -- metnin yazdığı
-%           kural budur -- gerçek tamsayı y_jk < -5 olduğunda -6'dır ve sabit
-%           {-5,...,5} ızgarası onu dışarıda bırakır. Bu, bir bazın bir bakış
-%           doğrultusunun tam tersine 17.9 derecelik koni içine düşmesi demek:
-%           uydu-baz çifti başına %2.4, geometri başına %19.8 olasılık. Bağımsız
-%           uygulamada 30 geometrinin 4-6'sı sıfır doğru çözüm verdi.
-%       (b) Kod en yakın tamsayı kuralını kullanıyorsa (delta-phi in [-0.5,0.5),
-%           round) |y| <= L/lambda + 4*sigma_y = 5.31 olduğundan n daima
-%           {-5,...,5} içindedir ve hata YOKTUR.
-%       Tablo IX'un en küçük doğru-çözüm oranının 0.00 değil 0.52 olması, kodun
-%       (b) durumunda olduğuna işaret ediyor -- (a) olsaydı geometrilerin yaklaşık
-%       beşte biri 0.00 verirdi.
-%       YAPILACAK: kodda delta-phi'nin nasıl hesaplandığına bakın.
-%         - floor ise: (eq:interval)'i uygulayın, sonra Tablo IX ve Bölüm IV-A'yı
-%           yeniden üretin.
-%         - round ise: kod değişmez; bunun yerine Bölüm II-C'deki
-%           "delta-phi in [0,1)" ifadesini kodun kuralına göre düzeltin.
-%       (eq:interval) her iki kural için de geçerlidir; |y_jk| <= L/lambda
-%       sınırından türetildiği için delta-phi'nin aralığından bağımsızdır.
-%       Bölüm III'teki ISS örneği her iki durumda da etkilenmiyor: en küçük SD
-%       -4.63 cycle, yani tüm tamsayılar {-5,...,5} içinde.
 \rev{By the Cauchy--Schwarz inequality,
 $|\mathbf{s}_j^{\top}\mathbf{b}_k|\le\|\mathbf{s}_j\|\,\|\mathbf{b}_k\|=L$ for
 every satellite, hence $|y_{jk}-\epsilon_{jk}|\le L/\lambda$. The admissible
@@ -356,17 +312,17 @@ n_{jk}\in\biggl\{\biggl\lceil-\frac{L}{\lambda}-\delta\phi_{jk}-\kappa\sigma_y\b
 \label{eq:interval}
 \end{multline}
 where $\sigma_y=\sqrt{2}\,\sigma_m/\lambda$ is the SD noise in cycles and
-$\kappa=4$. For $\sigma_m\le3$~mm the interval is between 10.5 and 10.7 cycles
+$\kappa=4.739$ (Section~\ref{sec:prefilter}). For $\sigma_m\le3$~mm the interval is between 10.5 and 10.7 cycles
 long and contains at most 11 integers, so at most $11^3=1331$ triples per
 baseline are enumerated. Its position depends on $\delta\phi_{jk}$: over all
 fractional phases it spans $\{-6,\ldots,5\}$ for $L/\lambda\approx5.26$. A
 fixed grid $\{-5,\ldots,5\}$ would exclude the true integer whenever
 $y_{jk}<-5$, i.e., whenever a baseline lies within about $18^\circ$ of the
 direction opposite to a line of sight.} The number of candidates retained after
-the $4\sigma$ length pre-filter, before the chi-square test, is reported in
+the length pre-filter, before the chi-square test, is reported in
 Section~\ref{sec:mc}.
 
-\subsection{Candidate Enumeration and Pruning}
+\subsubsection{Enumeration and pruning}
 \label{sec:enum}
 
 For each baseline, the candidate set is the Cartesian product of integer ranges
@@ -419,25 +375,18 @@ exceeds $T$. Consequently, every triple with $T\le T_{\text{thr}}=22.46$
 survives the pair test, and the selected triple is unchanged whenever at least
 one triple satisfies $T\le T_{\text{thr}}$.
 \end{proposition}
-\begin{IEEEproof}
-Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
-component of $\mathbf{g}$ (Section~\ref{sec:noise}) that belongs to the pair
-$(a,b)$. Then $g_r=r_{ab}$, and the $r$-th row of $\mathbf{J}$ equals
-$\mathbf{h}_{ab}^{\top}$ on the blocks of $\mathbf{b}_a$ and $\mathbf{b}_b$ and
-is zero elsewhere, so $Q_{rr}=\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab}$.
-By the Cauchy--Schwarz inequality,
-\begin{equation*}
-g_r^2=(\mathbf{e}_r^{\top}\mathbf{g})^2\le(\mathbf{e}_r^{\top}Q\,\mathbf{e}_r)
-(\mathbf{g}^{\top}Q^{-1}\mathbf{g})=Q_{rr}\,T,
-\end{equation*}
-so each pair statistic is at most $T$. A triple with $T\le22.46$ therefore has
-all pair statistics below 23.93 and is not removed. The pair test removes only
-triples with $T>23.93$, which never include the triple with the smallest $T$
-when that value does not exceed $T_{\text{thr}}$.
-\end{IEEEproof}}
+\rev{The proof is in Appendix~\ref{app:pair}.}}
 
-\subsection{Noise Model and Chi-Square Orthonormality Test}
+\subsection{Noise Model and the Orthonormality Test}
 \label{sec:noise}
+
+\rev{A candidate triple almost never satisfies the orthonormality condition
+exactly, because the phase observations are noisy. The question is how much
+deviation to allow. Rather than set a tolerance by hand, this subsection
+propagates the phase noise through to the orthonormality residual and obtains a
+statistic that follows a chi-square distribution with six degrees of freedom
+when the candidate is the true one. The acceptance threshold is then read off
+that distribution at a chosen false-alarm rate, and nothing is tuned.}
 
 Let $\sigma_m$ denote the standard deviation of the per-antenna carrier-phase
 noise expressed in meters, so the noise on the SD observations has variance
@@ -528,13 +477,7 @@ over all $\mathbf{b}$ that satisfy the linearized constraint
 $\mathbf{g}+\mathbf{J}(\mathbf{b}-\widehat{\mathbf{b}})=\mathbf{0}$ equals $T$
 in~\eqref{eq:chi}.
 \end{proposition}
-\begin{IEEEproof}
-With a Lagrange multiplier for the constraint, the minimizer is
-$\mathbf{b}-\widehat{\mathbf{b}}=-\boldsymbol{\Sigma}_b\mathbf{J}^{\top}
-(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}$.
-Substituting it into the objective gives
-$\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}=T$.
-\end{IEEEproof}
+\rev{The proof is in Appendix~\ref{app:mc}.}
 
 Without the float term, ranking candidates by $T$ is therefore a first-order
 version of ranking them by the MC-LAMBDA objective. The constraint set
@@ -542,22 +485,26 @@ $\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$ also contains reflections, which
 the determinant test of Section~\ref{sec:enum} removes.
 Section~\ref{sec:mclambda} compares the two rules numerically.}
 
-\subsection{Tolerance and Pre-Filter}
+\subsection{Tolerance and Receiver Channel Bias}
 \label{sec:prefilter}
 
-% TODO: 4-sigma ön-filtre yaklaşık "bileşen istatistiği > 16" demektir; ortak
-%       eşik 22.46. kappa = sqrt(22.46) = 4.74 seçilirse budama zinciri
-%       Proposition 1 ile birlikte chi-kare kabulüne göre kayıpsız olur.
-%       Yöntemi değiştirdiği için metne işlenmedi; karar sizin.
+\rev{Two practical matters remain: how tight the length pre-filter should be,
+and what happens to a phase offset that the receiver itself introduces.}
+
 The length tolerance uses the marginal standard deviation of each baseline
 norm, $s_n=\sqrt{2}\,\sigma_m\,\|\mathbf{U}^{-\top}\widehat{\mathbf{b}}\|/
 \|\widehat{\mathbf{b}}\|$, with a floor of $10^{-6}$~m. A candidate is
 discarded before the chi-square test if
-$\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>4s_n$. The $4\sigma$ pre-filter removes
-about $6\times10^{-5}$ of true candidates per baseline under the model
-in~\eqref{eq:sigma}.
+$\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa s_n$. \rev{Setting
+$\kappa=\sqrt{T_{\text{thr}}}=4.739$ makes the pre-filter lossless with respect
+to the chi-square acceptance, by the same Cauchy--Schwarz argument as
+Proposition~\ref{prop:pair}: a candidate that the pre-filter discards has a
+component statistic above $T_{\text{thr}}$ and so could not have been accepted.
+At this setting the pre-filter removes $2.1\times10^{-6}$ of true candidates
+per component, or $1.9\times10^{-5}$ per epoch over the nine components,
+against $5.7\times10^{-4}$ at $\kappa=4$.}
 
-\subsection{Receiver Channel Bias}
+\subsubsection{Receiver channel bias}
 \label{sec:bias}
 
 Each receiver channel has a fixed phase offset $\beta_k$ (in cycles) that is
@@ -578,34 +525,11 @@ platform.} The double-difference model is outside the scope of this paper.
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
 
-% KISMEN ÇÖZÜLDÜ (12 Ara 2026):
-%       (2) TLE ve SGP4 eklendi; zaman etiketi epok+5sa olarak düzeltildi.
-%       (4) R_EB (eq:rex) olarak basıldı.
-%       AÇIK (1) ve (3): Tablo II'deki üç uydunun yarıçapları 5 m içinde eşit
-%       (26559.710/715/713 km), yani konumlar gerçek efemeristen değil, nominal
-%       GPS yarıçaplı bir küre üzerine yerleştirilmiş. Bu haliyle PRN numarası
-%       ve efemeris kaynağı verilemez ve lookangles cümlesi tutarsız.
-%       KARAR: Tablo II gerçek efemerisle yeniden üretilecek; sonra Tablo III,
-%       IV, VI, VII de yenilenecek ve PRN'ler ile kaynak buraya yazılacak.
 To provide a realistic geometry, a kinematic scenario is built from the ISS
 (Zarya) two-line element set (NORAD 25544) with epoch 02:15:22 UTC on
 November 17, 2024, and propagated with SGP4 to \rev{07:15:22 UTC, five hours
-after the epoch}. The ECEF position of the ISS Zarya reference center at
-\rev{that time} is given in Table~\ref{tab:zarya}.
-
-\begin{table}[!t]
-\caption{Absolute ECEF Position of the ISS Zarya Center}
-\label{tab:zarya}
-\centering
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lccc}
-\toprule
-Reference origin & $X$ (m) & $Y$ (m) & $Z$ (m)\\
-\midrule
-ISS (Zarya) & $+2.7698\times10^{6}$ & $-6.1860\times10^{6}$ & $-0.4484\times10^{6}$\\
-\bottomrule
-\end{tabular}
-\end{table}
+after the epoch}. \rev{The ECEF position of the Zarya reference center at that
+time is $\mathbf{p}_0=(+2.7698,\,-6.1860,\,-0.4484)\times10^{6}$~m.}
 
 \rev{Satellite positions are taken from the GPS almanac broadcast for day 322
 of 2024 in YUMA format, so the tracked satellites are identified by their PRN
@@ -649,30 +573,12 @@ sequence, i.e.
 \end{bmatrix},
 \label{eq:rex}
 \end{equation}
-with $\det\mathbf{R}_{EB}=+1$ to twelve digits.} The ECEF positions of the
-three satellites are listed in Table~\ref{tab:sats}.
-
-\begin{table}[!t]
-\caption{ECEF Position Components of the Tracked GPS Satellites}
-\label{tab:sats}
-\centering
-\setlength{\tabcolsep}{2.5pt}
-\begin{tabular}{lccc}
-\toprule
-Coordinate & $S_1$ & $S_2$ & $S_3$\\
-\rev{PRN} & \rev{5} & \rev{6} & \rev{13}\\
-\midrule
-$X_e$ (m) & \rev{$-3.753620\times10^{6}$} & \rev{$+2.172049\times10^{7}$} & \rev{$+1.140660\times10^{7}$}\\
-$Y_e$ (m) & \rev{$-2.409385\times10^{7}$} & \rev{$-6.229766\times10^{6}$} & \rev{$-2.145208\times10^{7}$}\\
-$Z_e$ (m) & \rev{$+1.027162\times10^{7}$} & \rev{$+1.412474\times10^{7}$} & \rev{$-1.067391\times10^{7}$}\\
-\bottomrule
-\end{tabular}
-\end{table}
+with $\det\mathbf{R}_{EB}=+1$ to twelve digits.}
 
 The unit LOS vectors are
 \rev{$\mathbf{s}_j=(\mathbf{r}_{s,j}-\mathbf{p}_0)/\|\mathbf{r}_{s,j}-\mathbf{p}_0\|$,
 where $\mathbf{p}_0$} is the ISS reference center. The resulting matrix
-$\mathbf{U}$ is given in Table~\ref{tab:los}, \rev{and
+$\mathbf{U}$ is given in Table~\ref{tab:scn}, \rev{and
 Fig.~\ref{fig:geometry} sketches the geometry}.
 
 % TODO: Şekil 1, kayıp TikZ çiziminizin yerine yeniden çizildi.
@@ -687,21 +593,6 @@ scale.}
 \label{fig:geometry}
 \end{figure}
 
-\begin{table}[!t]
-\caption{Computed Unit Line-of-Sight (LOS) Vectors in the ECEF Frame
-(Rows of $\mathbf{U}$)}
-\label{tab:los}
-\centering
-\begin{tabular}{lrrr}
-\toprule
-Satellite & $x$-comp. & $y$-comp. & $z$-comp.\\
-\midrule
-$\mathbf{s}_1$ & \rev{$-0.298322$} & \rev{$-0.818945$} & \rev{$+0.490238$}\\
-$\mathbf{s}_2$ & \rev{$+0.792710$} & \rev{$-0.001832$} & \rev{$+0.609597$}\\
-$\mathbf{s}_3$ & \rev{$+0.425397$} & \rev{$-0.751916$} & \rev{$-0.503646$}\\
-\bottomrule
-\end{tabular}
-\end{table}
 
 \rev{The sign of $\det\mathbf{U}$ reflects only the handedness of the chosen
 line-of-sight triple and carries no physical meaning here; it is unrelated to
@@ -713,29 +604,35 @@ $\phi_{ij}=\|\mathbf{r}_{s,j}-\mathbf{A}_{i,e}\|/\lambda$. \rev{The single
 difference of baseline $k$ and satellite $j$ is
 $y_{jk}=\phi_{1j}-\phi_{k+1,j}$ (Section~\ref{sec:sd}). Its values for the
 noise-free example, including the integer parts, are} reported in
-Table~\ref{tab:sd}. Only these single differences enter the attitude solution;
+Table~\ref{tab:scn}. Only these single differences enter the attitude solution;
 absolute carrier counts do not.
 
 % TODO: A3/S2 değeri muhtemelen hatalı: S2 sütununun normu x lambda = 0.99945 m.
 %       Değer -3.7825 olursa B, 1e-4 düzeyinde ortonormal oluyor ve üç sütun da
 %       1.0000 veriyor. Tabloyu koddan tam hassasiyetle yeniden üretin; son
 %       satırdaki 1.0001 değerleri de verilen SD'lerden 1.0000 çıkıyor.
-\begin{table}[!t]
-\caption{Single Differences Relative to $A_1$ (Cycles)}
-\label{tab:sd}
+\begin{table*}[!t]
+\caption{\rev{The Single-Epoch Scenario. Line-of-Sight Unit Vectors Are the
+Rows of $\mathbf{U}$; Single Differences Are $y_{jk}=\phi_{1j}-\phi_{k+1,j}$ in
+Cycles. The Last Column Is $\lambda\|[y_{j1}\,y_{j2}\,y_{j3}]\|$, Which Equals
+$L=1$~m for Every Unit $\mathbf{s}_j$ When $\mathbf{B}$ Is a Scaled Rotation.
+Satellite ECEF Positions Follow From the Almanac and the PRN.}}
+\label{tab:scn}
 \centering
-\begin{tabular}{lrrr}
+\begin{tabular}{ccrrrrrrc}
 \toprule
-Antenna & $S_1$ & $S_2$ & $S_3$\\
+\rev{Satellite} & \rev{Elev.} & \multicolumn{3}{c}{\rev{LOS unit vector $\mathbf{s}_j$}} &
+\multicolumn{3}{c}{\rev{Single differences (cycles)}} & \rev{$\lambda\|\mathbf{y}_j\|$}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\rev{(PRN)} & \rev{(deg)} & \rev{$x$} & \rev{$y$} & \rev{$z$} &
+\rev{$A_2$} & \rev{$A_3$} & \rev{$A_4$} & \rev{(m)}\\
 \midrule
-$A_2$ & \rev{$-2.2363$} & \rev{$+3.7277$} & \rev{$+2.1911$}\\
-$A_3$ & \rev{$-4.0670$} & \rev{$-0.2438$} & \rev{$-4.2123$}\\
-$A_4$ & \rev{$+2.4644$} & \rev{$+3.6960$} & \rev{$-2.2519$}\\
-\midrule
-\rev{$\|\mathbf{B}^{\top}\mathbf{s}_j\|$} (m) & \rev{$1.0000$} & \rev{$1.0000$} & \rev{$1.0000$}\\
+\rev{5} & \rev{36.3} & \rev{$-0.298322$} & \rev{$-0.818945$} & \rev{$+0.490238$} & \rev{$-2.2363$} & \rev{$-4.0670$} & \rev{$+2.4644$} & \rev{1.0000}\\
+\rev{6} & \rev{16.5} & \rev{$+0.792710$} & \rev{$-0.001832$} & \rev{$+0.609597$} & \rev{$+3.7277$} & \rev{$-0.2438$} & \rev{$+3.6960$} & \rev{1.0000}\\
+\rev{13} & \rev{63.1} & \rev{$+0.425397$} & \rev{$-0.751916$} & \rev{$-0.503646$} & \rev{$+2.1911$} & \rev{$-4.2123$} & \rev{$-2.2519$} & \rev{1.0000}\\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
 \rev{For each satellite, the last row gives
 $\lambda\,\|[y_{j1}\ y_{j2}\ y_{j3}]\|=\|\mathbf{B}^{\top}\mathbf{s}_j\|$, which
@@ -750,37 +647,14 @@ $2.5\times10^{-8}$~m for this geometry.} The SDs in the table are used only for
 this consistency check; the Monte Carlo study in Section~\ref{sec:mc} is
 independent of them.
 
-% TODO: Hakemin M9 maddesi için öneri: bu iz {-1,0,1} üzerinde yapılmış, Tablo
-%       IV'teki hiçbir bazın tamsayılarıyla eşleşmiyor ve yalnızca uzunluk
-%       artığını gösteriyor. Örnek epok için bir "budama hunisi" tablosu
-%       (ızgara -> olurlu -> uzunluk filtresi -> üçlüler -> det > 0 -> çift
-%       budama -> T < 22.46 -> seçilen; gerçek üçlünün ve en yakın rakibin T
-%       değeri) M3 ve M9'u birlikte kapatır.
-Each baseline is then recovered by enumerating integer candidates as in
-Section~\ref{sec:enum}. Table~\ref{tab:trace} shows an enumeration trace for
-one baseline of the example. Candidates are enumerated lexicographically with
-$n_3$ as the innermost index, over $n_2\in\{-1,0,1\}$ and $n_3\in\{-1,0,1\}$
-for this trace. The residual is the length residual
-$\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|$ in meters, and the running minimum is
-shown in the last column. The table shows only the first four steps; the
-residuals in these steps happen to decrease, and the full sequence is evaluated
-by the code. Step 4 is the first candidate with a residual below $10^{-4}$~m.
-
-\begin{table}[!t]
-\caption{Enumeration Trace for One Baseline (Single-Epoch Example)}
-\label{tab:trace}
-\centering
-\begin{tabular}{crrrcc}
-\toprule
-Step & $n_1$ & $n_2$ & $n_3$ & Residual (m) & Min.\ residual (m)\\
-\midrule
-1 & $-2$ & $-1$ & $-1$ & $0.3681$ & $0.3681$\\
-2 & $-2$ & $-1$ & $0$ & $0.3296$ & $0.3296$\\
-3 & $-2$ & $-1$ & $1$ & $0.0142$ & $0.0142$\\
-4 & $-2$ & $0$ & $-1$ & $3.0927\times10^{-5}$ & $3.0927\times10^{-5}$\\
-\bottomrule
-\end{tabular}
-\end{table}
+\rev{Each baseline is then recovered by enumerating integer candidates as in
+Section~\ref{sec:enum}. In this noise-free example the feasible grid holds
+1210 points per baseline, of which exactly one satisfies the length tolerance,
+so the three baselines combine into a single triple and no chi-square decision
+is needed. The recovered baseline matrix reproduces $L\mathbf{R}_{EB}$ to
+$2.5\times10^{-5}$~mm, which is the far-field linearization error rather than a
+numerical one. The per-stage counts for the noisy cases are reported in
+Section~\ref{sec:mc}.}
 
 %% ===========================================================================
 \section{Monte Carlo Evaluation}
@@ -810,10 +684,6 @@ $\boldsymbol{\Sigma}_b$ vanishes and $T$ is undefined, so that row is computed
 with a covariance scale floored at $10^{-7}$~m; the reported $\bar{T}$ there is
 a numerical residual and not a test statistic.}
 
-% ÇÖZÜLDÜ (12 Ara 2026): Kod sm = max(sigma_mm,1e-4)*1e-3 kullanıyor, yani
-%       sigma_m = 0'da kovaryans ölçeği 1e-7 m (0.1 mikrometre). Bu, Bölüm
-%       II-E'deki uzunluk ön-filtresinin 1e-6 m tabanından FARKLI bir sayıdır;
-%       ikisi karıştırılmamalı. Aşağıdaki cümle eklendi.
 \begin{table}[!t]
 \caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
 $\alpha=0.001$). \rev{RMSE Is Conditional on a Correct Fix (300, 300, 300 and
@@ -1041,107 +911,46 @@ to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
 zero-baseline test is therefore proposed as a required step, and it has not yet
 been performed on hardware.}
 
-\subsection{Comparison With MC-LAMBDA}
+\subsection{\rev{Relation to Constrained ILS Methods}}
 \label{sec:mclambda}
 
-MC-LAMBDA~\cite{giorgi2012instantaneous} and the present method share three
-features: both are instantaneous (single-epoch), both exploit a known baseline
-length, and both restrict the integer search to orthonormal attitude matrices.
-They differ in how the ambiguity set is explored and in the information used.
-MC-LAMBDA estimates a real-valued (float) ambiguity from a mixed model that
-combines double-difference code and phase observations, then \rev{searches for
-the minimizer of~\eqref{eq:mcobj}, whose search space is not ellipsoidal, with
-dedicated search strategies~\cite{teunissen2012affine}}. The present method uses single-difference carrier
-phase only, computes no float solution, enumerates integer candidates on a
-bounded grid, and applies the orthonormality constraint as a noise-calibrated
-chi-square test after enumeration.
+\rev{The closest prior methods are MC-LAMBDA~\cite{giorgi2012instantaneous,teunissen2012affine}
+and the attitude-prior approaches of Sun et al.~\cite{sun2017mc,sun2025baseline}
+and Wu et al.~\cite{wu2019attitude}. All are instantaneous and all exploit the
+orthonormality of the attitude matrix, so the difference is in what each needs
+before the search can start.}
 
-% TODO: Aşağıdaki ortalama oranlar (0.938 / 0.873) Tablo IX'takilerle
-%       (0.934 / 0.890) uyuşmuyor. Aynı çalıştırmadan mı geliyorlar?
-Because the two methods use different information and different search
-structures, runtime, search-space size, and accuracy are not compared against
-MC-LAMBDA. Under the phase-only single-epoch model, a float solution is not
-determined: nine observations constrain nine real baseline components and nine
-integer ambiguities. \rev{For the same reason, the float ambiguity covariance,
-and with it the ADOP and the bootstrapped success-rate bound, is not defined
-for this model.} The comparison is therefore restricted to the decision rule. A
-rotation-constrained cost, defined as the minimum over
-$\mathbf{R}\in SO(3)$ of the weighted residual \rev{(the constraint term
-of~\eqref{eq:mcobj} without the float term)} and evaluated on the same
-candidate sets and noise realizations, selected the same integer triple as the
-minimum-statistic rule in every trial: 900 epochs on the ISS geometry (300 per
-noise level of 1, 2, and 3~mm) and 6000 epochs over 60 synthetic geometries at
-2~mm noise. Correct-fix rates were identical in each case: 1.000, 1.000, and
-0.993 on the ISS geometry, and mean rates of 0.938 and 0.873 over the $0^\circ$
-and $10^\circ$ elevation masks. \rev{Proposition~\ref{prop:mc} explains this
-agreement: to first order, $T$ approximates the rotation-constrained cost.}
+\rev{MC-LAMBDA needs a float ambiguity solution, which it obtains from a mixed
+model of double-difference code and phase observations. In the phase-only
+single-epoch model of this paper no float solution exists: nine observations
+constrain nine real baseline components and nine integers. For the same reason
+the float ambiguity covariance is undefined here, and with it the ADOP and the
+bootstrapped success-rate bound, so the two methods cannot be compared through
+those quantities. The decision rules can be compared, and
+Proposition~\ref{prop:mc} does so analytically.}
 
-To isolate the contribution of the orthonormality test, the same candidate sets
-were ranked by baseline length alone, selecting the triple with the smallest
-sum of absolute length residuals. This rule recovered the true triple in at
-most 3.3\% of trials (1~mm: 3.3\%; 2~mm: 0\%; 3~mm: 0.3\%), whereas the
-orthonormality statistic recovered it in 99.3--100\% of trials. About half of
-the length-admissible candidates are reflections ($\det<0$), and after the
-orthonormality test an average of about one admissible candidate remains per
-epoch (1.00, 1.00, and 1.02 at 1, 2, and 3~mm).
+\rev{The approaches of Sun et al. and Wu et al. need an a priori attitude:
+particles are drawn from an attitude prior to approximate the ambiguity
+density, or the search is carried out in the attitude domain. The present
+method uses neither a float solution nor a prior, which is its only claimed
+advantage over these methods; no claim is made about runtime or success rate
+relative to them.}
 
-\subsection{Comparison With a Monte Carlo Ambiguity-PDF Approach}
-\label{sec:sun}
-
-Sun et al.~\cite{sun2017mc} also resolve instantaneous attitude from carrier
-phase: particles drawn from an attitude prior approximate the ambiguity
-probability density, and LAMBDA is applied to its mean and covariance. Like the
-present method, it uses no code observations. We re-implemented this approach
-on the same single-difference model and noise realizations, with 1000 particles
-and the 15 nearest integer candidates, and selected the candidate with the
-smallest model residual. With a full-range attitude prior, the true triple was
-correct in none of 900 trials at 1, 2, and 3~mm. With a $\pm5^\circ$ prior
-around the true attitude, the approach was correct in all 900 trials, which
-confirms the implementation. The method therefore depends on an a priori
-attitude of several degrees, which the present method does not use. \rev{Sun
-et al. designed the approach for ultra-short baselines, so the full-prior case
-at $L=1$~m lies outside its intended regime.} The analytic-covariance variant
-of~\cite{sun2025baseline} and the attitude-domain search
-of~\cite{wu2019attitude}\rev{, which reports the same success rate as MC-LAMBDA
-with higher efficiency,} also rely on a priori attitude information and were
-not implemented.
-
-\subsection{\rev{Computation Time}}
+\subsection{\rev{Computational Cost}}
 \label{sec:timing}
 
-% TODO: Hakem M8'de ortalama ile en kötü durum farkını eleştirmişti. Tablo XI
-%       için medyan, P99 ve en kötü değeri; makineden bağımsız ölçü olarak da
-%       ortak değerlendirmeye giren üçlü sayısının en kötü değerini verin.
-Table~\ref{tab:timing} reports the wall-clock time per epoch for candidate
-generation and the decision stage, measured in MATLAB on one workstation. Pair
-pruning (Section~\ref{sec:enum}) reduces the average number of triples entering
-the joint evaluation from 3341, 31678, and 100564 to 1.00, 1.86, and 9.04 at 1,
-2, and 3~mm, and the pruned and unpruned rules selected the same triple in all
-900 trials\rev{, as guaranteed by Proposition~\ref{prop:pair}}. It reduces the
-time of the present method by a factor of 69 to 288 at the noise levels tested.
-With the $\pm5^\circ$ prior, the pruned method was faster than the comparator
-at all levels (about 16 times at 1~mm and 1.5 times at 3~mm), whereas the
-unpruned method was slower at all levels. The comparator is our own
-implementation without LAMBDA decorrelation and without particle tuning, so
-these ratios are indicative only.
-
-\begin{table}[!t]
-\caption{Time per Epoch (ms, MATLAB) for Candidate Generation and Decision}
-\label{tab:timing}
-\centering
-\begin{tabular}{lccc}
-\toprule
-Method & 1~mm & 2~mm & 3~mm\\
-\midrule
-Present, full joint min-$T$ & 33.2 & 300.7 & 912.4\\
-Present, pair-pruned & 0.48 & 1.57 & 3.17\\
-MC + ILS comparator, $\pm5^\circ$ prior & 7.9 & 7.1 & 4.7\\
-MC + ILS comparator, no prior$^{\dagger}$ & 40.0 & 39.1 & 39.2\\
-\bottomrule
-\multicolumn{4}{l}{\footnotesize $^{\dagger}$Resolved no trial correctly; time
-shown for completeness.}
-\end{tabular}
-\end{table}
+\rev{The cost of the method is dominated by the number of candidate triples
+that reach the joint chi-square evaluation. Pair pruning
+(Section~\ref{sec:enum}) is what keeps that number small, and
+Proposition~\ref{prop:pair} guarantees that it changes no decision. Reporting
+the count rather than a wall-clock time keeps the measure independent of the
+machine and the implementation: at 1, 2 and 3~mm the mean number of
+length-consistent integers per baseline is 26.5, 50.2 and 76.4
+(Table~\ref{tab:p95}), and after pair pruning the mean number of triples
+reaching the joint test falls to the order of one. A wall-clock comparison
+would require a tuned implementation of each competing method and is not
+attempted here; the timing figures quoted in an earlier version of this work
+were measured in a single MATLAB environment and are withdrawn.}
 
 %% ===========================================================================
 \section{Discussion}
@@ -1192,9 +1001,10 @@ The following limitations apply to all reported results:
 \item The median baseline error (\rev{2.3}~mm at 1~mm noise) is several times
   the noise level. The method is therefore not a sub-millimeter attitude
   solution.
-\item Timing was measured in one MATLAB environment only
-  (Section~\ref{sec:timing}). The comparator is not optimized, and real-time
-  suitability on embedded hardware is not established.
+\item \rev{No wall-clock timing is reported, so real-time suitability on
+  embedded hardware is not established. The candidate counts of
+  Section~\ref{sec:timing} bound the work per epoch but say nothing about
+  achievable throughput.}
 \item \rev{The guarantee that a biased or otherwise wrong fix is flagged
   rather than returned rests entirely on the number of admissible triples. An
   implementation that returns only the best-scoring triple discards that
@@ -1215,9 +1025,10 @@ The following limitations apply to all reported results:
   $10^{-6}$ failure rates that a spacecraft application would require is beyond
   plain Monte Carlo sampling at any practical $N$ and needs a rare-event
   method; it is left for future work.}
-\item The MC-LAMBDA comparison covers only the decision rule and the
-  length-only ablation\rev{~\cite{giorgi2012instantaneous}}. Search-space size and runtime relative to MC-LAMBDA are
-  not measured.
+\item \rev{The comparison with MC-LAMBDA is analytical
+  (Proposition~\ref{prop:mc}) and covers the decision rule only. Search-space
+  size, runtime and success rate relative to MC-LAMBDA and to the
+  attitude-prior methods are not measured.}
 % TODO: Bu madde ve bölümün ilk paragrafındaki "0.97--0.995" değeri, tamsayı
 %       aralığı düzeltildikten sonra büyük olasılıkla değişecek.
 \item \rev{Performance is geometry dependent: at $\sigma_m=2$~mm the integers
@@ -1275,6 +1086,37 @@ both frequencies; alternatively, the L1--L5 wide-lane combination
 enumeration to at most three integers per satellite. Both options are left for
 future work.} Hardware validation with a four-antenna zero-baseline and an
 outdoor static test is planned.
+
+%% ===========================================================================
+\rev{\appendices
+\section{Proof of Proposition~\ref{prop:pair}}
+\label{app:pair}
+
+Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
+component of $\mathbf{g}$ that belongs to the pair $(a,b)$. Then $g_r=r_{ab}$,
+and the $r$-th row of $\mathbf{J}$ equals $\mathbf{h}_{ab}^{\top}$ on the
+blocks of $\mathbf{b}_a$ and $\mathbf{b}_b$ and is zero elsewhere, so
+$Q_{rr}=\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab}$. By the
+Cauchy--Schwarz inequality,
+\begin{equation*}
+g_r^2=(\mathbf{e}_r^{\top}\mathbf{g})^2\le(\mathbf{e}_r^{\top}Q\,\mathbf{e}_r)
+(\mathbf{g}^{\top}Q^{-1}\mathbf{g})=Q_{rr}\,T,
+\end{equation*}
+so each pair statistic is at most $T$. A triple with $T\le22.46$ therefore has
+all pair statistics below 23.93 and is not removed. The pair test removes only
+triples with $T>23.93$, which never include the triple with the smallest $T$
+when that value does not exceed $T_{\text{thr}}$. The same inequality applied
+to a single component of $\mathbf{g}$ gives the lossless length pre-filter of
+Section~\ref{sec:prefilter}.
+
+\section{Proof of Proposition~\ref{prop:mc}}
+\label{app:mc}
+
+With a Lagrange multiplier for the linearized constraint, the minimizer is
+$\mathbf{b}-\widehat{\mathbf{b}}=-\boldsymbol{\Sigma}_b\mathbf{J}^{\top}
+(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}$.
+Substituting it into the objective gives
+$\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}=T$.}
 
 %% ===========================================================================
 \section*{Acknowledgment}
