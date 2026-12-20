@@ -327,39 +327,6 @@ end
 [~, bestIdx] = min(Tall(:));
 end
 
-function keep = pair_prune(candB, S6, cfg)
-% Linear index list of triples whose three pairwise orthogonality residuals all pass the pair test.
-n1 = size(candB{1},2); n2 = size(candB{2},2); n3 = size(candB{3},2);
-m01 = pair_mask(candB{1}, candB{2}, S6{1,2}, cfg);
-m02 = pair_mask(candB{1}, candB{3}, S6{1,3}, cfg);
-m12 = pair_mask(candB{2}, candB{3}, S6{2,3}, cfg);
-keep = [];
-for i1 = 1:n1
-    for i2 = 1:n2
-        if ~m01(i1,i2), continue; end
-        for i3 = 1:n3
-            if m02(i1,i3) && m12(i2,i3)
-                keep(end+1) = sub2ind([n1 n2 n3], i1, i2, i3); %#ok<AGROW>
-            end
-        end
-    end
-end
-end
-
-function m = pair_mask(Ba, Bb, S6, cfg)
-% Pair test: (b_a . b_b / L^2)^2 / Var < thr_pair, Var from the 6x6 covariance of [b_a; b_b].
-na = size(Ba,2); nb = size(Bb,2);
-m = false(na, nb);
-for a = 1:na
-    for b = 1:nb
-        dt   = Ba(:,a)'*Bb(:,b)/cfg.L^2;
-        grad = [Bb(:,b); Ba(:,a)]/cfg.L^2;
-        v    = grad'*S6*grad;
-        m(a,b) = (dt^2/max(v, 1e-300)) < cfg.thr_pair;
-    end
-end
-end
-
 function [bestIdx, bestT] = joint_subset(candB, keep, sm, SigN, cfg)
 % Min-T over a list of linear triple indices.
 n1 = size(candB{1},2); n2 = size(candB{2},2); n3 = size(candB{3},2);
@@ -424,22 +391,6 @@ end
 k = w/th;
 K = [0 -k(3) k(2); k(3) 0 -k(1); -k(2) k(1) 0];
 Rm = eye(3) + sin(th)*K + (1 - cos(th))*(K*K);
-end
-
-function [g, J] = orth_stat(B, L, pairs)
-% g = vech(B'B/L^2 - I) and Jacobian with respect to vec([b1; b2; b3]).
-g = zeros(6,1);
-J = zeros(6,9);
-for r = 1:6
-    i = pairs(r,1); j = pairs(r,2);
-    g(r) = B(:,i)'*B(:,j)/L^2 - (i == j);
-    if i == j
-        J(r, 3*i-2:3*i) = 2*B(:,i)'/L^2;
-    else
-        J(r, 3*i-2:3*i) = B(:,j)'/L^2;
-        J(r, 3*j-2:3*j) = B(:,i)'/L^2;
-    end
-end
 end
 
 function Rs = random_rotations(Ns)

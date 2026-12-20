@@ -435,22 +435,6 @@ else
 end
 end
 
-%% ======================================================================
-function [g, J] = orth_stat(B, L, pairs)
-% g = vech(B'B/L^2 - I) and its Jacobian with respect to vec([b1; b2; b3]).
-g = zeros(6,1);
-J = zeros(6,9);
-for r = 1:6
-    i = pairs(r,1);
-    j = pairs(r,2);
-    g(r) = B(:,i)'*B(:,j)/L^2 - (i == j);
-    if i == j
-        J(r, 3*i-2:3*i) = 2*B(:,i)'/L^2;
-    else
-        J(r, 3*i-2:3*i) = B(:,j)'/L^2;
-        J(r, 3*j-2:3*j) = B(:,i)'/L^2;
-    end
-end
 end
 
 %% ======================================================================
