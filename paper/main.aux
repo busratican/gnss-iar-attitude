@@ -53,15 +53,18 @@
 \newlabel{sec:mcrel}{{\mbox  {II-D}}{4}{}{}{}}
 \newlabel{eq:mcobj}{{9}{4}{}{}{}}
 \newlabel{prop:mc}{{2}{4}{}{}{}}
+\newlabel{sec:rmekf}{{\mbox  {II-D}1}{4}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-D}1}Attitude covariance for a filter}{4}{}\protected@file@percent }
+\newlabel{eq:rmekf}{{10}{4}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}Tolerance and Receiver Channel Bias}{4}{}\protected@file@percent }
 \newlabel{sec:prefilter}{{\mbox  {II-E}}{4}{}{}{}}
 \newlabel{sec:bias}{{\mbox  {II-E}1}{4}{}{}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {\mbox  {II-E}1}Receiver channel bias}{4}{}\protected@file@percent }
 \@writefile{toc}{\contentsline {section}{\numberline {III}Numerical Verification Using the International Space Station Trajectory}{4}{}\protected@file@percent }
 \newlabel{sec:iss}{{III}{4}{}{}{}}
-\newlabel{eq:rex}{{10}{4}{}{}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Geometry of the three tracked GPS satellites ($S_1$, $S_2$, $S_3$) and the ISS Zarya baseline layout in the ECEF frame. The schematic is not to scale.}}{5}{}\protected@file@percent }
 \newlabel{fig:geometry}{{1}{5}{}{}{}}
+\newlabel{eq:rex}{{11}{5}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {IV}Monte Carlo Evaluation}{5}{}\protected@file@percent }
 \newlabel{sec:mc}{{IV}{5}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces The Single-Epoch Scenario. Line-of-Sight Unit Vectors Are the Rows of $\mathbf  {U}$; Single Differences Are $y_{jk}=\phi _{1j}-\phi _{k+1,j}$ in Cycles. The Last Column Is $\lambda \|[y_{j1}\,y_{j2}\,y_{j3}]\|$, Which Equals $L=1$~m for Every Unit $\mathbf  {s}_j$ When $\mathbf  {B}$ Is a Scaled Rotation. Satellite ECEF Positions Follow From the Almanac and the PRN.}}{6}{}\protected@file@percent }
@@ -74,27 +77,33 @@
 \newlabel{tab:geom}{{IV}{6}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Geometry Sensitivity}{6}{}\protected@file@percent }
 \newlabel{sec:longrun}{{\mbox  {IV-A}}{6}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Median baseline error against $\mathrm  {DOP}_b$ for 60 synthetic geometries at $\sigma _m=2$~mm, 100 single epochs each. The line is the closed-form prediction $\sqrt  {2}\sigma _m\mathrm  {DOP}_b$ and is not a fit. Points lie slightly below it because a median is below the RMS of the same error distribution. Open markers denote the five geometries that did not fix the integers correctly in every one of their 100 epochs; a wrong fix displaces the baseline by about one wavelength and places the point above the line.}}{7}{}\protected@file@percent }
+\newlabel{fig:doperr}{{2}{7}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Effect of Channel Bias ($\sigma _m=1$~mm, $N=300$). $P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the Deterministic Vector $[1,-2,1.5]\beta $ Cycles, So the Largest Component Is $2\beta $; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated $1\sigma $. A Dash Marks a Quantity That Is Undefined Because the True Integer Set Is Never Enumerated.}}{7}{}\protected@file@percent }
+\newlabel{tab:bias}{{V}{7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Effect of Receiver Channel Bias}{7}{}\protected@file@percent }
+\newlabel{sec:biasmc}{{\mbox  {IV-B}}{7}{}{}{}}
 \citation{giorgi2012instantaneous,teunissen2012affine}
 \citation{sun2017mc,sun2025baseline}
 \citation{wu2019attitude}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Median baseline error against $\mathrm  {DOP}_b$ for 60 synthetic geometries at $\sigma _m=2$~mm, 100 single epochs each. The line is the closed-form prediction $\sqrt  {2}\sigma _m\mathrm  {DOP}_b$ and is not a fit. Points lie slightly below it because a median is below the RMS of the same error distribution. Open markers denote the five geometries that did not fix the integers correctly in every one of their 100 epochs; a wrong fix displaces the baseline by about one wavelength and places the point above the line.}}{7}{}\protected@file@percent }
-\newlabel{fig:doperr}{{2}{7}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Effect of Receiver Channel Bias}{7}{}\protected@file@percent }
-\newlabel{sec:biasmc}{{\mbox  {IV-B}}{7}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Effect of Channel Bias ($\sigma _m=1$~mm, $N=300$). $P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the Deterministic Vector $[1,-2,1.5]\beta $ Cycles, So the Largest Component Is $2\beta $; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated $1\sigma $. A Dash Marks a Quantity That Is Undefined Because the True Integer Set Is Never Enumerated.}}{7}{}\protected@file@percent }
-\newlabel{tab:bias}{{V}{7}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Relation to Constrained ILS Methods}{7}{}\protected@file@percent }
-\newlabel{sec:mclambda}{{\mbox  {IV-C}}{7}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Error Budget for a 1~m Baseline at GPS L1 ($\lambda =0.1903$~m). SD Denotes the Between-Antenna Single Difference.}}{8}{}\protected@file@percent }
-\newlabel{tab:budget}{{VI}{8}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Relation to Constrained ILS Methods}{8}{}\protected@file@percent }
+\newlabel{sec:mclambda}{{\mbox  {IV-C}}{8}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Computational Cost}{8}{}\protected@file@percent }
 \newlabel{sec:timing}{{\mbox  {IV-D}}{8}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {V}Discussion}{8}{}\protected@file@percent }
 \newlabel{sec:disc}{{V}{8}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces Error Budget for a 1~m Baseline at GPS L1 ($\lambda =0.1903$~m). SD Denotes the Between-Antenna Single Difference.}}{8}{}\protected@file@percent }
+\newlabel{tab:budget}{{VI}{8}{}{}{}}
 \citation{teunissen2010compass,giorgi2012instantaneous}
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{teunissen2012affine}{1}
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{9}{}\protected@file@percent }
+\newlabel{sec:concl}{{VI}{9}{}{}{}}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Proof of Proposition~\ref {prop:pair}}{9}{}\protected@file@percent }
+\newlabel{app:pair}{{A}{9}{}{}{}}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Proof of Proposition~\ref {prop:mc}}{9}{}\protected@file@percent }
+\newlabel{app:mc}{{B}{9}{}{}{}}
 \bibcite{teunissen2011testing}{2}
 \bibcite{giorgi2013low}{3}
 \bibcite{teunissen2010compass}{4}
@@ -106,14 +115,8 @@
 \bibcite{gong2015baseline}{10}
 \bibcite{giorgi2012instantaneous}{11}
 \bibcite{sun2017mc}{12}
-\@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{9}{}\protected@file@percent }
-\newlabel{sec:concl}{{VI}{9}{}{}{}}
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Proof of Proposition~\ref {prop:pair}}{9}{}\protected@file@percent }
-\newlabel{app:pair}{{A}{9}{}{}{}}
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Proof of Proposition~\ref {prop:mc}}{9}{}\protected@file@percent }
-\newlabel{app:mc}{{B}{9}{}{}{}}
-\@writefile{toc}{\contentsline {section}{References}{9}{}\protected@file@percent }
 \bibcite{sun2025baseline}{13}
 \bibcite{wu2019attitude}{14}
 \bibcite{nadarajah2013instantaneous}{15}
+\@writefile{toc}{\contentsline {section}{References}{10}{}\protected@file@percent }
 \gdef \@abspage@last{10}

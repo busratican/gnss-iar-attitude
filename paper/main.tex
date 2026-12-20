@@ -65,8 +65,8 @@ statistic whose threshold follows from the assumed measurement noise. For a
 minimum-dilution-of-precision satellite triple selected in post-processing
 from the International Space Station trajectory, the correct integer set is
 recovered in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at
-3~mm, and the baseline error conditional on a correct fix agrees with the
-analytical prediction to within 2\%. An uncalibrated inter-channel bias of
+3~mm, where 80.7\% of epochs yield a unique admissible solution and the rest
+are reported as unresolved. An uncalibrated inter-channel bias of
 0.01~cycle leaves no trial with a unique admissible triple, so such an epoch
 is reported as unresolved rather than wrongly fixed. The method is intended as
 an initialization and update input to an attitude filter rather than as a
@@ -471,6 +471,31 @@ version of ranking them by the MC-LAMBDA objective. The constraint set
 $\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$ also contains reflections, which
 the determinant test of Section~\ref{sec:enum} removes.
 Section~\ref{sec:mclambda} compares the two rules numerically.}
+
+\subsubsection{Attitude covariance for a filter}
+\label{sec:rmekf}
+
+\rev{An attitude filter needs the covariance of an attitude correction, not of
+the baselines. For a multiplicative error
+$\widehat{\mathbf{R}}=(\mathbf{I}+[\delta\boldsymbol{\theta}\times])\mathbf{R}$
+the baseline perturbation is
+$\delta\mathbf{b}_k=-L[\mathbf{r}_k\times]\delta\boldsymbol{\theta}$, where
+$\mathbf{r}_k$ is the $k$-th column of $\mathbf{R}$. Stacking the three
+baselines into $\mathbf{G}$ and weighting by~\eqref{eq:sigma} gives}
+\begin{equation}
+\mathbf{R}_{\theta}=\bigl(\mathbf{G}^{\top}\boldsymbol{\Sigma}_b^{-1}
+\mathbf{G}\bigr)^{-1},\qquad
+\mathbf{G}=\begin{bmatrix}-L[\mathbf{r}_1\times]\\-L[\mathbf{r}_2\times]\\
+-L[\mathbf{r}_3\times]\end{bmatrix}.
+\label{eq:rmekf}
+\end{equation}
+\rev{For the geometry of Section~\ref{sec:iss} at $\sigma_m=1$~mm the per-axis
+standard deviations are $0.047^\circ$, $0.050^\circ$ and $0.048^\circ$
+($167$, $178$ and $171$~arcseconds), and
+$\sqrt{\tr\mathbf{R}_{\theta}}=0.083^\circ$, consistent with the median
+attitude errors of Section~\ref{sec:mc}. The off-diagonal correlations are
+$-0.12$ to $-0.16$ because the three baselines share antenna $A_1$;
+$\mathbf{R}_{\theta}$ must not be treated as diagonal.}
 
 \subsection{Tolerance and Receiver Channel Bias}
 \label{sec:prefilter}
@@ -914,8 +939,8 @@ confidence bound on $P_f$ is 1.2\%.}
 A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
 3.8~mm) drives the mean statistic of the selected triple to 79.1, three and a
 half times the threshold of 22.46, and leaves no trial with a single admissible
-triple. The 16\% of trials that select a wrong set are therefore reported as
-ambiguous rather than returned as an answer. The same holds for the
+triple, so $P_u=1$: no epoch returns an attitude at all. Availability drops to
+zero, which is a loss of service and not a loss of integrity. The same holds for the
 $1\sigma=0.01$~cycle calibrated residual, where 41\% of trials are
 non-unique. The method does not tolerate an uncalibrated inter-channel bias at
 this level; it declines to fix. This guarantee holds only if the implementation
@@ -1025,9 +1050,20 @@ The following limitations apply to all reported results:
   information and loses the guarantee. Reporting the count, and treating any
   epoch with more than one admissible triple as unresolved, is a requirement
   of the method and not an implementation detail.}
+\item \rev{A wrong fix is far outside the method's own error distribution and
+  is therefore detectable downstream. Using $\mathbf{R}_{\theta}$
+  of~\eqref{eq:rmekf}, a $50^\circ$ attitude error is about $1.1\times10^3$
+  standard deviations, a squared Mahalanobis distance of $1.2\times10^6$
+  against a $\chi^2_3$ gate of 16.3 at $\alpha=10^{-3}$; even a $0.5^\circ$
+  error is $11\sigma$. Any filter that gates its residuals rejects such an
+  epoch. The silent-failure bound below therefore constrains the method as a
+  standalone attitude source, not as a gated filter input, and the method
+  should only be used in the latter role.}
 \item \rev{With no silent wrong fix observed in 300 trials at
   $\sigma_m=3$~mm, the upper 95\% confidence bound on the silent-failure rate
-  is 1.2\%. The data do not support a claim of zero silent failures, and the
+  is 1.2\%. At a 1~Hz update rate that bound permits up to 44 silent failures
+  per hour, which is why the gating argument above, and not the bound itself,
+  is what makes the method usable. The data do not support a claim of zero silent failures, and the
   single-epoch model carries no redundancy with which to detect one.}
 \item Only the single-difference model is studied. Double differencing, which
   cancels channel bias, is left for future work.
