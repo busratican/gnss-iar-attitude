@@ -768,14 +768,15 @@ Step & $n_1$ & $n_2$ & $n_3$ & Residual (m) & Min.\ residual (m)\\
 \section{Monte Carlo Evaluation}
 \label{sec:mc}
 
-% TODO: Hata tanımını (e = ||B_hat - B||_F / sqrt(3)) kodunuzdan doğrulayın
-%       (bağımsız uygulamada bu tanım 1 mm'de 3.81 / 7.13 mm verdi; sizde
-%       3.73 / 7.22 mm). Ayrıca tutum açısı hatasını (derece) da raporlayın:
-%       R_hat'i SO(3)'e izdüşürüp theta = arccos((tr(R^T R_hat) - 1)/2).
 The evaluation uses the ISS geometry of Section~\ref{sec:iss} with three
-satellites and $N=300$ Monte Carlo trials per noise level. The noise is drawn
-once and stored, so the MATLAB and Python implementations use identical data
-and agree on every reported count. In each trial, Gaussian phase noise with
+satellites and $N=300$ Monte Carlo trials per noise level. \rev{The baseline
+error is $e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$, the root mean
+square over the three baselines of the per-baseline error norm. The attitude
+error is obtained by projecting $\widehat{\mathbf{B}}/L$ onto $SO(3)$ by
+singular value decomposition and taking
+$\theta=\arccos\!\big((\tr(\mathbf{R}^\top\widehat{\mathbf{R}})-1)/2\big)$.}
+The noise is drawn once and stored, so every reported count is reproducible
+from the stored sequence. In each trial, Gaussian phase noise with
 standard deviation $\sigma_m$ is added to the SD observations, and the full
 pipeline (grid enumeration, length tolerance, chi-square test, and joint
 selection) is run. Results are reported for the true integer set being in the
@@ -801,48 +802,62 @@ $\alpha=0.001$)}
 \label{tab:mc}
 \centering
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{ccccccc}
+\begin{tabular}{cccccc}
 \toprule
-$\sigma_m$ & Truth & Correct & Unique & $\bar{T}$ & $T_{99}$ & Median\\
-(mm) & in list & & & (dof 6) & & err.\ (mm)\\
+$\sigma_m$ & Correct & Unique & $\bar{T}$ & Median & Median\\
+(mm) & & & (dof 6) & err.\ (mm) & att.\ (deg)\\
 \midrule
-0 & 1.000 & 1.000 & 1.000 & 0.07 & -- & $\approx0$\\
-1 & 1.000 & 1.000 & 1.000 & 5.92 & 17.60 & 3.73\\
-2 & 1.000 & 1.000 & 1.000 & 6.05 & 15.44 & 7.65\\
-3 & 1.000 & 0.993 & 0.980 & 6.08 & 17.19 & 11.23\\
+0 & 1.000 & 1.000 & -- & $\approx0$ & 0.001\\
+1 & 1.000 & 1.000 & 5.96 & 2.28 & 0.085\\
+2 & 1.000 & 1.000 & 5.66 & 4.62 & 0.187\\
+3 & 0.990 & 0.807 & 6.04 & 7.03 & 0.265\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{table}[!t]
-\caption{95th Percentile Baseline Error and Mean Candidate Count per Baseline
-After the Length Pre-Filter ($\sigma_m=1$, 2, 3~mm)}
+\caption{95th Percentile Baseline and Attitude Error, and Mean Candidate
+Count per Baseline After the Length Pre-Filter with
+$\kappa=\sqrt{\tau}=4.739$ ($\sigma_m=1$, 2, 3~mm)}
 \label{tab:p95}
 \centering
-\begin{tabular}{ccc}
+\begin{tabular}{cccc}
 \toprule
-$\sigma_m$ (mm) & P95 err.\ (mm) & Mean cand.\ $[b_1\ b_2\ b_3]$\\
+$\sigma_m$ (mm) & P95 err.\ (mm) & P95 att.\ (deg) & Mean cand.\ $[b_1\ b_2\ b_3]$\\
 \midrule
-1 & 7.22 & 21.5 / 13.1 / 11.9\\
-2 & 14.72 & 34.5 / 31.5 / 29.1\\
-3 & 22.97 & 46.0 / 46.0 / 47.6\\
+1 & 3.50 & 0.155 & 31.4 / 24.0 / 24.1\\
+2 & 7.41 & 0.337 & 58.7 / 47.2 / 44.8\\
+3 & 10.99 & 0.513 & 80.3 / 79.6 / 69.3\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The mean $T$ values are close to the $\chi^2_6$ mean of 6, which supports the
-noise-based threshold. The 99th-percentile values at $N=300$ (15.4 to 17.6) are
-close to the $\chi^2_6$ 99th percentile of 16.8; the longer runs in
-Section~\ref{sec:longrun} confirm this. At $\sigma_m=3$~mm, two trials selected
-a wrong set, which dominates the RMSE (102~mm); we therefore report percentiles
-instead of RMSE.
+The mean $T$ values (5.66 to 6.04) are close to the $\chi^2_6$ mean of 6,
+which supports the noise-based threshold. The true integer set was present in
+the candidate list in every trial at every noise level, so that column is
+omitted. \rev{The sample 99th percentile at $N=300$ is the third largest of
+300 draws and is too noisy to report; the tail is examined in the longer runs
+of Section~\ref{sec:longrun}.}
+
+\rev{At $\sigma_m=3$~mm, 3 of 300 trials selected a wrong set. Each wrong fix
+displaces the baseline by roughly one wavelength, so those three trials alone
+raise the pooled RMSE to 157~mm while the median is 7.03~mm and the 95th
+percentile 10.99~mm. The pooled RMSE is therefore a mixture statistic and is
+not reported; percentiles are, and they agree with the prediction
+$\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b=7.51$~mm to within 7\%. In none of the
+three trials was the wrong set the only admissible one, so the failure was
+visible as a non-unique solution rather than returned silently. With 0 silent
+failures in 300 trials the upper 95\% confidence bound on that rate is 1.2\%,
+which is what the data support; the rate is not zero.}
 
 \rev{For a correct fix,
 $\widehat{\mathbf{B}}-\mathbf{B}=\lambda\,\mathbf{U}^{-1}\mathbf{E}$, where
 $\mathbf{E}$ collects the SD noise in cycles, so
 $\mathrm{E}[e^2]=2\sigma_m^2\tr(\mathbf{P})$. For the ISS geometry
-$\sqrt{\tr(\mathbf{P})}=3.11$, which gives an RMS error of 4.4~mm at
-$\sigma_m=1$~mm, in line with the 3.73~mm median reported above. The median
+$\sqrt{\tr(\mathbf{P})}=\mathrm{DOP}_b=1.770$, which gives an RMS error of
+2.50~mm at $\sigma_m=1$~mm, in line with the 2.28~mm median and 3.50~mm 95th
+percentile reported above; the observed values at 1 and 2~mm agree with this
+prediction to within 5\%. The median
 error is therefore several times the phase noise because of the geometry factor
 $\mathrm{DOP}_b=\sqrt{\tr(\mathbf{U}^{-1}\mathbf{U}^{-\top})}$, which is used in
 Section~\ref{sec:longrun}.}
@@ -917,10 +932,10 @@ $10^\circ$ & 0.970 / 0.890 / 0.55 & 0.980 / 0.55 & 1.9--15.9\\
 \end{tabular}
 \end{table}
 
-% TODO: Tablo VI'da ISS için 2 mm'deki medyan hata 7.65 mm; aşağıdaki 7.8 mm ile
-%       hangisi doğru? "GDOP" adı DOP_b olarak değiştirildi; kodda
-%       sqrt(tr((U^T U)^-1)) olarak hesaplandığını doğrulayın. Bu paragraf
-%       tamsayı aralığı düzeltildikten sonra yeniden yazılmalı.
+% TODO (acik): Bu paragraftaki tarama degerleri (0.995 / 0.970, 14.4 / 15.8 mm,
+%       23.8 / 22.0 mm, 9/30 ve 12/30) hala ESKI geometriden geliyor.
+%       gen_sweep.m kosulup Tablo VIII ve IX yenilendikten sonra bu paragraf
+%       tumuyle yeniden yazilmalidir. ISS degeri (4.62 mm) guncellendi.
 The median correct-fix rate is 0.995 for the $0^\circ$ mask and 0.970 for the
 $10^\circ$ mask, but the mean is lower and the worst geometries fall to about
 0.5. The median baseline error (mean over geometries) is 14.4~mm for the
@@ -930,20 +945,25 @@ in 9 of 30 geometries at $0^\circ$ and in 12 of 30 at $10^\circ$. The median
 baseline error grows with \rev{$\mathrm{DOP}_b$ (correlation 0.99--1.00), as
 expected from $\mathrm{E}[e^2]=2\sigma_m^2\tr(\mathbf{P})$; geometry therefore}
 governs accuracy as strongly as noise does. The ISS geometry of
-Section~\ref{sec:iss}, with 100\% correct fixes and a \rev{7.65}~mm median error at
-2~mm, is a favorable case within this set.
+Section~\ref{sec:iss}, with 100\% correct fixes and a \rev{4.62}~mm median
+error at 2~mm, is a favorable case within this set.
 
 \subsection{Effect of Receiver Channel Bias}
 \label{sec:biasmc}
 
-% TODO: Sapmanın simülasyona nasıl eklendiğini tanımlayın: dört kanala aynı beta
-%       eklenirse SD'de tamamen yok olur. Ayrıca "Fixed 0.01 cyc, uncal."
-%       (5.54 mm, 0.973) ile "Calibrated, residual 0.01 cyc" (4.71 mm, 1.000)
-%       aynı koşul gibi görünüyor ama farklı sonuç veriyor.
-To test the calibration argument of Section~\ref{sec:bias}, a fixed
-per-channel bias was added to the SD observations at $\sigma_m=1$~mm.
+\rev{To test the calibration argument of Section~\ref{sec:bias}, a
+per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
+is applied per channel, not per antenna: a common offset on all four channels
+cancels in the single difference and is therefore invisible to the method,
+while a channel-dependent offset does not cancel. The uncalibrated rows use
+the deterministic vector $[1,-2,1.5]\beta$ cycles, so the largest component is
+$2\beta$ and the spread between channels is $3.5\beta$; the calibrated rows
+draw the bias uniformly on $[0,1)$ cycles, remove it, and leave a zero-mean
+Gaussian residual of the stated $1\sigma$. The two are not the same condition
+at the same nominal magnitude, which is why a deterministic $0.01$~cycle bias
+is more damaging than a $1\sigma=0.01$~cycle residual.}
 Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
-cases. Here $P_{<5}$ is the fraction of trials with baseline error below 5~mm.
+cases.
 
 \begin{table}[!t]
 \caption{Effect of Channel Bias on Baseline Error and Correct-Fix Rate
@@ -951,28 +971,42 @@ cases. Here $P_{<5}$ is the fraction of trials with baseline error below 5~mm.
 \label{tab:bias}
 \centering
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lcccc}
+\begin{tabular}{lccccc}
 \toprule
-Case & Median (mm) & P95 (mm) & $P_{<5}$ & Correct\\
+Case & Median & P95 & Unique & Correct & $\bar{T}$\\
+ & (mm) & (mm) & & & \\
 \midrule
-Ideal (no bias) & 3.73 & 7.22 & 0.753 & 1.000\\
-Fixed 0.001 cyc, uncal. & 3.78 & 7.23 & 0.760 & 1.000\\
-Fixed 0.01 cyc, uncal. & 5.54 & 8.77 & 0.297 & 0.973\\
-Fixed 0.1 cyc, uncal. & 1188.74 & 1636.49 & 0.000 & 0.000\\
-Uniform $[0,1)$ cyc, uncal. & 1514.13 & 1637.14 & 0.000 & 0.000\\
-Calibrated, residual 0.01 cyc & 4.71 & 7.68 & 0.590 & 1.000\\
-Calibrated, residual 0.001 cyc & 3.73 & 7.26 & 0.753 & 1.000\\
+Ideal (no bias) & 2.28 & 3.50 & 1.000 & 1.000 & 6.0\\
+Fixed $[1,-2,1.5]\!\times\!10^{-3}$ cyc & 2.31 & 3.54 & 0.997 & 1.000 & 6.7\\
+Fixed $[1,-2,1.5]\!\times\!10^{-2}$ cyc & 5.29 & 1609.21 & 0.000 & 0.840 & 79.1\\
+Calibrated, residual $1\sigma=0.01$ cyc & 3.61 & 6.00 & 0.590 & 0.980 & 23.3\\
+Calibrated, residual $1\sigma=0.001$ cyc & 2.31 & 3.62 & 1.000 & 1.000 & 6.2\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Biases of 0.1 cycle or larger cause wrong fixes in essentially all trials,
-because the offset moves the true integer set outside the length tolerance. A
-fixed bias of 0.01 cycle (about 1.9~mm) produces wrong fixes in 2.7\% of trials
-and raises the median error from 3.73 to 5.54~mm. Calibration to the
-0.001-cycle level restores the ideal performance. The zero-baseline test is
-therefore proposed as a required step, and it has not yet been performed on
-hardware.
+\rev{Two further uncalibrated cases were run and are omitted from
+Table~\ref{tab:bias} because every column is degenerate: at $\beta=0.1$~cycle
+the correct-fix rate is 0, and for a bias drawn uniformly on $[0,1)$ cycles it
+is 0.003. In both the offset moves the true integer set outside the length
+tolerance, so the true set is never enumerated and the statistic of the true
+triple is undefined. The graded row at $\beta=0.01$~cycle already locates the
+onset of failure.}
+
+\rev{The informative result is not the error growth but the uniqueness column.
+A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
+3.8~mm) drives the mean statistic of the selected triple to 79.1, three and a
+half times the threshold of 22.46, and leaves no trial with a single admissible
+triple. The 16\% of trials that select a wrong set are therefore reported as
+ambiguous rather than returned as an answer. The same holds for the
+$1\sigma=0.01$~cycle calibrated residual, where 41\% of trials are
+non-unique. The method does not tolerate an uncalibrated inter-channel bias at
+this level; it declines to fix. This guarantee holds only if the implementation
+reports the number of admissible triples and does not simply return the best
+one, which is stated as a requirement in Section~\ref{sec:disc}. Calibration
+to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
+zero-baseline test is therefore proposed as a required step, and it has not yet
+been performed on hardware.}
 
 \subsection{Comparison With MC-LAMBDA}
 \label{sec:mclambda}
@@ -1120,11 +1154,22 @@ The following limitations apply to all reported results:
   both at or above the error budget of the method, and neither is captured by
   the zero-baseline calibration, which removes only the direction-independent
   channel bias. Both must be characterized on hardware.}
-\item The median baseline error (3.7~mm at 1~mm noise) is several times the
-  noise level. The method is therefore not a sub-millimeter attitude solution.
+\item The median baseline error (\rev{2.3}~mm at 1~mm noise) is several times
+  the noise level. The method is therefore not a sub-millimeter attitude
+  solution.
 \item Timing was measured in one MATLAB environment only
   (Section~\ref{sec:timing}). The comparator is not optimized, and real-time
   suitability on embedded hardware is not established.
+\item \rev{The guarantee that a biased or otherwise wrong fix is flagged
+  rather than returned rests entirely on the number of admissible triples. An
+  implementation that returns only the best-scoring triple discards that
+  information and loses the guarantee. Reporting the count, and treating any
+  epoch with more than one admissible triple as unresolved, is a requirement
+  of the method and not an implementation detail.}
+\item \rev{With no silent wrong fix observed in 300 trials at
+  $\sigma_m=3$~mm, the upper 95\% confidence bound on the silent-failure rate
+  is 1.2\%. The data do not support a claim of zero silent failures, and the
+  single-epoch model carries no redundancy with which to detect one.}
 \item Only the single-difference model is studied. Double differencing, which
   cancels channel bias, is left for future work.
 \item \rev{Channel biases are assumed constant between calibrations;
