@@ -138,6 +138,18 @@ for i = 1:numel(res)
         r.sigma_mm, r.P_s, r.P_f, r.P_f_silent, ...
         r.ang_median_deg, r.ang_p95_deg, r.T2_median);
 end
+
+fprintf('\n%6s | %9s %10s %10s %10s\n', ...
+    'sigma', 'n_correct', 'RMSE|dogru', 'med|dogru', 'P95|dogru');
+for i = 1:numel(res)
+    r = res{i};
+    fprintf('%4g mm | %9d %7.3f mm %7.3f mm %7.3f mm\n', ...
+        r.sigma_mm, r.n_correct_used, ...
+        r.rmse_correct_mm, r.median_correct_mm, r.p95_correct_mm);
+end
+fprintf(['Yukaridaki RMSE yalnizca dogru sabitlenen epoklari kapsar. Karisik RMSE\n' ...
+         '(ilk tablo) yanlis sabitlemelerin ~1 dalga boyu hatasiyla sisirilir.\n']);
+
 fprintf(['P_s + P_f + P_u = 1. "P_f silent" = yanlis sabitleme VE tek kabul\n' ...
          'edilebilir uclu, yani yontemin uyari verecek rakibi yok.\n' ...
          'T2 = secilenin en yakin rakibinin T degeri (ayirt edicilik).\n']);
@@ -224,6 +236,7 @@ SigN = kron([2 1 1; 1 2 1; 1 1 2], P);            % 9 x 9, unit scale
 
 n_truth_in = 0; n_correct = 0; n_failed = 0; n_unique = 0;
 n_uniq_wrong = 0;          % tek kabul edilebilir uclu VAR ama YANLIS (sessiz hata)
+corr_all = false(0);        % epok basina: sabitleme dogru muydu
 T_truth    = [];
 T_second   = [];           % secilenin en yakin rakibinin T'si (ayirt edicilik)
 err_mm_all = [];
@@ -363,6 +376,7 @@ for mc = 1:cfg.N_mc
     T_second(end+1) = secondT; %#ok<AGROW>
 
     isCorrect = all(est_N(:) == truthDec(:));
+    corr_all(end+1) = isCorrect; %#ok<AGROW>
     if isCorrect
         n_correct = n_correct + 1;
     elseif n_pass == 1
@@ -447,6 +461,23 @@ else
     v = sort(err_mm_all);
     r.p95_mm    = v(ceil(0.95*numel(v)));
     r.frac_under_5mm = mean(err_mm_all < 5);
+
+    % Yalnizca DOGRU sabitlenen epoklar. Yanlis sabitleme ~1 dalga boyu
+    % olceginde hata verdigi icin karisik RMSE yanlislarin egemenligine girer
+    % ve medyandan on kat buyuk cikabilir; makalede bu kosullu deger raporlanir.
+    ok = corr_all(:)' & isfinite(err_mm_all);
+    r.n_correct_used = sum(ok);
+    if any(ok)
+        ec = err_mm_all(ok);
+        r.rmse_correct_mm   = sqrt(mean(ec.^2));
+        r.median_correct_mm = median(ec);
+        vc = sort(ec);
+        r.p95_correct_mm    = vc(ceil(0.95*numel(vc)));
+    else
+        r.rmse_correct_mm   = NaN;
+        r.median_correct_mm = NaN;
+        r.p95_correct_mm    = NaN;
+    end
 end
 end
 
