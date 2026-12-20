@@ -303,8 +303,12 @@ $\kappa_{g}=4$ is the grid margin. \rev{This is distinct from the width
 $\kappa_{p}$ of the length pre-filter of Section~\ref{sec:prefilter}: the grid
 margin only has to be wide enough that the true integer is enumerated, whereas
 $\kappa_{p}$ is what decides acceptance.} For $\sigma_m\le3$~mm the interval is between 10.5 and 10.7 cycles
-long and contains at most 11 integers, so at most $11^3=1331$ triples per
-baseline are enumerated. Its position depends on $\delta\phi_{jk}$: over all
+long and contains at most 11 integers, so at most $11^3=1331$ candidate
+integer vectors per baseline satisfy it. \rev{The implementation allocates a
+slightly wider raw grid of $15^3=3375$ points per baseline, from
+$\lfloor -L/\lambda\rfloor-1$ to $\lceil L/\lambda\rceil+1$ on each axis, and
+applies the bound as a test; the raw size is what a fixed-memory
+implementation must budget for.} Its position depends on $\delta\phi_{jk}$: over all
 fractional phases it spans $\{-6,\ldots,5\}$ for $L/\lambda\approx5.26$. A
 fixed grid $\{-5,\ldots,5\}$ would exclude the true integer whenever
 $y_{jk}<-5$, i.e., whenever a baseline lies within about $18^\circ$ of the
@@ -672,7 +676,12 @@ error is $e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$, the root mean
 square over the three baselines of the per-baseline error norm. The attitude
 error is obtained by projecting $\widehat{\mathbf{B}}/L$ onto $SO(3)$ by
 singular value decomposition and taking
-$\theta=\arccos\!\big((\tr(\mathbf{R}^\top\widehat{\mathbf{R}})-1)/2\big)$.}
+$\theta=2\arcsin\!\big(\|\mathbf{R}-\widehat{\mathbf{R}}\|_F/(2\sqrt{2})\big)$.
+This is algebraically equal to
+$\arccos\!\big((\tr(\mathbf{R}^\top\widehat{\mathbf{R}})-1)/2\big)$ but is well
+conditioned as $\theta\to0$, where the trace form loses all significance: in a
+controlled test it returns exactly zero for a true angle of
+$10^{-7}$~degrees.}
 The noise is drawn once and stored, so every reported count is reproducible
 from the stored sequence. In each trial, \rev{independent zero-mean Gaussian noise of standard
 deviation $\sigma_m$ is added to each of the twelve satellite-antenna carrier

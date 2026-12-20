@@ -48,7 +48,10 @@ Rtrue = geo.bl_true / cfg.L;
 [Uu,~,Vv] = svd(estB / cfg.L);
 Rh = Uu*Vv';
 if det(Rh) < 0, Uu(:,3) = -Uu(:,3); Rh = Uu*Vv'; end
-out.ang_deg = acosd(max(-1, min(1, (trace(Rtrue'*Rh) - 1)/2)));
+% Tutum acisi: acos((tr-1)/2) kucuk acilarda kotu kosullu (1e-7 derece icin
+% tam sifir donduruyor). ||R - Rh||_F = 2*sqrt(2)*sin(theta/2) ozdesligi
+% kullanilarak kararli bicimde hesaplaniyor; buyuk acilarda ikisi ayni.
+out.ang_deg = 2*asind(min(1, norm(Rtrue - Rh, 'fro')/(2*sqrt(2))));
 
 % Gercek ucluNun T'si (ki-kare kuyrugu icin)
 idx = zeros(1,3); inAll = true;

@@ -93,7 +93,12 @@ geo.U  = D ./ vecnorm(D, 2, 2);           % unit LOS vectors, one per row (3x3)
 R_true      = BE';
 Ab          = [zeros(3,1), cfg.L*eye(3)]; % A1 (origin), A2, A3, A4 in body frame
 Ae          = geo.B0 + R_true*Ab;         % true ECEF antenna positions (3x4)
-geo.bl_true = Ae(:,2:4) - Ae(:,1);        % true baselines, columns = b_1..b_3 [m]
+% Gercek bazlari dogrudan L*R_true olarak kur. ECEF konumlarini cikarmak
+% (|B0| ~ 6.8e6 m, eps = 9.3e-10 m) referans matriste ||B'B - I|| ~ 6e-10
+% birakiyordu; bu, tutum hatasi olcutunun tabanini 1e-6 yerine 8e-4 dereceye
+% cikariyor ve sigma = 0 satirini yaniltici yapiyordu. gen_sweep.m zaten
+% boyle kuruyordu.
+geo.bl_true = L * R_true;                 % true baselines, columns = b_1..b_3 [m]
 
 % Exact (not linearised) total phases in cycles: phi(j,k) = |s_j - A_k| / lambda
 geo.phi = zeros(3,4);
@@ -394,7 +399,10 @@ for mc = 1:cfg.N_mc
         Uu(:,3) = -Uu(:,3);
         Rh = Uu*Vv';
     end
-    ang_deg_all(end+1) = acosd(max(-1, min(1, (trace(Rtrue'*Rh) - 1)/2))); %#ok<AGROW>
+    % Tutum acisi: acos((tr-1)/2) kucuk acilarda kotu kosullu (1e-7 derece icin
+    % tam sifir donduruyor). ||R - Rh||_F = 2*sqrt(2)*sin(theta/2) ozdesligi
+    % kullanilarak kararli bicimde hesaplaniyor; buyuk acilarda ikisi ayni.
+    ang_deg_all(end+1) = 2*asind(min(1, norm(Rtrue - Rh, 'fro')/(2*sqrt(2)))); %#ok<AGROW>
 end
 
 N = cfg.N_mc;
