@@ -61,7 +61,9 @@ cycles and $\mathbf{U}$ is the line-of-sight matrix. Candidate integer vectors
 are enumerated on a bounded grid and kept only if the reconstructed baselines
 satisfy the known length and the orthonormality of the direction cosine matrix
 (DCM). Orthonormality is tested with a chi-square
-statistic whose threshold follows from the assumed measurement noise. For a
+statistic whose threshold follows from the assumed measurement noise rather
+than from a tuned constant, provided that the assumed noise covers the
+realized error budget. For a
 minimum-dilution-of-precision satellite triple selected in post-processing
 from the International Space Station trajectory, the correct integer set is
 recovered in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at
@@ -959,6 +961,70 @@ to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
 zero-baseline test is therefore proposed as a required step, and it has not yet
 been performed on hardware.}
 
+\subsection{\rev{Sensitivity to Unmodeled Per-Antenna Error}}
+\label{sec:pcv}
+
+\rev{Table~\ref{tab:budget} lists two unmodeled terms, differential antenna
+phase-center variation (1--3~mm at $16.5^\circ$) and structural multipath
+(5--20~mm), that are larger than the noise the test is calibrated against. To
+quantify what they do, a deterministic per-satellite, per-antenna offset
+pattern of fixed magnitude was added to the phases at $\sigma_m=1$~mm on the
+ISS geometry, with antenna $A_1$ as reference. Unlike the channel bias of
+Section~\ref{sec:bias}, such an offset does not cancel in the single
+difference and is not common to the three baselines.}
+
+\begin{table}[!t]
+\caption{\rev{Effect of a Deterministic Per-Satellite, Per-Antenna Offset at
+$\sigma_m=1$~mm, $N=300$, With the Solver Given the True $\sigma_m$}}
+\label{tab:pcv}
+\centering
+\begin{tabular}{crrrrr}
+\toprule
+\rev{Offset} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$} & \rev{$\bar{T}$} &
+\rev{Median}\\
+\rev{(mm)} & & & & & \rev{err.\ (mm)}\\
+\midrule
+\rev{0} & \rev{1.000} & \rev{0.000} & \rev{0.000} & \rev{5.96} & \rev{2.28}\\
+\rev{0.5} & \rev{0.997} & \rev{0.000} & \rev{0.003} & \rev{6.83} & \rev{2.46}\\
+\rev{1.0} & \rev{0.983} & \rev{0.000} & \rev{0.017} & \rev{9.42} & \rev{2.94}\\
+\rev{1.5} & \rev{0.913} & \rev{0.000} & \rev{0.087} & \rev{13.66} & \rev{3.56}\\
+\rev{2.0} & \rev{0.663} & \rev{0.000} & \rev{0.337} & \rev{19.70} & \rev{4.29}\\
+\rev{3.0} & \rev{0.097} & \rev{0.000} & \rev{0.903} & \rev{35.28} & \rev{5.88}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\rev{Two results follow and they point in opposite directions. First, $P_f=0$
+in every row: no offset in this range produced a unique admissible triple that
+was wrong, so the integer-level guarantee of Section~\ref{sec:bias} survives
+an error mechanism it was not designed for. Second, availability collapses
+well inside the phase-center band of Table~\ref{tab:budget}: a 2~mm offset
+leaves only 66\% of epochs with a solution and a 3~mm offset only 10\%. On the
+best geometry available and at the lowest noise level tested, an error term
+this paper itself budgets for is enough to stop the method from answering.}
+
+\rev{The obvious remedy is to inflate the assumed $\sigma_m$ so that the
+threshold accommodates the unmodeled term. It works, within a narrow window
+closed on both sides: with a 5~mm offset and a true noise of 1~mm, declaring
+$\sigma_m=1$~mm leaves no epoch resolved, $\sigma_m=3$~mm resolves every
+epoch, and $\sigma_m=5$~mm again leaves none. But the remedy costs the second
+contribution, because the value of $\sigma_m$ that makes the test work is then
+chosen to make the test work. The claim should be read as conditional: the
+threshold is untuned given an assumed total error budget, and it is that
+budget, not the threshold, that must be established on hardware.}
+
+\rev{The same experiment separates two guarantees that the rest of this paper
+treats together. At a 5~mm offset with $\sigma_m$ declared as 3~mm the method
+reports a unique admissible triple in every epoch with $\bar{T}=10.3$, well
+below the threshold, and fixes the integers correctly; yet the median baseline
+error is 9.4~mm against the 2.5~mm that the true 1~mm noise would predict. The
+method is safe about the integers and silent about the accuracy, and a user
+who reads uniqueness as a confidence statement about attitude will be wrong by
+about a factor of four. One diagnostic costs nothing: $\bar{T}$ departs from
+its nominal value of 6 whenever $\sigma_m$ is misdeclared (2.20 and 4.95 when
+declared too large, 19.7 and 70.9 when too small), so the mean statistic over
+a pass tests whether the assumed budget matches the realized one.}
+
 \subsection{\rev{Relation to Constrained ILS Methods}}
 \label{sec:mclambda}
 
@@ -1074,6 +1140,15 @@ The following limitations apply to all reported results:
   per hour, which is why the gating argument above, and not the bound itself,
   is what makes the method usable. The data do not support a claim of zero silent failures, and the
   single-epoch model carries no redundancy with which to detect one.}
+\item \rev{The threshold is free of tuned constants only given an assumed
+  total error budget. Section~\ref{sec:pcv} shows that the two largest
+  unmodeled terms of Table~\ref{tab:budget} exceed that budget, and that
+  covering them by inflating $\sigma_m$ reintroduces a tuned parameter. The
+  budget itself has not been established on hardware.}
+\item \rev{Uniqueness is a guarantee about the integers, not about the
+  attitude. A misdeclared error budget can leave every epoch unique and
+  correctly fixed while the baseline error is several times the predicted
+  value (Section~\ref{sec:pcv}).}
 \item Only the single-difference model is studied. Double differencing, which
   cancels channel bias, is left for future work.
 \item \rev{Channel biases are assumed constant between calibrations;

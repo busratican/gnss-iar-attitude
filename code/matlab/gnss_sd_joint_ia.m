@@ -98,7 +98,7 @@ Ae          = geo.B0 + R_true*Ab;         % true ECEF antenna positions (3x4)
 % birakiyordu; bu, tutum hatasi olcutunun tabanini 1e-6 yerine 8e-4 dereceye
 % cikariyor ve sigma = 0 satirini yaniltici yapiyordu. gen_sweep.m zaten
 % boyle kuruyordu.
-geo.bl_true = L * R_true;                 % true baselines, columns = b_1..b_3 [m]
+geo.bl_true = cfg.L * R_true;             % true baselines, columns = b_1..b_3 [m]
 
 % Exact (not linearised) total phases in cycles: phi(j,k) = |s_j - A_k| / lambda
 geo.phi = zeros(3,4);
