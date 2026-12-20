@@ -179,13 +179,24 @@ end
 fprintf('\n=== Channel bias study, sigma = %g mm, N = %d epochs per case ===\n', ...
     cfg.sigma_bias_mm, cfg.N_mc);
 fprintf('%-34s | %9s %9s %10s %9s\n', 'case', 'median', 'P95', 'P(err<5mm)', 'correct');
+biasRes = cell(numel(cfg.bias_cases), 1);
 for c = 1:numel(cfg.bias_cases)
     bc = cfg.bias_cases(c);
     rb = run_case(cfg.sigma_bias_mm, bc, cfg, geo);
+    biasRes{c} = rb;
     fprintf('%-34s | %6.2f mm %6.2f mm %10.3f %9.3f\n', ...
         bc.name, rb.median_mm, rb.p95_mm, rb.frac_under_5mm, rb.correct);
 end
 fprintf('Note: "correct" is defined against the bias-free integers, so it is ~0 for uncalibrated cases by construction.\n');
+
+%% ---------------- Save full-precision results ----------------
+% Tablo VI, VII ve X degerleri buradan okunur; makaleye girmeden once
+% yuvarlanir. Konsol ciktisi yuvarlanmis oldugu icin tek basina yeterli degil.
+if ~isfolder(outDir), mkdir(outDir); end
+prov = struct('scenarioFile', scenarioFile, 'run_date', datestr(now, 31), ...
+              'matlab_ver', version());
+save(fullfile(outDir, 'joint_ia_results.mat'), 'res', 'biasRes', 'cfg', 'prov', '-v7');
+fprintf('\nSonuclar kaydedildi: %s\n', fullfile(outDir, 'joint_ia_results.mat'));
 
 %% ======================================================================
 function r = run_case(sigma_mm, bcase, cfg, geo)
