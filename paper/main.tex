@@ -1,12 +1,8 @@
 %% ============================================================================
-%% Bounded-Grid Single-Epoch IAR for GNSS Attitude Determination
-%% Revised manuscript (revision of 15 Nov 2026), IEEEtran journal format.
+%% Direct Geometry-Driven Integer Ambiguity Resolution for GNSS-Based
+%% Attitude Determination Using Unit Baseline and DCM Constraints
 %%
-%% Derleme:  pdflatex main -> bibtex main -> pdflatex main -> pdflatex main
-%%           (veya: latexmk -pdf main.tex)
-%%
-%% Revizyon vurgusu: \showrevtrue yapılırsa, Claude'un bu revizyonda eklediği
-%% veya değiştirdiği metin mavi görünür. Gönderim için \showrevfalse bırakın.
+%% Build: latexmk -pdf main.tex
 %% ============================================================================
 \documentclass[journal]{IEEEtran}
 
@@ -25,9 +21,9 @@
 \newtheorem{proposition}{Proposition}
 
 % ---------------------------------------------------------------------------
-% Revision highlighting
+% Revision highlighting: \showrevtrue marks revised text in blue.
 \newif\ifshowrev
-\showrevfalse   % \showrevtrue: revizyonda değişen metni mavi gösterir
+\showrevfalse   % \showrevtrue: show revised text in blue
 \definecolor{revblue}{RGB}{0,70,180}
 \newcommand{\rev}[1]{\ifshowrev{\color{revblue}#1}\else#1\fi}
 % ---------------------------------------------------------------------------
@@ -83,7 +79,6 @@ GNSS, integer ambiguity resolution, attitude determination, direction cosine
 matrix, geometric constraints, single difference, chi-square test.
 \end{IEEEkeywords}
 
-%% --- Electrica: Highlights (1-3 madde, sade dil) ---
 \rev{\section*{Highlights}
 \begin{itemize}
 \item \textit{What is already known on this topic?} Resolving carrier-phase
@@ -817,8 +812,8 @@ Closed-Form RMS Prediction at the Band's Median $\mathrm{DOP}_b$.}}
 geometries at $\sigma_m=2$~mm, 100 single epochs each. The line is the
 closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
 Points lie slightly below it because a median is below the RMS of the same
-error distribution. Open markers denote the four geometries that fixed the
-integers correctly in fewer than 99 of 100 epochs; a wrong fix displaces the
+error distribution. Open markers denote the five geometries that did not fix the
+integers correctly in every one of their 100 epochs; a wrong fix displaces the
 baseline by about one wavelength and places the point above the line.}}
 \label{fig:doperr}
 \end{figure}
@@ -845,8 +840,8 @@ $\mathrm{DOP}_b<10$, and in 11 of the 16 above it; the five failures all lie
 above $\mathrm{DOP}_b=20$, and the worst, at $\mathrm{DOP}_b=218$, fixes
 correctly in 15 of 100 epochs. Accuracy follows the closed-form prediction over
 the whole range: the rank correlation between $\mathrm{DOP}_b$ and the median
-error is 0.995, and for the 56 geometries that fix correctly in at least 99 of
-100 epochs the ratio of median error to $\sqrt{2}\sigma_m\mathrm{DOP}_b$ is
+error is 0.995, and for the 55 geometries that fix correctly in every epoch the ratio of
+median error to $\sqrt{2}\sigma_m\mathrm{DOP}_b$ is
 0.87 (range 0.75--0.99), the deficit being the difference between a median and
 an RMS. Geometry therefore governs accuracy as strongly as noise does, and it
 does so through a quantity that is known before any measurement is processed.}
@@ -1074,8 +1069,10 @@ International Space Station trajectory, the correct integer set was recovered
 in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at 3~mm. The
 baseline error conditional on a correct fix agreed with the closed-form
 prediction $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at every noise
-level, which is the quantitative evidence that the single-difference
-covariance model is correct. An uncalibrated inter-channel bias of 0.01~cycle
+level. That agreement is an implementation consistency check rather than a
+validation of the noise model, since for a correct fix the baseline error is an
+exact linear image of the simulated phase noise; validating the noise model
+itself requires hardware data. An uncalibrated inter-channel bias of 0.01~cycle
 left no trial with a unique admissible triple, so the method declines to fix
 rather than returning a wrong attitude, provided the implementation reports
 the number of admissible triples. Accuracy is governed by geometry as strongly

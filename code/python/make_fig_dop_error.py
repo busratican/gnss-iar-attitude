@@ -34,13 +34,13 @@ ax.plot(x, np.sqrt(2)*SIG*x, "-", color="#444444", lw=1.2, zorder=1)
 handles = []
 for m, mk, lab in [(0, "o", "0$^\\circ$ mask"), (10, "^", "10$^\\circ$ mask")]:
     R = rows[m]; d, c, e = R[:, 0], R[:, 1], R[:, 3]
-    ok = c >= 0.99                      # dolu isaret: 100 epokun en az 99'u dogru
+    ok = c >= 1.0                       # dolu isaret: 100 epokun 100'u dogru
     handles.append(ax.plot(d[ok], e[ok], mk, ms=4.5, color="#1F6FB4",
                            mec="#13456F", mew=0.5, ls="none", label=lab, zorder=3)[0])
 for m, mk in [(0, "o"), (10, "^")]:
     R = rows[m]; bad = R[:, 1] < 0.99   # acik isaret: dogru oran < 0.99
     hb = ax.plot(R[bad, 0], R[bad, 3], mk, ms=4.5, mfc="none", color="#C8461E",
-                 mew=1.0, ls="none", zorder=4, label="correct-fix rate $<$ 0.99")[0]
+                 mew=1.0, ls="none", zorder=4, label="not correct in every epoch")[0]
 handles.append(hb)
 
 ax.set_xscale("log"); ax.set_yscale("log")
