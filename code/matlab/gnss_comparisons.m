@@ -28,6 +28,10 @@ if isempty(thisDir), thisDir = pwd; end
 dataDir = fullfile(thisDir, '..', 'data');
 outDir  = fullfile(thisDir, '..', 'output');
 if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
+% Betigin kendi klasoru de yola eklenmeli: orth_stat, pair_prune, pair_mask,
+% make_cands ve solve_epoch artik ayri dosyalar. Baska bir klasorden
+% calistirildiginda bu satir olmazsa 'undefined function' hatasi alinir.
+addpath(thisDir);
 addpath(dataDir);
 
 % Senaryo dosyasi. Ikinci (duyarlilik) vakasi icin 'sat_median.mat' yapin;
