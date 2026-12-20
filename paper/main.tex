@@ -798,19 +798,21 @@ a numerical residual and not a test statistic.}
 %       ikisi karıştırılmamalı. Aşağıdaki cümle eklendi.
 \begin{table}[!t]
 \caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
-$\alpha=0.001$)}
+$\alpha=0.001$). \rev{RMSE Is Conditional on a Correct Fix (300, 300, 300 and
+297 Trials) and Is Compared With the Prediction of
+Section~\ref{sec:longrun}.}}
 \label{tab:mc}
 \centering
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{cccccc}
+\begin{tabular}{ccccccc}
 \toprule
-$\sigma_m$ & Correct & Unique & $\bar{T}$ & Median & Median\\
-(mm) & & & (dof 6) & err.\ (mm) & att.\ (deg)\\
+$\sigma_m$ & Correct & Unique & $\bar{T}$ & RMSE & $\sqrt{2}\sigma_m\mathrm{DOP}_b$ & Median\\
+(mm) & & & (dof 6) & (mm) & (mm) & att.\ (deg)\\
 \midrule
-0 & 1.000 & 1.000 & -- & $\approx0$ & 0.001\\
-1 & 1.000 & 1.000 & 5.96 & 2.28 & 0.085\\
-2 & 1.000 & 1.000 & 5.66 & 4.62 & 0.187\\
-3 & 0.990 & 0.807 & 6.04 & 7.03 & 0.265\\
+0 & 1.000 & 1.000 & -- & $\approx0$ & 0 & 0.001\\
+1 & 1.000 & 1.000 & 5.96 & 2.456 & 2.503 & 0.085\\
+2 & 1.000 & 1.000 & 5.66 & 4.976 & 5.006 & 0.187\\
+3 & 0.990 & 0.807 & 6.04 & 7.434 & 7.509 & 0.265\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -839,16 +841,22 @@ omitted. \rev{The sample 99th percentile at $N=300$ is the third largest of
 300 draws and is too noisy to report; the tail is examined in the longer runs
 of Section~\ref{sec:longrun}.}
 
-\rev{At $\sigma_m=3$~mm, 3 of 300 trials selected a wrong set. Each wrong fix
-displaces the baseline by roughly one wavelength, so those three trials alone
-raise the pooled RMSE to 157~mm while the median is 7.03~mm and the 95th
-percentile 10.99~mm. The pooled RMSE is therefore a mixture statistic and is
-not reported; percentiles are, and they agree with the prediction
-$\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b=7.51$~mm to within 7\%. In none of the
-three trials was the wrong set the only admissible one, so the failure was
-visible as a non-unique solution rather than returned silently. With 0 silent
-failures in 300 trials the upper 95\% confidence bound on that rate is 1.2\%,
-which is what the data support; the rate is not zero.}
+\rev{The RMSE in Table~\ref{tab:mc} is conditional on a correct fix. This
+matters only at $\sigma_m=3$~mm, where 3 of 300 trials selected a wrong set.
+Each wrong fix displaces the baseline by roughly one wavelength, so those three
+trials alone raise the pooled RMSE to 157~mm; the pooled value is a mixture of
+two populations and is not a meaningful accuracy figure. Conditional on a
+correct fix, the observed RMSE agrees with the prediction
+$\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at all three noise levels
+($-1.9$, $-0.6$ and $-1.0$\%), which is the quantitative check that the
+single-difference covariance model of Section~\ref{sec:noise} is correct.}
+
+\rev{In none of the three failing trials was the wrong set the only admissible
+one, so each failure appeared as a non-unique solution rather than being
+returned as an answer. With 0 silent failures in 300 trials the upper 95\%
+confidence bound on that rate is 1.2\%, which is what the data support; the
+rate is not zero. The full run is reproducible bit for bit from the stored
+noise sequence and seed.}
 
 \rev{For a correct fix,
 $\widehat{\mathbf{B}}-\mathbf{B}=\lambda\,\mathbf{U}^{-1}\mathbf{E}$, where
@@ -966,21 +974,23 @@ Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
 cases.
 
 \begin{table}[!t]
-\caption{Effect of Channel Bias on Baseline Error and Correct-Fix Rate
-($\sigma_m=1$~mm, $N=300$)}
+\caption{Effect of Channel Bias on Baseline Error, Uniqueness and Correct-Fix
+Rate ($\sigma_m=1$~mm, $N=300$). \rev{Uncalibrated Rows Apply the
+Deterministic Vector $[1,-2,1.5]\beta$ Cycles; Calibrated Rows Leave a
+Zero-Mean Gaussian Residual of the Stated $1\sigma$, in Cycles.}}
 \label{tab:bias}
 \centering
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lccccc}
+\begin{tabular}{lrrccr}
 \toprule
 Case & Median & P95 & Unique & Correct & $\bar{T}$\\
  & (mm) & (mm) & & & \\
 \midrule
-Ideal (no bias) & 2.28 & 3.50 & 1.000 & 1.000 & 6.0\\
-Fixed $[1,-2,1.5]\!\times\!10^{-3}$ cyc & 2.31 & 3.54 & 0.997 & 1.000 & 6.7\\
-Fixed $[1,-2,1.5]\!\times\!10^{-2}$ cyc & 5.29 & 1609.21 & 0.000 & 0.840 & 79.1\\
-Calibrated, residual $1\sigma=0.01$ cyc & 3.61 & 6.00 & 0.590 & 0.980 & 23.3\\
-Calibrated, residual $1\sigma=0.001$ cyc & 2.31 & 3.62 & 1.000 & 1.000 & 6.2\\
+Ideal, no bias & 2.28 & 3.50 & 1.000 & 1.000 & 6.0\\
+Uncal., $\beta=10^{-3}$ & 2.31 & 3.54 & 0.997 & 1.000 & 6.7\\
+Uncal., $\beta=10^{-2}$ & 5.29 & 1609.21 & 0.000 & 0.840 & 79.1\\
+Cal., $1\sigma=10^{-2}$ & 3.61 & 6.00 & 0.590 & 0.980 & 23.3\\
+Cal., $1\sigma=10^{-3}$ & 2.31 & 3.62 & 1.000 & 1.000 & 6.2\\
 \bottomrule
 \end{tabular}
 \end{table}
