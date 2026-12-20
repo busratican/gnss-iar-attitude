@@ -62,36 +62,54 @@ City, Country (e-mail: \ldots).}}
 %       güncelleyin (bağımsız uygulamada 60 geometrinin hepsi >= 0.98 çıktı).
 \begin{abstract}
 Carrier-phase integer ambiguity resolution (IAR) is a prerequisite for
-high-precision GNSS attitude determination. Conventional integer least-squares
-(ILS) methods such as LAMBDA and its constrained variants \rev{C-LAMBDA and
-MC-LAMBDA search the integer space around a float solution}, which can be
-computationally demanding on low-power embedded
-processors. This paper studies a single-epoch alternative for a rigid
-multi-antenna platform with known baseline length \rev{that uses carrier phase
-only and requires neither a float solution nor an a priori attitude}. Each
-baseline is written as $\mathbf{b}=\lambda\mathbf{U}^{-1}\mathbf{y}$, where
+high-precision Global Navigation Satellite System (GNSS) attitude
+determination. Conventional integer least-squares methods such as LAMBDA and
+its constrained variants search the integer space around a float solution,
+which can be demanding on low-power embedded processors. This paper studies a single-epoch alternative for a rigid
+multi-antenna platform with known baseline length, using carrier phase only
+and requiring neither a float solution nor an a priori attitude. Each baseline
+is written as $\mathbf{b}=\lambda\mathbf{U}^{-1}\mathbf{y}$, where
 $\mathbf{y}$ collects the single-difference carrier-phase observations in
 cycles and $\mathbf{U}$ is the line-of-sight matrix. Candidate integer vectors
-are enumerated on a bounded grid, and each candidate is kept only if the
-reconstructed baselines satisfy the known length and the orthonormality of the
-direction cosine matrix (DCM). Orthonormality is tested with a chi-square
-statistic whose threshold is derived from the assumed measurement noise. In a
-Monte Carlo study on the ISS geometry, the selected set, defined as the
-candidate with the minimum orthonormality statistic, is correct in
-\rev{99.95\% of 2000 trials} at 1~mm and 2~mm phase noise and in \rev{99.8\%}
-at 3~mm, with a median \rev{RMS} baseline error of 3.7~mm at 1~mm noise. A
-threshold-based acceptance ($T$ below the chi-square bound) yields a unique
-admissible triple in \rev{99.85--99.90\%} of trials at 1--2~mm. Across 60
-synthetic satellite geometries at 2~mm noise, the median correct-fix rate is
-0.97--0.995 and depends strongly on geometry. The results are limited to white
-noise and a single epoch; multipath, residual clock effects, and receiver
-hardware bias are discussed with a calibration procedure.
+are enumerated on a bounded grid and kept only if the reconstructed baselines
+satisfy the known length and the orthonormality of the direction cosine matrix
+(DCM). Orthonormality is tested with a chi-square
+statistic whose threshold follows from the assumed measurement noise. For a
+minimum-dilution-of-precision satellite triple selected in post-processing
+from the International Space Station trajectory, the correct integer set is
+recovered in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at
+3~mm, and the baseline error conditional on a correct fix agrees with the
+analytical prediction to within 2\%. An uncalibrated inter-channel bias of
+0.01~cycle leaves no trial with a unique admissible triple, so such an epoch
+is reported as unresolved rather than wrongly fixed. The method is intended as
+an initialization and update input to an attitude filter rather than as a
+standalone attitude source. Results are limited to white noise and a single
+epoch.
 \end{abstract}
 
 \begin{IEEEkeywords}
 GNSS, integer ambiguity resolution, attitude determination, direction cosine
 matrix, geometric constraints, single difference, chi-square test.
 \end{IEEEkeywords}
+
+%% --- Electrica: Highlights (1-3 madde, sade dil) ---
+\rev{\section*{Highlights}
+\begin{itemize}
+\item \textit{What is already known on this topic?} Resolving carrier-phase
+  integer ambiguities for GNSS attitude determination normally starts from a
+  float solution computed by least squares, which requires code observations
+  or more than one epoch, and the integer search is then carried out around
+  that solution.
+\item \textit{What does this study add?} For a rigid array whose baseline
+  lengths are known, the integers can instead be found from a single epoch of
+  carrier phase alone, by enumerating a bounded grid and keeping only those
+  candidates whose reconstructed baselines form an orthonormal rotation
+  matrix. The paper gives a chi-square test for that condition, shows that the
+  resulting accuracy follows a closed-form expression, and shows that an
+  uncalibrated receiver channel bias makes the method report an unresolved
+  epoch rather than return a wrong attitude.
+\end{itemize}}
+
 
 %% ===========================================================================
 \section{Introduction}
@@ -1121,7 +1139,7 @@ shown for completeness.}
 \end{table}
 
 %% ===========================================================================
-\section{Discussion and Limitations}
+\section{Discussion}
 \label{sec:disc}
 
 \begin{table}[!t]
@@ -1195,6 +1213,41 @@ The following limitations apply to all reported results:
 \item Performance is geometry dependent: the correct-fix rate is below 0.95 in
   9 of 30 geometries at a $0^\circ$ mask and in 12 of 30 at a $10^\circ$ mask.
 \end{itemize}
+
+%% ===========================================================================
+\rev{\section{Conclusion}
+\label{sec:concl}}
+
+\rev{A single-epoch integer ambiguity resolution method for a rigid
+four-antenna GNSS array was formulated and evaluated. The method uses carrier
+phase only and requires neither a float solution nor an a priori attitude:
+candidate integers are enumerated on a bounded grid, screened by the known
+baseline length, and accepted only if the reconstructed baselines form an
+orthonormal rotation matrix, which is tested by a chi-square statistic whose
+threshold follows from the assumed phase noise. Two properties of the
+construction were proved: the pairwise pre-filter is lossless with respect to
+the joint test, and the statistic is the first-order approximation of the
+MC-LAMBDA constraint term.}
+
+\rev{For a minimum-dilution-of-precision satellite triple taken from the
+International Space Station trajectory, the correct integer set was recovered
+in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at 3~mm. The
+baseline error conditional on a correct fix agreed with the closed-form
+prediction $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at every noise
+level, which is the quantitative evidence that the single-difference
+covariance model is correct. An uncalibrated inter-channel bias of 0.01~cycle
+left no trial with a unique admissible triple, so the method declines to fix
+rather than returning a wrong attitude, provided the implementation reports
+the number of admissible triples. Accuracy is governed by geometry as strongly
+as by noise, and the geometry used here was selected in post-processing and is
+a favorable case.}
+
+\rev{The results are limited to a single epoch, white Gaussian noise, and a
+three-satellite subset, and the two largest unmodeled error terms,
+differential antenna phase-center variation and structural multipath, are at
+or above the error budget of the method. The method is therefore presented as
+an initialization and update input to an attitude filter rather than as a
+standalone attitude source, and hardware characterization remains necessary.}
 
 Future work includes a double-difference formulation, a multi-epoch extension,
 a comparison of search-space size and runtime with C-LAMBDA and
