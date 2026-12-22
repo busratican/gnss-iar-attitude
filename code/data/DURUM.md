@@ -70,3 +70,19 @@ kılan şey bunların sabit kalması. Yeniden üretilmemeli. N=2000 çalışmas�
 ## zarya.tle
 
 NORAD 25544, epok 24322.09401066 → 2024-11-17 02:15:22.521 UTC.
+
+
+## 22 Aralık 2026 — m > 3 için yeniden üretim
+
+`sat.mat` yeniden üretildi; eski dosyadan farkı yalnızca **eklenen alanlar**:
+
+| alan | boyut | ne |
+|---|---|---|
+| `vis_pos` | 14 × 3 | görünür uyduların ECEF konumları |
+| `vis_los` | 14 × 3 | birim LOS vektörleri |
+| `sel_in_vis` | 3 × 1 | seçilen üçlünün vis listesindeki satırları: [1 2 5] |
+
+Seçim değişmedi: PRN 5/6/13, DOP_b = 1.769923. Tablo I ve II–VII'yi besleyen
+hiçbir değer etkilenmiyor.
+
+SHA-256: `9dc9df24d6c5da5034b908eb47e9949fd008e4d3026c533df58e57952e52f95f`

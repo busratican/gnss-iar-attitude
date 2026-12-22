@@ -1061,43 +1061,53 @@ $6(m-3)$. Against a wrong fix displaced by one integer the test rejected
 $m\ge8$.}
 
 \begin{table}[!t]
-\caption{\rev{Effect of the Validation Test on Synthetic Geometries With
-$\mathrm{DOP}_b<4$, 300 Epochs Each. Enumeration Always Uses Three Satellites;
-$m$ Is the Number Tracked.}}
+\caption{\rev{Effect of the Validation Test, $N=300$ Epochs per Row.
+Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. The ISS
+Rows Use the 14 Satellites Visible in the Scenario of
+Section~\ref{sec:iss}.}}
 \label{tab:mgt3}
 \centering
-\begin{tabular}{crrrrrr}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcrrrrrr}
 \toprule
-& \multicolumn{3}{c}{\rev{$\sigma_m=2$~mm}} & \multicolumn{3}{c}{\rev{$\sigma_m=3$~mm}}\\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-\rev{$m$} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$}\\
+& & \multicolumn{3}{c}{\rev{$\sigma_m=2$~mm}} & \multicolumn{3}{c}{\rev{$\sigma_m=3$~mm}}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+\rev{Geometry} & \rev{$m$} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$} &
+\rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$}\\
 \midrule
-\rev{3} & \rev{0.985} & \rev{0.000} & \rev{0.015} & \rev{0.847} & \rev{0.000} & \rev{0.153}\\
-\rev{5} & \rev{--} & \rev{--} & \rev{--} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
-\rev{6} & \rev{0.998} & \rev{0.000} & \rev{0.003} & \rev{0.997} & \rev{0.000} & \rev{0.003}\\
-\rev{8} & \rev{1.000} & \rev{0.000} & \rev{0.000} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
-\rev{14} & \rev{--} & \rev{--} & \rev{--} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
+\rev{ISS} & \rev{3} & \rev{0.997} & \rev{0.000} & \rev{0.003} & \rev{0.807} & \rev{0.003} & \rev{0.190}\\
+\rev{ISS} & \rev{6} & \rev{0.997} & \rev{0.000} & \rev{0.003} & \rev{0.997} & \rev{0.000} & \rev{0.003}\\
+\rev{ISS} & \rev{14} & \rev{0.997} & \rev{0.000} & \rev{0.003} & \rev{0.997} & \rev{0.000} & \rev{0.003}\\
+\midrule
+\rev{Synthetic} & \rev{3} & \rev{0.985} & \rev{0.000} & \rev{0.015} & \rev{0.847} & \rev{0.000} & \rev{0.153}\\
+\rev{Synthetic} & \rev{6} & \rev{0.998} & \rev{0.000} & \rev{0.003} & \rev{0.997} & \rev{0.000} & \rev{0.003}\\
+\rev{Synthetic} & \rev{8} & \rev{1.000} & \rev{0.000} & \rev{0.000} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\rev{Table~\ref{tab:mgt3} shows the effect on the decision itself. The gain is
-not in the correct-fix rate, which was already high, but in availability: at
-$\sigma_m=3$~mm the fraction of epochs left unresolved falls from 15.3\% with
-three satellites to essentially zero with five or more. The validation test
-removes wrong candidates that pass the orthonormality test, so the correct
-triple is left alone more often and the epoch resolves. Two extra satellites
-were enough in this sample. The enumeration cost is unchanged, since the extra
+\rev{Table~\ref{tab:mgt3} shows the effect on the decision itself, on the ISS
+geometry and on synthetic geometries with $\mathrm{DOP}_b<4$. The gain is not
+in the correct-fix rate, which was already high, but in availability. On the
+ISS geometry at $\sigma_m=3$~mm the fraction of epochs left unresolved falls
+from 19.0\% with three satellites to 0.3\% with six, and tracking all 14
+changes nothing further: three extra satellites already carry the information.
+The reason is that the validation test removes wrong candidates which pass the
+orthonormality test, so the correct triple is more often left alone and the
+epoch resolves. The enumeration cost is unchanged, because the extra
 satellites only score candidates that the three-satellite search has already
 produced.}
 
-\rev{This bears directly on a limitation stated in Section~\ref{sec:disc}. A
+\rev{The $m=3$ row at $\sigma_m=3$~mm also contains the only silent wrong fix
+observed anywhere in this work: one epoch in 300 returned a unique admissible
+triple that was wrong. This run uses a different noise realization from
+Table~\ref{tab:mc}, where none occurred, and both are consistent with the
+upper bound of Section~\ref{sec:disc}. The validation test removed it.}
+
+\rev{This bears directly on a limitation stated in Section~\ref{sec:disc}: a
 single epoch with three satellites carries no redundancy, but a single epoch
 with $m$ satellites does, and that redundancy is usable without enlarging the
-integer search. The results here are for synthetic geometries; the ISS case of
-Section~\ref{sec:iss} tracked 14 satellites, and repeating it with the
-validation test requires only that the scenario file retain the
-line-of-sight vectors of all of them.}
+integer search.}
 
 \subsection{\rev{Relation to Constrained ILS Methods}}
 \label{sec:mclambda}
@@ -1216,8 +1226,8 @@ The following limitations apply to all reported results:
   silent failures, and a three-satellite single epoch carries no redundancy
   with which to detect one. \rev{Section~\ref{sec:mgt3} shows that the
   remaining tracked satellites supply that redundancy at no enumeration cost,
-  rejecting 99.8\% of wrong fixes at $m=6$; this has not yet been exercised on
-  the ISS geometry.}}
+  rejecting 99.8\% of wrong fixes at $m=6$ and removing the one silent failure
+  observed on the ISS geometry.}}
 \item \rev{The threshold is free of tuned constants only given an assumed
   total error budget. Section~\ref{sec:pcv} shows that the two largest
   unmodeled terms of Table~\ref{tab:budget} exceed that budget, and that
