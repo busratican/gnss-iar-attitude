@@ -1025,6 +1025,80 @@ its nominal value of 6 whenever $\sigma_m$ is misdeclared (2.20 and 4.95 when
 declared too large, 19.7 and 70.9 when too small), so the mean statistic over
 a pass tests whether the assumed budget matches the realized one.}
 
+\subsection{\rev{Using the Remaining Satellites for Validation}}
+\label{sec:mgt3}
+
+\rev{Enumeration requires exactly three satellites because~\eqref{eq:cand}
+inverts a square $\mathbf{U}$, but nothing prevents the remaining $m-3$
+tracked satellites from being used afterwards. Their integers are unknown, so
+they cannot enter the enumeration; what can be tested is whether the predicted
+single difference for each of them is close to an integer plus the observed
+fractional part. For a candidate $\widehat{\mathbf{B}}$ and a satellite $j$
+outside the subset, let
+$\mathbf{d}_j=\mathbf{u}_j^{\top}\widehat{\mathbf{B}}/\lambda-
+\boldsymbol{\delta\phi}_j$ and
+$\mathbf{r}_j=\mathbf{d}_j-\mathrm{round}(\mathbf{d}_j)$, a residual in
+$[-0.5,0.5)$ cycles. A correct fix leaves only noise in $\mathbf{r}_j$; a wrong
+fix displaces $\widehat{\mathbf{B}}$ by a wavelength-scale amount that is
+consistent with the three chosen satellites but not with the others, so
+$\mathbf{r}_j$ spreads over the interval.}
+
+\rev{Writing $\mathbf{W}$ for the matrix whose rows are
+$\mathbf{u}_j^{\top}\mathbf{U}_3^{-1}$, the residual is
+$\mathbf{r}(:,k)=\mathbf{W}\mathbf{E}_3(:,k)-\mathbf{E}_{\text{ex}}(:,k)$,
+hence}
+\begin{equation}
+\boldsymbol{\Sigma}_r=\sigma_\phi^2\,\boldsymbol{\Xi}\otimes
+(\mathbf{W}\mathbf{W}^{\top}+\mathbf{I}),\qquad
+T_v=\mathbf{r}^{\top}\boldsymbol{\Sigma}_r^{-1}\mathbf{r},
+\label{eq:valstat}
+\end{equation}
+\rev{and $T_v\sim\chi^2_{3(m-3)}$ under a correct fix. Over 4000 trials at
+$\sigma_m=2$~mm the exceedance rate at $\alpha=0.001$ was 0.0008 to 0.0013 for
+$m=4$ to 14, and the sample mean and variance matched the nominal $3(m-3)$ and
+$6(m-3)$. Against a wrong fix displaced by one integer the test rejected
+79.4\%, 97.2\% and 99.75\% of cases at $m=4$, 5 and 6, and every case at
+$m\ge8$.}
+
+\begin{table}[!t]
+\caption{\rev{Effect of the Validation Test on Synthetic Geometries With
+$\mathrm{DOP}_b<4$, 300 Epochs Each. Enumeration Always Uses Three Satellites;
+$m$ Is the Number Tracked.}}
+\label{tab:mgt3}
+\centering
+\begin{tabular}{crrrrrr}
+\toprule
+& \multicolumn{3}{c}{\rev{$\sigma_m=2$~mm}} & \multicolumn{3}{c}{\rev{$\sigma_m=3$~mm}}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\rev{$m$} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$}\\
+\midrule
+\rev{3} & \rev{0.985} & \rev{0.000} & \rev{0.015} & \rev{0.847} & \rev{0.000} & \rev{0.153}\\
+\rev{5} & \rev{--} & \rev{--} & \rev{--} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
+\rev{6} & \rev{0.998} & \rev{0.000} & \rev{0.003} & \rev{0.997} & \rev{0.000} & \rev{0.003}\\
+\rev{8} & \rev{1.000} & \rev{0.000} & \rev{0.000} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
+\rev{14} & \rev{--} & \rev{--} & \rev{--} & \rev{1.000} & \rev{0.000} & \rev{0.000}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\rev{Table~\ref{tab:mgt3} shows the effect on the decision itself. The gain is
+not in the correct-fix rate, which was already high, but in availability: at
+$\sigma_m=3$~mm the fraction of epochs left unresolved falls from 15.3\% with
+three satellites to essentially zero with five or more. The validation test
+removes wrong candidates that pass the orthonormality test, so the correct
+triple is left alone more often and the epoch resolves. Two extra satellites
+were enough in this sample. The enumeration cost is unchanged, since the extra
+satellites only score candidates that the three-satellite search has already
+produced.}
+
+\rev{This bears directly on a limitation stated in Section~\ref{sec:disc}. A
+single epoch with three satellites carries no redundancy, but a single epoch
+with $m$ satellites does, and that redundancy is usable without enlarging the
+integer search. The results here are for synthetic geometries; the ISS case of
+Section~\ref{sec:iss} tracked 14 satellites, and repeating it with the
+validation test requires only that the scenario file retain the
+line-of-sight vectors of all of them.}
+
 \subsection{\rev{Relation to Constrained ILS Methods}}
 \label{sec:mclambda}
 
@@ -1138,8 +1212,12 @@ The following limitations apply to all reported results:
   $\sigma_m=3$~mm, the upper 95\% confidence bound on the silent-failure rate
   is 1.2\%. At a 1~Hz update rate that bound permits up to 44 silent failures
   per hour, which is why the gating argument above, and not the bound itself,
-  is what makes the method usable. The data do not support a claim of zero silent failures, and the
-  single-epoch model carries no redundancy with which to detect one.}
+  is what makes the method usable. The data do not support a claim of zero
+  silent failures, and a three-satellite single epoch carries no redundancy
+  with which to detect one. \rev{Section~\ref{sec:mgt3} shows that the
+  remaining tracked satellites supply that redundancy at no enumeration cost,
+  rejecting 99.8\% of wrong fixes at $m=6$; this has not yet been exercised on
+  the ISS geometry.}}
 \item \rev{The threshold is free of tuned constants only given an assumed
   total error budget. Section~\ref{sec:pcv} shows that the two largest
   unmodeled terms of Table~\ref{tab:budget} exceed that budget, and that
