@@ -26,6 +26,17 @@ function [Tv, dofv, r] = validate_extra(Bc, Uex, dphi_ex, sm, cfg)
 %       Sigma_r = sigma_phi^2 * Pm (x) (W W^T + I)
 %   ve dogru sabitlemede Tv ~ chi2(3(m-3)).
 %
+%   DEPODAKI DURUMU
+%   Bu fonksiyon makaledeki Tablo VIII'i URETMIYOR. O tablo
+%   code/python/mgt3_study.py ile uretildi (bagimsiz Python uygulamasi).
+%   Burasi ayni istatistigin MATLAB karsiligi; boru hattina baglamak
+%   isteyenler icin duruyor ve Python uygulamasina karsi dogrulandi:
+%   ayni girdide Tv = 726.2135252332, bagil fark 6.8e-14.
+%
+%   Baglamak icin: gnss_sd_joint_ia.m'de aday kabul edildikten sonra cagirin,
+%   Tv >= chi2inv(1-alpha, 3*(m-3)) ise adayi eleyin. Gereken alanlar
+%   sat.mat'te var: vis_los, sel_in_vis.
+%
 %   Yanlis sabitlemede Bc bir dalga boyu olceginde kayar; u_j^T U3^-1 E
 %   genelde tamsayi olmadigi icin artiklar [-0.5,0.5) uzerinde dagilir ve Tv
 %   buyur. Sentetik denemede ayirt etme gucu: m=4'te %79, m=6'da %99.8,
