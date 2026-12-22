@@ -291,6 +291,16 @@ dop_median  = median(dopAll(okAll));
 dop_tol     = dopTol;
 dop_median_sel = medSel;
 vis_prn     = satID(visIdx);
+
+% m > 3 uzantisi icin: gorunur uydularin TAMAMININ ECEF konumlari ve birim
+% LOS vektorleri. Uc uydulu alt kumede tamsayilar sabitlendikten sonra kalan
+% m-3 uydu dogrulama icin kullaniliyor (bkz. pcv_sensitivity.m yanindaki
+% validate_extra.m). Eski sat.mat dosyalarinda bu alanlar yok.
+vis_pos = satPos(visIdx,:);                       % (m x 3) ECEF [m]
+vis_los = (vis_pos - ecefpos(:)');
+vis_los = vis_los ./ vecnorm(vis_los, 2, 2);      % (m x 3) birim LOS
+% Secilen uclu, vis listesinde hangi satirlarda?
+sel_in_vis = arrayfun(@(q) find(visIdx == q, 1), sel(:));
 sens_prn    = prnMed;
 sens_dop    = dopMed;
 matlab_ver  = version;
@@ -310,7 +320,8 @@ end
 save(fullfile(dataDir,outName), 's1e','s2e','s3e','ecefpos','BE', ...
      'gen_time','gen_script','gen_alm','frame','sat_prn','sel_rule', ...
      'mask_angle','sel_min_elev','dop_b','dop_top5','dop_margin','dop_median', ...
-     'vis_prn','sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol','dop_median_sel');
+     'vis_prn','vis_pos','vis_los','sel_in_vis', ...
+     'sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol','dop_median_sel');
 fprintf('%s kaydedildi (kaynak bilgisiyle birlikte).\n', outName);
 fprintf('MATLAB: %s\n', matlab_ver);
 
