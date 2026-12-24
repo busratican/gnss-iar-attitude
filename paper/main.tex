@@ -165,11 +165,14 @@ al.~\cite{nadarajah2013instantaneous} have studied single-epoch fixing with
 single-frequency receivers and few satellites. In every case the float
 solution, and with it one of those three inputs, is still required.
 
-This paper obtains the missing information from the array geometry instead.
-Because the baseline vectors depend linearly on the measured phases, a known
-baseline length confines each ambiguity to a short interval that can be
-written in closed form. The candidates within that interval are enumerated
-directly, without a float solution and without a prior attitude. Each
+The geometric constraints themselves are not new; C-LAMBDA and MC-LAMBDA
+already use the baseline length and the orthonormality of the baseline
+matrix. What this paper changes is where they are applied. Instead of
+constraining a search around a float solution, the constraints are used in
+place of it. Because the baseline vectors depend linearly on the measured
+phases, a known baseline length confines each ambiguity to a short interval
+that can be written in closed form. The candidates within that interval are
+enumerated directly, without a float solution and without a prior attitude. Each
 candidate is then reconstructed into three baseline vectors, and only those
 that have the expected length and are mutually perpendicular are retained.
 Whether a candidate satisfies this condition closely enough is decided by a
