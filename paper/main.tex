@@ -149,21 +149,21 @@ known base-vector length. Gong et al.~\cite{gong2015baseline} combine it
 with a baseline vector constraint in a single-frequency, single-epoch
 attitude method, which is the closest of these in aim to the present work.
 
-All of these methods begin from a float solution, the real-valued
-least-squares estimate of the ambiguities, around which the integer search is
-organized~\cite{teunissen2012affine}. With carrier phase alone and a single
-epoch, no such solution exists. Three baselines observed on $m$ satellites
-provide $3m$ phase measurements but involve $3m$ unknown ambiguities together
-with nine baseline components, so the float model is rank-deficient for every
-$m$. Methods built on a float solution therefore require code measurements,
-multiple epochs, or a prior attitude
-estimate~\cite{sun2017mc,sun2025baseline,wu2019attitude}. Work on reducing
-the cost of the constrained search has retained the same assumption, whether
-by strengthening the float solution with affine
-constraints~\cite{giorgi2013low} or by searching in the attitude
-domain~\cite{wu2019attitude}; single-epoch fixing under single-frequency and
-satellite-deprived conditions has been examined
-in~\cite{nadarajah2013instantaneous}.
+Each of these methods starts from a float solution, the real-valued
+least-squares estimate of the ambiguities, and organizes the integer search
+around it~\cite{teunissen2012affine}. With carrier phase alone and a single
+epoch, that estimate cannot be computed. Three baselines observed on $m$
+satellites give $3m$ phase measurements, but the unknowns are $3m$
+ambiguities plus nine baseline components, so there are fewer equations than
+unknowns for every $m$. A float solution therefore has to be supported by
+code measurements, by phase from several epochs, or by a prior attitude
+estimate~\cite{sun2017mc,sun2025baseline,wu2019attitude}. Later work has
+reduced the cost of the constrained search by strengthening the float
+solution with affine constraints~\cite{giorgi2013low} or by searching in the
+attitude domain~\cite{wu2019attitude}, and Nadarajah et
+al.~\cite{nadarajah2013instantaneous} have studied single-epoch fixing with
+single-frequency receivers and few satellites. In every case the float
+solution, and with it one of those three inputs, is still required.
 
 This paper obtains the missing information from the array geometry instead.
 Because the baseline vectors depend linearly on the measured phases, a known

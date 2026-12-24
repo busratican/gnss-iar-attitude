@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  25 DEC 2026 00:14
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  25 DEC 2026 00:18
 entering extended mode
 **main.tex
 (./main.tex
@@ -594,9 +594,6 @@ Underfull \hbox (badness 1642) in paragraph at lines 179--188
 []\OT1/ptm/m/n/10 The pa-per makes three con-tri-bu-tions. First, a single-
  []
 
-
-Underfull \vbox (badness 3701) has occurred while \output is active []
-
 [2]
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 4
 12.
@@ -716,7 +713,7 @@ r/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></
 usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texl
 ive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/
 fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (11 pages, 471721 bytes).
+Output written on main.pdf (11 pages, 471813 bytes).
 PDF statistics:
  178 PDF objects out of 1000 (max. 8388607)
  109 compressed objects within 2 object streams
