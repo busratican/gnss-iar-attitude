@@ -181,15 +181,18 @@ Whether a candidate satisfies this condition closely enough is decided by a
 chi-square test whose threshold is derived from the assumed measurement noise
 rather than from a constant chosen by trial.
 
-The paper makes three contributions. First, a single-difference observation
-model in cycles, together with an explicit bound on the integer grid
-(Section~\ref{sec:model}). Second, a chi-square test for orthonormality whose
-threshold follows from the noise model, with two propositions relating it to
-the constrained search of MC-LAMBDA and establishing that the pruning step
-discards no correct candidate (Sections~\ref{sec:noise}
-and~\ref{sec:mcrel}). Third, a numerical evaluation of correct-fix rate and
-baseline accuracy, together with the calibration that a real receiver would
-require (Sections~\ref{sec:iss} and~\ref{sec:mc}).
+The paper makes three contributions. The first is the candidate set.
+Section~\ref{sec:model} writes the observation model in cycles and shows
+that the known baseline length limits each ambiguity to a short interval, so
+that the candidates can be listed in advance. The second is the acceptance
+test. Section~\ref{sec:noise} derives a chi-square statistic for the length
+and orthogonality conditions, with a threshold that follows from the
+measurement noise. Two propositions support it: one shows that the test is
+the first-order form of the MC-LAMBDA constraint term, the other that the
+pre-screening steps never discard the correct candidate. The third is the
+evaluation. Sections~\ref{sec:iss} and~\ref{sec:mc} measure the correct-fix
+rate and the baseline accuracy on a realistic orbit scenario and describe
+the receiver calibration the method would need in practice.
 
 The scope of the claims should be stated with equal precision. The paper does
 not assert that the method is faster or more accurate than MC-LAMBDA; the
