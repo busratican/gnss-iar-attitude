@@ -89,15 +89,18 @@ matrix, geometric constraints, single difference, chi-square test.
 
 \section*{What Does This Study Add on This Topic?}
 \begin{itemize}
-\item The same constraints can be applied without a float solution. For a
-  rigid array of known baseline length, the integers are found from a single
-  epoch of carrier phase alone, by enumerating a bounded set and keeping only
-  the candidates whose baselines form an orthonormal rotation matrix.
-\item Acceptance is decided by a chi-square test whose threshold follows from
-  the assumed noise, and whose statistic is shown to be the first-order form
-  of the MC-LAMBDA constraint term.
-\item An uncalibrated receiver channel bias causes the method to report the
-  epoch as unresolved rather than to return a wrong attitude.
+\item A single-epoch method that resolves the integers from carrier phase
+  alone, with no float solution and no prior attitude. For a rigid array of
+  known baseline length, each integer is confined to a short interval that is
+  written in closed form, and the resulting finite set is enumerated directly.
+\item A noise-based acceptance rule. Each candidate is reconstructed into
+  three baseline vectors, and a chi-square statistic measures how far they
+  depart from the length and orthogonality a rotation matrix requires. The
+  threshold follows from the assumed measurement noise, so no constant is
+  tuned, and the accuracy of an accepted fix is predicted in closed form.
+\item Integrity under receiver error. An uncalibrated channel bias leaves no
+  candidate acceptable, so the method reports the epoch as unresolved rather
+  than returning a wrong attitude.
 \end{itemize}}
 
 %% ===========================================================================
