@@ -194,17 +194,13 @@ evaluation. Sections~\ref{sec:iss} and~\ref{sec:mc} measure the correct-fix
 rate and the baseline accuracy on a realistic orbit scenario and describe
 the receiver calibration the method would need in practice.
 
-The comparison with MC-LAMBDA is limited to two points. The first is what
-each method requires before the integer search can begin: MC-LAMBDA requires
-a float solution, the present method does not. The second is the decision
-rule: Proposition~\ref{prop:mc} shows that the chi-square statistic used here
-is the first-order form of the constraint term in the MC-LAMBDA objective.
-The two methods are not compared on success rate or on computing time. The
-usual measures of success rate are defined through the float solution and so
-do not exist in a phase-only, single-epoch model, and the cost of the
-constrained search depends on the data, so no wall-clock comparison is made.
-Section~\ref{sec:mclambda} sets out these points in detail. All results
-assume white measurement noise and a single epoch.
+MC-LAMBDA and the present method are compared on two points only: whether a
+float solution is needed before the search, and how the two decision rules
+are related (Proposition~\ref{prop:mc}). Success rate and computing time are
+not compared, because the standard success-rate measures require a float
+solution and the search cost depends on the data
+(Section~\ref{sec:mclambda}). All results assume white measurement noise and
+a single epoch.
 
 %% ===========================================================================
 \section{Method}
