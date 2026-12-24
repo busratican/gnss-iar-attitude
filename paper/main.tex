@@ -48,32 +48,27 @@ Ambiguity Resolution}
 \maketitle
 
 \begin{abstract}
-Carrier-phase integer ambiguity resolution (IAR) is a prerequisite for
-high-precision Global Navigation Satellite System (GNSS) attitude
-determination. Conventional integer least-squares methods such as LAMBDA and
-its constrained variants search the integer space around a float solution,
-which can be demanding on low-power embedded processors. This paper studies a single-epoch alternative for a rigid
-multi-antenna platform with known baseline length, using carrier phase only
-and requiring neither a float solution nor an a priori attitude. Each baseline
-is written as $\mathbf{b}=\lambda\mathbf{U}^{-1}\mathbf{y}$, where
-$\mathbf{y}$ collects the single-difference carrier-phase observations in
-cycles and $\mathbf{U}$ is the line-of-sight matrix. Candidate integer vectors
-are enumerated on a bounded grid and kept only if the reconstructed baselines
-satisfy the known length and the orthonormality of the direction cosine matrix
-(DCM). Orthonormality is tested with a chi-square
-statistic whose threshold follows from the assumed measurement noise rather
-than from a tuned constant, provided that the assumed noise covers the
-realized error budget. For a
-minimum-dilution-of-precision satellite triple selected in post-processing
-from the International Space Station trajectory, the correct integer set is
-recovered in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at
-3~mm, where 80.7\% of epochs yield a unique admissible solution and the rest
-are reported as unresolved. An uncalibrated inter-channel bias of
-0.01~cycle leaves no trial with a unique admissible triple, so such an epoch
-is reported as unresolved rather than wrongly fixed. The method is intended as
-an initialization and update input to an attitude filter rather than as a
-standalone attitude source. Results are limited to white noise and a single
-epoch.
+GNSS carrier-phase measurements are precise to a few millimetres, but they can
+be used for attitude determination only after the unknown whole number of
+wavelengths on each signal path has been found. The usual route to those
+integers starts from a least-squares float solution, which requires code
+measurements, several epochs, or a prior attitude estimate. None of these is
+available at the moment an attitude filter has to start from nothing. This
+paper resolves the integers from a single epoch of carrier phase alone, for a
+rigid array of four antennas whose spacing is known. The known spacing bounds
+each integer to a short list, which is enumerated directly. Every candidate is
+reconstructed into three baseline vectors and kept only if those vectors have
+the expected length and are mutually perpendicular, as the rows of a rotation
+matrix must be. That condition is tested with a chi-square statistic whose
+threshold follows from the assumed measurement noise rather than from a tuned
+constant. On a satellite triple taken from the International Space Station
+trajectory, the correct integers are recovered in all of 300 trials at 1~mm
+and 2~mm phase noise and in 99.0\% at 3~mm. At 3~mm, 80.7\% of epochs yield a
+single admissible solution and the remainder are reported as unresolved rather
+than fixed wrongly. An uncalibrated receiver channel bias of 0.01~cycle leaves
+no epoch with a unique solution, so the method reports failure instead of a
+wrong attitude. The method is intended to initialize or update an attitude
+filter, not to replace one. Results are for white noise and a single epoch.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -102,446 +97,257 @@ matrix, geometric constraints, single difference, chi-square test.
 \section{Introduction}
 \label{sec:intro}
 
-\IEEEPARstart{G}{NSS}-based \rev{attitude determination supports navigation,
-guidance, and control of land, sea, air, and space
-platforms~\cite{teunissen2012affine} and has been
-demonstrated on land vehicles, ships, and aircraft~\cite{teunissen2011testing}.
-In space, it has been applied to satellite formation flying and to the
-attitude, guidance, and control of space platforms~\cite{teunissen2012affine}.
-It is also a driftless, low-power alternative to gyroscopes and star
-trackers~\cite{giorgi2013low}. This paper considers a space platform and uses
-the ISS trajectory of Section~\ref{sec:iss} as an example.} \rev{Carrier-phase
-measurements are about two orders of magnitude more precise than code
-measurements~\cite{giorgi2013low}, but this precision can be used for attitude
-determination only after the cycle ambiguities, i.e., the integer numbers of
-carrier wavelengths between each satellite and each antenna, are correctly
-resolved~\cite{teunissen2012affine}.}
+\IEEEPARstart{A}{spacecraft} has to know which way it is pointing. Aiming an
+antenna at a ground station, a solar panel at the Sun, or a camera at a target
+all depend on it. GNSS offers an attractive way to measure this: by comparing
+the same satellite signal at several antennas fixed to the body, the
+orientation of the body follows from the geometry. The measurement does not
+drift, it costs little power, and the hardware is already carried for
+positioning~\cite{teunissen2012affine,giorgi2013low}. The approach has been
+demonstrated on land vehicles, ships and
+aircraft~\cite{teunissen2011testing}, and in space on formation flying and
+platform control~\cite{teunissen2012affine}.
 
-The standard approach is integer least squares (ILS), implemented by the LAMBDA
-method and its constrained variants (C-LAMBDA), which use a known baseline
-length~\cite{teunissen2010compass,teunissen2012affine,wang2009constrained}. The
-decorrelation step of LAMBDA was introduced by
-Teunissen~\cite{teunissen1995lambda} and its modified implementation by Chang
-et al.~\cite{chang2005mlambda}. C-LAMBDA uses known baseline lengths to
-restrict the search~\cite{teunissen2011testing}\rev{; the length constraint
-makes the search space non-ellipsoidal, so dedicated search strategies are
-required~\cite{teunissen2010compass,teunissen2012affine}}. \rev{Baseline length information
-has also been used in other ambiguity search
-schemes~\cite{park2003new,povalyaev2006ambiguity,gong2015baseline}. The
-computational cost of C-LAMBDA} is data dependent, and we do not quantify it
-here.
+The difficulty lies in the measurement itself. A receiver reads the phase of
+the carrier wave to within a fraction of a millimetre, roughly a hundred times
+better than it reads the ranging code~\cite{giorgi2013low}. What it cannot
+read is how many whole wavelengths of that carrier lie between the satellite
+and the antenna. Until those whole numbers, the integer ambiguities, are
+known, the precision cannot be used~\cite{teunissen2012affine}.
 
-The multivariate constrained LAMBDA (MC-LAMBDA)
-method~\cite{giorgi2012instantaneous} already enforces attitude matrix
-orthonormality (unit norm and mutual orthogonality) inside the integer
-search\rev{~\cite{teunissen2012affine}}.
-It uses double-difference phase and code observations
-\rev{and has been validated on shipborne data~\cite{giorgi2012instantaneous};
-land, ship and aircraft experiments with the single-baseline
-form are reported in~\cite{teunissen2011testing}}. \rev{Like all
-integer least-squares attitude methods, C-LAMBDA and MC-LAMBDA take a float
-solution of the ambiguities as their input~\cite{teunissen2012affine}. In a
-single-epoch, phase-only model this
-float solution does not exist: with $m$ satellites and three baselines there
-are $3m$ phase observations, $3m$ real-valued ambiguities and nine baseline
-components, so the float model is rank-deficient for any $m$. Float-based
-methods therefore require code observations, multiple epochs, or an a priori
-attitude~\cite{sun2017mc,sun2025baseline,wu2019attitude}. The present work
-requires none of these. It differs from MC-LAMBDA in two respects: (i)~the
-integer set bounded by the known baseline length is enumerated directly instead
-of being searched around the float solution in the non-ellipsoidal space of the
-MC-LAMBDA objective, and (ii)~orthonormality is applied after enumeration as a
-chi-square test whose threshold follows from the assumed noise. To first order,
-this test statistic equals the constraint term of the MC-LAMBDA objective
-(Section~\ref{sec:mcrel}).} Section~\ref{sec:mclambda} compares the two methods on the
-points that can be evaluated under a phase-only, single-epoch model and
-identifies the points that cannot. We do not show that the method is more
-accurate or faster than MC-LAMBDA.
+The established way to find them is integer least squares, carried out by the
+LAMBDA method~\cite{teunissen1995lambda,chang2005mlambda}. When the distance
+between two antennas is fixed and known, that length constrains the search,
+which is what C-LAMBDA
+exploits~\cite{teunissen2010compass,teunissen2012affine,wang2009constrained,teunissen2011testing};
+the constraint makes the search region non-ellipsoidal, so a dedicated search
+is needed. MC-LAMBDA~\cite{giorgi2012instantaneous} goes further and requires
+the three baselines to form an orthonormal matrix, enforcing that condition
+inside the search. Other schemes have used the known length to bound the
+ambiguities in different
+ways~\cite{park2003new,povalyaev2006ambiguity,gong2015baseline}.
 
-Instantaneous single-epoch fixing \rev{with MC-LAMBDA} has been studied for
-\rev{single-frequency and satellite-deprived
-conditions~\cite{nadarajah2013instantaneous}. Because the constrained search is
-computationally demanding~\cite{teunissen2012affine}, affine constraints that
-strengthen the float solution~\cite{giorgi2013low} and a search in the attitude
-domain~\cite{wu2019attitude} have been proposed to reduce its load}. This paper takes a different route for the
-case of a rigid array with known baseline length. Because the baseline vectors
-are linear in the single-difference phases through the LOS matrix, the known
-length and the DCM orthonormality can be used directly to prune a bounded
-integer grid. The paper makes three contributions:
-\begin{enumerate}
-\item a single-difference observation model in cycles with an explicit bound
-  on the integer grid (Section~\ref{sec:model});
-\item a noise-based chi-square test for DCM orthonormality, whose threshold
-  follows from the assumed noise rather than from a tuned constant
-  (Section~\ref{sec:noise});
-\item a Monte Carlo evaluation of correct-fix rate and baseline error, together
-  with a zero-baseline calibration procedure for receiver channel bias
-  (Sections~\ref{sec:iss} and~\ref{sec:mc}).
-\end{enumerate}
-\rev{We do not claim computational superiority over ILS methods; no
-wall-clock comparison is made.}
+Every one of these methods begins from the same place: a float solution, the
+real-valued least-squares estimate of the ambiguities, around which the
+integer search is then
+organized~\cite{teunissen2012affine}. With carrier phase alone and a single
+epoch, that starting point does not exist. Three baselines observed on $m$
+satellites give $3m$ phase measurements but carry $3m$ unknown ambiguities
+alongside nine baseline components, so the float model is rank-deficient
+whatever $m$ is. Methods built on a float solution therefore need code
+measurements, several epochs, or a prior attitude
+estimate~\cite{sun2017mc,sun2025baseline,wu2019attitude}. Work on reducing the
+cost of the constrained search has followed the same assumption, whether by
+strengthening the float solution with affine
+constraints~\cite{giorgi2013low} or by searching in the attitude
+domain~\cite{wu2019attitude}; single-epoch fixing under single-frequency and
+satellite-deprived conditions has been examined
+in~\cite{nadarajah2013instantaneous}.
+
+This paper takes the missing information from the array instead. The baseline
+vectors depend linearly on the measured phases, so a known baseline length
+confines each ambiguity to a short interval that can be written down in closed
+form. The candidates in that interval are enumerated directly, with no float
+solution and no prior attitude. Each candidate is then reconstructed into
+three baseline vectors, and only those that have the expected length and are
+mutually perpendicular survive. Whether a candidate meets that condition
+closely enough is decided by a chi-square test whose threshold comes from the
+assumed measurement noise, not from a constant chosen by trial.
+
+The contributions are three. First, a single-difference observation model in
+cycles together with an explicit bound on the integer grid
+(Section~\ref{sec:model}). Second, a chi-square test for orthonormality whose
+threshold follows from the noise model, with two propositions relating it to
+the constrained search of MC-LAMBDA and establishing that the pruning step
+discards no correct candidate (Sections~\ref{sec:noise}
+and~\ref{sec:mcrel}). Third, a numerical evaluation of correct-fix rate and
+baseline accuracy, together with the calibration a real receiver would need
+(Sections~\ref{sec:iss} and~\ref{sec:mc}).
+
+What this paper does not claim is equally definite. It makes no case that the
+method is faster or more accurate than MC-LAMBDA; the cost of the constrained
+search is data dependent and no wall-clock comparison is made here.
+Section~\ref{sec:mclambda} compares the two on the points a phase-only,
+single-epoch model can settle, and says which points it cannot. The results
+assume white measurement noise and a single epoch throughout.
 
 %% ===========================================================================
-\section{Mathematical Formulation}
+\section{Method}
 \label{sec:model}
 
-\subsection{Setup and Assumptions}
+\subsection{The Array and What Is Known About It}
 \label{sec:assumptions}
 
-\rev{The idea behind the method is short. Four antennas are bolted to the
-vehicle so that three of them sit on the body axes at equal distance from the
-fourth. The three baselines between them are then the columns of the rotation
-matrix the receiver is trying to find, scaled by that distance. A rotation
-matrix has columns of known length that are mutually perpendicular, and those
-two properties are strong enough to pick the right set of integer ambiguities
-out of a list of candidates, without a float solution and without an earlier
-epoch. The rest of this section makes that statement precise.}
+Four antennas are bolted to the vehicle. One of them, $A_1$, is the phase
+reference; the other three sit on the body axes at the same distance $L$ from
+it. Gathered as the columns of a matrix $\mathbf{B}$, the three vectors
+running from $A_1$ to the others are the rotation matrix from body axes to
+Earth-fixed axes, scaled by $L$. Finding the attitude is therefore the same
+problem as finding those three vectors.
 
-The formulation relies on the following assumptions. Each is checked, or stated
-as a limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
-\begin{itemize}
-\item[\rev{(A1)}] All four antennas are connected to one receiver that shares a
-  common oscillator. Receiver clock and satellite clock errors therefore cancel
-  in single differences.
-\item[\rev{(A2)}] \rev{Differential atmospheric delays are negligible. The
-  receiver is at an altitude of about $420$~km, above the neutral atmosphere
-  and near the F2 peak, and for any satellite above the local horizon the line
-  of sight recedes monotonically from the Earth. No ranging path therefore
-  traverses the troposphere, and the residual ionospheric path differs by less
-  than $10^{-6}$~m over a $1$~m baseline. Both terms cancel in the single
-  differences. This argument is specific to a low Earth orbit; for a terrestrial
-  array the cancellation follows instead from the short baseline.}
-\item[\rev{(A3)}] Satellite positions are known, and the LOS vectors from the
-  array center to each satellite are parallel to those from each antenna
-  (far-field approximation).
-\item[\rev{(A4)}] Multipath and thermal noise are represented as zero-mean,
-  white, Gaussian phase noise. Multipath is not cancelled by single
-  differencing and is not modeled explicitly here. \rev{This is the weakest
-  assumption of the model: multipath is correlated over the minutes of a pass
-  rather than white, so within a single epoch it acts as a bias that no
-  snapshot estimator can average down.}
-\item[\rev{(A5)}] \rev{Differential antenna phase-center variation is
-  neglected. Unlike the atmospheric terms of (A2), it does not cancel in the
-  single differences, because it depends on the direction of arrival at each
-  antenna rather than on the propagation path. It is of millimeter order, the
-  same magnitude as the error budget of the method
-  (Table~\ref{tab:budget}), and it is not captured by the zero-baseline
-  calibration of Section~\ref{sec:bias}, which removes only the
-  direction-independent channel bias.}
-\end{itemize}
-
-\subsubsection{Array geometry}
-\label{sec:geometry}
-
-Let $\mathbf{R}_{EB}$ be the DCM that maps body-frame vectors to the ECEF
-frame, with $\mathbf{R}_{EB}^{\top}\mathbf{R}_{EB}=\mathbf{I}_3$ and
-$\det\mathbf{R}_{EB}=+1$. Antenna $A_1$ is the phase reference. The other three
-antennas lie on the body axes at distance $L$ from $A_1$:
+What makes that problem tractable is that a rotation matrix cannot be just
+anything. Its columns have a known length and are mutually perpendicular:
 \begin{equation}
-\mathbf{b}_{b,k}=L\,\mathbf{e}_k,\qquad k=1,2,3,
-\label{eq:body}
-\end{equation}
-where $\mathbf{e}_k$ are the standard basis vectors \rev{and $\mathbf{b}_k$
-denotes the baseline from $A_1$ to $A_{k+1}$}. The ECEF baseline vectors are
-$\mathbf{b}_k=\mathbf{R}_{EB}\mathbf{b}_{b,k}$, so
-$\mathbf{B}=[\mathbf{b}_1\ \mathbf{b}_2\ \mathbf{b}_3]=L\,\mathbf{R}_{EB}$.
-The DCM columns are therefore the baseline directions. Orthonormality of
-$\mathbf{R}_{EB}$ is equivalent to
-\begin{equation}
-\mathbf{B}^{\top}\mathbf{B}=L^{2}\,\mathbf{I}_3,\qquad \det\mathbf{B}>0.
+\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3,
+\qquad \det\mathbf{B}>0,
 \label{eq:orth}
 \end{equation}
-\rev{The first condition is the constraint of the orthonormality-constrained
-attitude model solved by MC-LAMBDA~\cite{giorgi2012instantaneous,teunissen2012affine}.}
-Note that a baseline of length $L=1$~m is not a unit vector in wavelengths:
-$\|\mathbf{b}_k\|/\lambda=L/\lambda\approx5.26$ cycles for the GPS L1
-wavelength $\lambda\approx0.1903$~m.
+the determinant ruling out mirror images. This is the same constraint that
+MC-LAMBDA enforces inside its integer
+search~\cite{giorgi2012instantaneous,teunissen2012affine}; the difference here
+is that it is applied after enumeration, as a test. One matter of scale is
+worth settling early: a baseline of $L=1$~m is not a unit vector in
+wavelengths. At the GPS L1 wavelength of $0.1903$~m it is 5.26 cycles long.
 
-\subsection{Observation Model and Candidate Generation}
+Five assumptions underlie the model. Each is examined, or recorded as a
+limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
+
+\begin{itemize}
+\item[(A1)] All four antennas feed one receiver with a common oscillator, so
+  receiver and satellite clock errors cancel in the differences.
+\item[(A2)] Differential atmospheric delay is negligible. At an altitude of
+  about $420$~km the receiver sits above the neutral atmosphere and near the
+  F2 peak, and for any satellite above the local horizon the line of sight
+  recedes from the Earth, so no path crosses the troposphere; the residual
+  ionospheric difference over a $1$~m baseline is below $10^{-6}$~m. For a
+  ground array the same cancellation follows instead from the short baseline.
+\item[(A3)] Satellite positions are known, and the lines of sight are treated
+  as parallel at all four antennas.
+\item[(A4)] Multipath and thermal noise are modelled as zero-mean white
+  Gaussian phase noise. This is the weakest of the five. Multipath is
+  correlated over the minutes of a pass rather than white, so within one epoch
+  it acts as a bias that no snapshot estimator can average away.
+\item[(A5)] Differential antenna phase-centre variation is neglected. Unlike
+  the atmospheric terms it does not cancel in the differences, because it
+  depends on the direction of arrival rather than on the path. It is of
+  millimetre order, comparable with the whole error budget
+  (Table~\ref{tab:budget}), and the calibration of Section~\ref{sec:bias} does
+  not remove it. Appendix~\ref{app:sens} measures what it costs.
+\end{itemize}
+
+\subsection{From Phases to a Short List of Candidates}
 \label{sec:sd}
 
-\rev{This subsection sets up the measurement equation, shows that one candidate
-set of integers fixes one baseline exactly, and bounds how many candidates
-there can be. The bound is what makes the enumeration finite: a baseline of
-length $L$ can be no more than $L/\lambda$ cycles long as seen from any
-satellite, so each integer is confined to an interval of about
-$2L/\lambda$.}
+A receiver tracking satellite $j$ at two antennas can subtract one phase
+reading from the other. The difference removes everything the two antennas
+share, the satellite clock, the receiver clock and the atmosphere, and leaves
+the projection of the baseline on the line of sight to that satellite,
+expressed in cycles. Three satellites give three such projections for one
+baseline, which is exactly enough to recover it, except that each projection
+is known only up to a whole number of cycles.
 
-Let $\mathbf{s}_j\in\mathbb{R}^3$ be the unit LOS vector from the array center
-to satellite $j$, $j=1,2,3$, and let $\mathbf{U}\in\mathbb{R}^{3\times3}$ have
-rows $\mathbf{s}_j^{\top}$. For one baseline, the single-difference (SD)
-observations in cycles satisfy
-\begin{equation}
-\mathbf{y}_k=\frac{1}{\lambda}\,\mathbf{U}\,\mathbf{b}_k+\boldsymbol{\epsilon}_k,
-\label{eq:sd}
-\end{equation}
-where $\mathbf{y}_k=[y_{1k}\ y_{2k}\ y_{3k}]^{\top}$ and
-\rev{$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ is the SD of satellite $j$ between
-antennas $A_1$ and $A_{k+1}$; the sign follows from
-$\|\mathbf{r}_{s,j}-\mathbf{A}_{k+1,e}\|\approx\|\mathbf{r}_{s,j}-\mathbf{A}_{1,e}\|
--\mathbf{s}_j^{\top}\mathbf{b}_k$ in the far field}. Each $y_{jk}$ is a measured
-fractional phase plus an unknown integer, $y_{jk}=N_{jk}+\delta\phi_{jk}$ with
-$\delta\phi_{jk}\in[0,1)$. Because $\mathbf{U}$ is invertible when the three
-LOS vectors are not coplanar, a candidate integer vector determines the
-baseline uniquely:
+Collect the three lines of sight as the rows of a matrix $\mathbf{U}$, and the
+three measured fractional phases as $\boldsymbol{\delta\phi}_k$. Were the whole
+numbers $\mathbf{n}_k$ known, the baseline would follow at once:
 \begin{equation}
 \widehat{\mathbf{b}}_k(\mathbf{n}_k)=\lambda\,\mathbf{U}^{-1}
-\left(\mathbf{n}_k+\boldsymbol{\delta\phi}_k\right).
+\bigl(\mathbf{n}_k+\boldsymbol{\delta\phi}_k\bigr).
 \label{eq:cand}
 \end{equation}
+Every candidate set of whole numbers thus yields one candidate baseline, and
+the task becomes choosing among them.
 
-\rev{By the Cauchy--Schwarz inequality,
-$|\mathbf{s}_j^{\top}\mathbf{b}_k|\le\|\mathbf{s}_j\|\,\|\mathbf{b}_k\|=L$ for
-every satellite, hence $|y_{jk}-\epsilon_{jk}|\le L/\lambda$. The admissible
-integers for satellite $j$ are therefore
-\begin{multline}
-n_{jk}\in\biggl\{\biggl\lceil-\frac{L}{\lambda}-\delta\phi_{jk}-\kappa\sigma_y\biggr\rceil,
-\ldots,\\
-\biggl\lfloor\frac{L}{\lambda}-\delta\phi_{jk}+\kappa\sigma_y\biggr\rfloor\biggr\},
-\label{eq:interval}
-\end{multline}
-where $\sigma_y=\sqrt{2}\,\sigma_m/\lambda$ is the SD noise in cycles and
-$\kappa_{g}=4$ is the grid margin. \rev{This is distinct from the width
-$\kappa_{p}$ of the length pre-filter of Section~\ref{sec:prefilter}: the grid
-margin only has to be wide enough that the true integer is enumerated, whereas
-$\kappa_{p}$ is what decides acceptance.} For $\sigma_m\le3$~mm the interval is between 10.5 and 10.7 cycles
-long and contains at most 11 integers, so at most $11^3=1331$ candidate
-integer vectors per baseline satisfy it. \rev{The implementation allocates a
-slightly wider raw grid of $15^3=3375$ points per baseline, from
-$\lfloor -L/\lambda\rfloor-1$ to $\lceil L/\lambda\rceil+1$ on each axis, and
-applies the bound as a test; the raw size is what a fixed-memory
-implementation must budget for.} Its position depends on $\delta\phi_{jk}$: over all
-fractional phases it spans $\{-6,\ldots,5\}$ for $L/\lambda\approx5.26$. A
-fixed grid $\{-5,\ldots,5\}$ would exclude the true integer whenever
-$y_{jk}<-5$, i.e., whenever a baseline lies within about $18^\circ$ of the
-direction opposite to a line of sight.} The number of candidates retained after
-the length pre-filter, before the chi-square test, is reported in
-Section~\ref{sec:mc}.
+The list of candidates is short, and this is what makes the approach work. A
+baseline of length $L$ can project onto any line of sight by at most $L$, so
+the whole number belonging to it cannot exceed $L/\lambda$ in magnitude. Each
+integer is confined to an interval roughly $2L/\lambda\approx10.5$ cycles
+wide, holding at most eleven values, so three satellites give at most
+$11^3=1331$ candidate baselines. The interval, widened slightly to allow for
+noise, is written out in Appendix~\ref{app:noise}. Its position moves with the
+measured fractional phase, which is why a grid fixed once and for all will not
+do: it would miss the true integer whenever a baseline happened to point
+within about $18^{\circ}$ of the direction opposite a line of sight. The
+implementation allocates $15^3$ points per baseline and applies the bound as a
+test.
 
-\subsubsection{Enumeration and pruning}
+\subsection{Narrowing the List}
 \label{sec:enum}
 
-For each baseline, the candidate set is the Cartesian product of integer ranges
-bounded by $L/\lambda$. Each triple yields $\widehat{\mathbf{b}}_k$
-by~\eqref{eq:cand}. A candidate is retained if
-\begin{enumerate}
-\item its length is within a tolerance of $L$, using a tolerance propagated
-  from the phase noise (Section~\ref{sec:prefilter});
-\item \rev{each of its integers lies in the admissible
-  interval~\eqref{eq:interval}; grid points that satisfy this bound are called
-  feasible.}
-\end{enumerate}
-\rev{The three baselines are then combined into joint triples, and triples with
-$\det\mathbf{B}\le0$ are rejected as reflections. The selected triple is the
-remaining triple with the smallest orthonormality statistic $T$ of
-Section~\ref{sec:noise}. It is accepted if $T\le T_{\text{thr}}$, and an epoch
-has a unique admissible triple if exactly one triple satisfies
-$T\le T_{\text{thr}}$. The correct and unique rates in Section~\ref{sec:mc}
-refer to these two rules.} The procedure is a finite enumeration over a bounded
-grid; it contains no iterative optimization or search over a continuous domain.
+Three filters are applied in turn, each more expensive than the one before.
 
-\textit{Pairwise orthogonality pruning.} The statistic in~\eqref{eq:chi} is
-evaluated on complete triples. Because
-$\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$ also requires
-$\mathbf{b}_a^{\top}\mathbf{b}_b=0$ for every pair of baselines, triples can be
-removed before the joint evaluation by a test that involves only two baselines.
-For a candidate pair $(\widehat{\mathbf{b}}_a,\widehat{\mathbf{b}}_b)$ let
-$r_{ab}=\widehat{\mathbf{b}}_a^{\top}\widehat{\mathbf{b}}_b/L^{2}$, let
-$\mathbf{S}_{ab}$ be the $6\times6$ block of $\boldsymbol{\Sigma}_b$ belonging
-to $[\mathbf{b}_a;\mathbf{b}_b]$, and let
-$\mathbf{h}_{ab}=[\widehat{\mathbf{b}}_b;\widehat{\mathbf{b}}_a]/L^{2}$ be the
-gradient of $r_{ab}$. The pair statistic
-$r_{ab}^{2}/(\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab})$ is
-$\chi^2_1$ to first order for the true pair. A triple is passed to the joint
-evaluation only if all three pair statistics are below the $1-\alpha_p$
-quantile of $\chi^2_1$ with $\alpha_p=10^{-6}$, i.e., 23.93. The selection rule
-is unchanged: among the surviving triples, the one with the smallest $T$ is
-chosen. \rev{By Proposition~\ref{prop:pair} the pair test removes no triple that the
-chi-square rule would accept, so it adds no loss.}
+The first is length. A candidate whose length departs from $L$ by more than
+the phase noise can account for is discarded at once. How large a departure to
+allow follows from the noise model rather than from a chosen constant, and the
+tolerance is set so that this step discards nothing the final test would have
+kept (Appendix~\ref{app:noise}).
 
-\rev{%
-\begin{proposition}[Lossless pair pruning]
+The second is perpendicularity, applied two baselines at a time. Candidates
+that will later be judged as a triple must already be close to mutually
+perpendicular, and most wrong combinations fail here.
+
+\begin{proposition}[Lossless pruning]
 \label{prop:pair}
-Let $\mathbf{J}$ in~\eqref{eq:chi} be evaluated at the same candidate as
-$r_{ab}$, $\mathbf{h}_{ab}$ and $\mathbf{S}_{ab}$. Then no pair statistic
-exceeds $T$. Consequently, every triple with $T\le T_{\text{thr}}=22.46$
-survives the pair test, and the selected triple is unchanged whenever at least
-one triple satisfies $T\le T_{\text{thr}}$.
+No pairwise statistic exceeds the joint statistic $T$ of~\eqref{eq:chi}. Every
+triple the joint test would accept therefore survives the pairwise step, and
+the triple finally selected is unchanged whenever at least one triple is
+acceptable.
 \end{proposition}
-\rev{The proof is in Appendix~\ref{app:pair}.}}
+\noindent The proof is in Appendix~\ref{app:pair}.
 
-\subsection{Noise Model and the Orthonormality Test}
+The third combines the surviving baselines into triples and drops those with
+$\det\mathbf{B}\le0$, which are mirror images. Each remaining triple is scored
+by the statistic of the next subsection; the lowest score wins, and the winner
+is accepted only if its score falls below the threshold. An epoch in which
+exactly one triple is acceptable is called uniquely resolved, and the rates
+reported in Section~\ref{sec:mc} refer to these two rules. Nothing in the
+procedure iterates or searches a continuous space: it is a finite enumeration
+throughout.
+
+\subsection{How Close Is Close Enough}
 \label{sec:noise}
 
-\rev{A candidate triple almost never satisfies the orthonormality condition
-exactly, because the phase observations are noisy. The question is how much
-deviation to allow. Rather than set a tolerance by hand, this subsection
-propagates the phase noise through to the orthonormality residual and obtains a
-statistic that follows a chi-square distribution with six degrees of freedom
-when the candidate is the true one. The acceptance threshold is then read off
-that distribution at a chosen false-alarm rate, and nothing is tuned.}
+A candidate triple never satisfies~\eqref{eq:orth} exactly, because the phases
+are noisy. The question is how much deviation to permit, and the answer ought
+to come from the noise rather than from a tolerance chosen by trial.
 
-Let $\sigma_m$ denote the standard deviation of the per-antenna carrier-phase
-noise expressed in meters, so the noise on the SD observations has variance
-$2\sigma_m^2$ before correlation. Because the SD observations share antenna
-$A_1$, the baseline estimates are correlated. With
-$\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$, the covariance of the stacked
-baselines $\mathbf{b}=[\mathbf{b}_1;\mathbf{b}_2;\mathbf{b}_3]$ is
+Gather the six independent entries of
+$\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3$ into a vector $\mathbf{g}$:
+three of them say how far each baseline is from the right length, the other
+three how far each pair is from perpendicular. Propagating the phase noise
+through to $\mathbf{g}$ and weighting by the covariance that results reduces
+the whole discrepancy to one number,
 \begin{equation}
-\boldsymbol{\Sigma}_b=\sigma_m^2\left(
-\begin{bmatrix}2&1&1\\1&2&1\\1&1&2\end{bmatrix}\otimes\mathbf{P}\right),
-\label{eq:sigma}
-\end{equation}
-which follows from $\Cov(\mathbf{b}_k,\mathbf{b}_l)=\sigma_m^2(1+\delta_{kl})\mathbf{P}$.
-
-The orthonormality residual is
-$\mathbf{g}(\mathbf{B})=\vech(\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3)
-\in\mathbb{R}^6$, which contains the three norm and three cross-product
-conditions. Linearizing $\mathbf{g}$ around the true $\mathbf{B}$ gives
-$\mathbf{g}\approx\mathbf{J}\,\delta\mathbf{b}$, where $\mathbf{J}$ is a
-$6\times9$ matrix obtained analytically. \rev{For the element $(k,l)$ of
-$\mathbf{B}^{\top}\mathbf{B}/L^{2}$, the row of $\mathbf{J}$ contains
-$\mathbf{b}_l^{\top}/L^{2}$ in the columns of $\mathbf{b}_k$ and
-$\mathbf{b}_k^{\top}/L^{2}$ in the columns of $\mathbf{b}_l$ for $k\ne l$, and
-$2\mathbf{b}_k^{\top}/L^{2}$ in the columns of $\mathbf{b}_k$ for $k=l$; in
-practice, $\mathbf{J}$ is evaluated at the candidate $\widehat{\mathbf{B}}$.}
-The test statistic is
-\begin{equation}
-T=\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}
-\ \sim\ \chi^2_6\quad\text{(first order)}.
+T=\mathbf{g}^{\top}\bigl(\mathbf{J}\boldsymbol{\Sigma}_b
+\mathbf{J}^{\top}\bigr)^{-1}\mathbf{g},
 \label{eq:chi}
 \end{equation}
-Under the true hypothesis, $T$ follows $\chi^2_6$ to first order. \rev{The six
-degrees of freedom equal the redundancy of the fixed model: once the integers
-are fixed, nine SD observations determine three attitude parameters.} With a
-significance level $\alpha=0.001$, the acceptance threshold is the $1-\alpha$
-quantile of $\chi^2_6$:
-\begin{equation}
-T_{\text{thr}}=2\,\mathrm{gammaincinv}(1-\alpha,\,3)=22.46.
-\label{eq:thr}
-\end{equation}
-Candidates with $\det\mathbf{B}<0$ (reflections) are rejected. If
-$\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ is numerically singular
-(reciprocal condition below $10^{-10}$), the candidate is skipped.
+in which $\boldsymbol{\Sigma}_b$ is the covariance of the three baselines and
+$\mathbf{J}$ the derivative of $\mathbf{g}$ with respect to them. Both are
+given in Appendix~\ref{app:noise}, along with the threshold and the tolerance
+of the length filter.
 
-The choice $\alpha=0.001$ is a design decision; it trades a small
-false-rejection rate for a low false-acceptance rate. Section~\ref{sec:mc}
-checks the empirical distribution of $T$ against $\chi^2_6$.
+For the correct candidate $T$ follows a chi-square distribution with six
+degrees of freedom, to first order. The six are the redundancy left once the
+integers are fixed: nine differenced measurements determine three attitude
+angles. The acceptance threshold is read straight off that distribution, and
+at a false-alarm rate of 0.001 it is 22.46. Nothing has been tuned. The
+choice of 0.001 is itself a design decision, trading a small chance of
+rejecting a correct fix against a smaller chance of accepting a wrong one;
+Section~\ref{sec:mc} checks the realized distribution of $T$ against the
+assumed one.
 
-\subsection{\rev{Relation to the MC-LAMBDA Objective}}
-\label{sec:mcrel}
+This statistic is not merely a convenient score. Appendix~\ref{app:mcrel}
+shows that it is the first-order form of the constraint term of the MC-LAMBDA
+objective (Proposition~\ref{prop:mc}), so ranking candidates by $T$ is, to
+first order, ranking them as MC-LAMBDA would.
 
-\rev{In the orthonormality-constrained attitude model solved by MC-LAMBDA, the
-observations are linear in the integer ambiguities and in the baseline matrix,
-and the baseline matrix satisfies $\mathbf{B}^{\top}\mathbf{B}=\mathbf{C}$,
-which for the present array is $\mathbf{C}=L^{2}\mathbf{I}_3$
-by~\eqref{eq:orth}~\cite{teunissen2012affine,giorgi2012instantaneous}. The
-integer solution minimizes
-\begin{multline}
-H(\mathbf{N})=\bigl\|\mathrm{vec}(\widehat{\mathbf{N}}-\mathbf{N})\bigr\|^2_{\mathbf{Q}_{\widehat{N}}}\\
-+\bigl\|\mathrm{vec}\bigl(\widehat{\mathbf{B}}(\mathbf{N})-\check{\mathbf{B}}(\mathbf{N})\bigr)\bigr\|^2_{\mathbf{Q}_{\widehat{B}(N)}},
-\label{eq:mcobj}
-\end{multline}
-where $\|\mathbf{x}\|^2_{\mathbf{Q}}=\mathbf{x}^{\top}\mathbf{Q}^{-1}\mathbf{x}$,
-$\widehat{\mathbf{N}}$ is the float ambiguity solution,
-$\widehat{\mathbf{B}}(\mathbf{N})$ is the baseline solution conditioned on the
-integers $\mathbf{N}$, and $\check{\mathbf{B}}(\mathbf{N})$ minimizes the second
-term over all $\mathbf{B}$ with
-$\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$~\cite{teunissen2012affine}. The
-second term measures how far the conditional baseline solution lies from the
-constraint set and is the source of the higher success rate; it also makes the
-search space non-ellipsoidal, so a dedicated search is
-required~\cite{teunissen2012affine,giorgi2013low}.
-
-The present method replaces the first term and approximates the second. The
-first term needs the float solution $\widehat{\mathbf{N}}$, which does not
-exist in the phase-only single-epoch model (Section~\ref{sec:intro}); it is
-replaced by the bounded enumeration of Section~\ref{sec:enum}. In the second
-term, $\widehat{\mathbf{B}}(\mathbf{N})$ is the candidate~\eqref{eq:cand} and
-its covariance is $\boldsymbol{\Sigma}_b$ in~\eqref{eq:sigma}. The statistic
-$T$ is the first-order approximation of this term:
-
-\begin{proposition}
-\label{prop:mc}
-Let $\mathbf{g}$ and $\mathbf{J}$ be evaluated at a candidate
-$\widehat{\mathbf{B}}$. The minimum of
-$(\mathbf{b}-\widehat{\mathbf{b}})^{\top}\boldsymbol{\Sigma}_b^{-1}(\mathbf{b}-\widehat{\mathbf{b}})$
-over all $\mathbf{b}$ that satisfy the linearized constraint
-$\mathbf{g}+\mathbf{J}(\mathbf{b}-\widehat{\mathbf{b}})=\mathbf{0}$ equals $T$
-in~\eqref{eq:chi}.
-\end{proposition}
-\rev{The proof is in Appendix~\ref{app:mc}.}
-
-Without the float term, ranking candidates by $T$ is therefore a first-order
-version of ranking them by the MC-LAMBDA objective. The constraint set
-$\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$ also contains reflections, which
-the determinant test of Section~\ref{sec:enum} removes.
-Section~\ref{sec:mclambda} compares the two rules numerically.}
-
-\subsubsection{Attitude covariance for a filter}
-\label{sec:rmekf}
-
-\rev{An attitude filter needs the covariance of an attitude correction, not of
-the baselines. For a multiplicative error
-$\widehat{\mathbf{R}}=(\mathbf{I}+[\delta\boldsymbol{\theta}\times])\mathbf{R}$
-the baseline perturbation is
-$\delta\mathbf{b}_k=-L[\mathbf{r}_k\times]\delta\boldsymbol{\theta}$, where
-$\mathbf{r}_k$ is the $k$-th column of $\mathbf{R}$. Stacking the three
-baselines into $\mathbf{G}$ and weighting by~\eqref{eq:sigma} gives}
-\begin{equation}
-\mathbf{R}_{\theta}=\bigl(\mathbf{G}^{\top}\boldsymbol{\Sigma}_b^{-1}
-\mathbf{G}\bigr)^{-1},\qquad
-\mathbf{G}=\begin{bmatrix}-L[\mathbf{r}_1\times]\\-L[\mathbf{r}_2\times]\\
--L[\mathbf{r}_3\times]\end{bmatrix}.
-\label{eq:rmekf}
-\end{equation}
-\rev{For the geometry of Section~\ref{sec:iss} at $\sigma_m=1$~mm the per-axis
-standard deviations are $0.047^\circ$, $0.050^\circ$ and $0.048^\circ$
-($167$, $178$ and $171$~arcseconds), and
-$\sqrt{\tr\mathbf{R}_{\theta}}=0.083^\circ$, consistent with the median
-attitude errors of Section~\ref{sec:mc}. The off-diagonal correlations are
-$-0.12$ to $-0.16$ because the three baselines share antenna $A_1$;
-$\mathbf{R}_{\theta}$ must not be treated as diagonal.}
-
-\subsection{Tolerance and Receiver Channel Bias}
-\label{sec:prefilter}
-
-\rev{Two practical matters remain: how tight the length pre-filter should be,
-and what happens to a phase offset that the receiver itself introduces.}
-
-The length tolerance uses the marginal standard deviation of each baseline
-norm, $s_n=\sqrt{2}\,\sigma_m\,\|\mathbf{U}^{-\top}\widehat{\mathbf{b}}\|/
-\|\widehat{\mathbf{b}}\|$, with a floor of $10^{-6}$~m. A candidate is
-discarded before the chi-square test if
-$\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa_{p} s_n$. \rev{Setting
-$\kappa_{p}=\sqrt{T_{\text{thr}}}=4.739$ makes the pre-filter lossless with respect
-to the chi-square acceptance, by the same Cauchy--Schwarz argument as
-Proposition~\ref{prop:pair}: a candidate that the pre-filter discards has a
-component statistic above $T_{\text{thr}}$ and so could not have been accepted.
-The filter therefore adds no loss relative to the chi-square rule, and the
-overall false-rejection rate of the decision is $\alpha$, not $\alpha$ plus a
-pre-filter term. At $\kappa_{p}=4$ the pre-filter would not be lossless: it would
-discard $5.7\times10^{-4}$ of true candidates per epoch that the chi-square
-rule would have accepted.}
-
-\subsubsection{Receiver channel bias}
+\subsection{Receiver Channel Bias}
 \label{sec:bias}
 
-Each receiver channel has a fixed phase offset $\beta_k$ (in cycles) that is
-not caused by the satellite or the atmosphere. In the SD, this appears as a
-constant per-baseline cycle offset that is not removed by baseline length, and
-it is cancelled only in double differences. Because the offset is constant, it
-can be estimated with a zero-baseline test: \rev{a single antenna feeds all
-four receiver inputs through a splitter, and} the SD residuals
-$\widehat{\beta}_k$ are recorded. The calibrated observation is
-$\mathbf{y}_k-\widehat{\boldsymbol{\beta}}_k$. A calibration residual of 0.001
-cycles corresponds to about 0.19~mm at L1. \rev{This set-up does not include
-the antenna cables and low-noise amplifiers, whose phase delays must be
-calibrated separately, and the offsets may drift with temperature, so the
-calibration must be repeated or modeled over the thermal cycle of the
-platform.} The double-difference model is outside the scope of this paper.
+Each receiver channel contributes a fixed phase offset of its own, caused by
+neither the satellite nor the atmosphere. In a single difference it survives
+as a constant per-baseline offset; only a double difference would remove it.
+Being constant, it can be measured: one antenna feeds all four receiver inputs
+through a splitter, and the residuals are recorded and subtracted thereafter.
+A calibration good to 0.001 cycle corresponds to about 0.19~mm at L1.
 
-%% ===========================================================================
+Two caveats attach. The splitter test excludes the antenna cables and
+low-noise amplifiers, whose delays must be calibrated separately, and the
+offsets drift with temperature, so the calibration has to be repeated or
+modelled across the platform's thermal cycle. Appendix~\ref{app:sens} reports
+what an uncalibrated offset costs. The double-difference model lies outside
+the scope of this paper.
+
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
 
@@ -568,9 +374,9 @@ falls below $10^\circ$ are discarded, because at low elevation the antenna
 phase center variation and the multipath contributed by the station structure
 are largest and are not common to the two antennas of a 1~m baseline; 164
 triples remain. Among these, the triples within $1\%$ of the smallest
-$\mathrm{DOP}_b$ are retained and the one with the smallest PRN sum is taken.
+baseline DOP ($\mathrm{DOP}_b$ in the tables) are retained and the one with the smallest PRN sum is taken.
 The $1\%$ band is used rather than a plain minimum because the two best
-triples differ by only $0.11\%$ in $\mathrm{DOP}_b$, so an argument-of-minimum
+triples differ by only $0.11\%$ in baseline DOP, so an argument-of-minimum
 rule would not be stable against the kilometre-level orbit error of the
 almanac.
 
@@ -583,16 +389,15 @@ median geometry of the same admissible set is} PRN 5, 17 and 22, with
 $\mathrm{DOP}_b=3.087$.} The body-frame antenna positions are
 $\mathbf{A}_{1,b}=[0,0,0]^{\top}$, $\mathbf{A}_{2,b}=[1,0,0]^{\top}$,
 $\mathbf{A}_{3,b}=[0,1,0]^{\top}$, and $\mathbf{A}_{4,b}=[0,0,1]^{\top}$
-(meters). \rev{The attitude used in the example is the $3(5^\circ)$--$1(7^\circ)$--$3(2^\circ)$
-sequence, i.e.
-\begin{equation}
+(meters). \rev{The attitude used in the example is a yaw--pitch--roll ($3$--$2$--$1$)
+sequence of $5^\circ$, $7^\circ$ and $2^\circ$, giving
+\begin{equation*}
 \mathbf{R}_{EB}=\begin{bmatrix}
  0.9888 & -0.0829 &  0.1244\\
  0.0865 &  0.9960 & -0.0242\\
 -0.1219 &  0.0346 &  0.9919
 \end{bmatrix},
-\label{eq:rex}
-\end{equation}
+\end{equation*}
 with $\det\mathbf{R}_{EB}=+1$ to twelve digits.}
 
 The unit LOS vectors are
@@ -673,7 +478,7 @@ Section~\ref{sec:mc}.}
 \label{sec:mc}
 
 The evaluation uses the ISS geometry of Section~\ref{sec:iss} with three
-satellites and $N=300$ Monte Carlo trials per noise level. \rev{The baseline
+satellites and 300 Monte Carlo trials per noise level. \rev{The baseline
 error is $e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$, the root mean
 square over the three baselines of the per-baseline error norm. The attitude
 error is obtained by projecting $\widehat{\mathbf{B}}/L$ onto $SO(3)$ by
@@ -698,7 +503,7 @@ candidate list (truth-in-list), the selected joint triple being correct
 (correct), the selected triple being unique (unique), the orthonormality
 statistic $T$, and \rev{the RMS baseline error
 $e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$ over the three baselines}.
-\rev{The $N=300$ results and the geometry study below were produced in MATLAB
+\rev{The 300 results and the geometry study below were produced in MATLAB
 from the stored noise sequence and a fixed seed; two independent runs of the
 full case set reproduced every reported figure bit for bit. Each table is
 generated by a named script: Table~\ref{tab:scn} by
@@ -709,7 +514,7 @@ Fig.~\ref{fig:doperr} by \texttt{gen\_sweep.m}, Table~\ref{tab:pcv} by
 \texttt{mgt3\_study.py}, an independent reimplementation in Python. That
 reimplementation was checked against the MATLAB pipeline on the
 three-satellite case, where both give a uniqueness rate of 0.807 at
-$\sigma_m=3$~mm, and its validation statistic agrees with the MATLAB function
+3~mm, and its validation statistic agrees with the MATLAB function
 \texttt{validate\_extra.m} to a relative $7\times10^{-14}$.} \rev{Execution times
 are reported in Section~\ref{sec:timing}. At $\sigma_m=0$ the covariance
 $\boldsymbol{\Sigma}_b$ vanishes and $T$ is undefined, so that row is computed
@@ -754,69 +559,56 @@ $\sigma_m$ (mm) & P95 err.\ (mm) & P95 att.\ (deg) & Mean cand.\ $[b_1\ b_2\ b_3
 \end{tabular}
 \end{table}
 
-The mean $T$ values (5.66 to 6.04) are close to the $\chi^2_6$ mean of 6,
+The mean $T$ values, 5.66 to 6.04, sit close to the $\chi^2_6$ mean of six,
 which supports the noise-based threshold. The true integer set was present in
-the candidate list in every trial at every noise level, so that column is
-omitted. \rev{The sample 99th percentile at $N=300$ is the third largest of
-300 draws and is too noisy to report.}
+the candidate list in every trial at every noise level.
 
-\rev{The RMSE in Table~\ref{tab:mc} is conditional on a correct fix. This
-matters only at $\sigma_m=3$~mm, where 3 of 300 trials selected a wrong set.
-A wrong fix is not a small error: the length pre-filter forces the wrong
-candidate to satisfy $\|\widehat{\mathbf{b}}\|\approx L$ as well, so it is a
-baseline of the right length pointing in the wrong direction, and the error can
-reach $2L$. The three failing trials have a root mean square error of about
-1.56~m, an attitude error of the order of $50^\circ$, and they alone raise the
-pooled RMSE to 157~mm. The pooled value is a mixture of two populations and is
-not a meaningful accuracy figure. Conditional on a
-correct fix, the observed RMSE agrees with the prediction
-$\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at all three noise levels
-($-1.9$, $-0.6$ and $-1.0$\%). This is an implementation consistency check,
-not a validation of the noise model: for a correct fix
-$\widehat{\mathbf{B}}-\mathbf{B}=\lambda\mathbf{U}^{-1}\mathbf{E}$ is an
-algebraic identity, and the simulation draws $\mathbf{E}$ from the same
-distribution that produces the prediction, so agreement is expected by
-construction and confirms only that the pipeline is implemented correctly and
-that conditioning on a correct fix introduces no visible selection bias. At
-$N=300$ the sampling standard deviation of the RMSE estimate is about 1.7\% of
-its value, so the three deviations are not individually resolvable. Validating
-the assumption of white, equal-variance phase noise requires hardware data,
-which this work does not have.}
+\rev{The accuracy column is conditional on a correct fix, and the distinction
+matters only at 3~mm, where 3 of 300 trials chose a wrong set. A wrong fix is
+not a small error. The length filter obliges the wrong candidate to have
+length $L$ as well, so what it returns is a baseline of the right length
+pointing the wrong way, and the error can reach $2L$. Those three trials carry
+errors of about 1.56~m and some $50^\circ$ of attitude, and they alone drag
+the pooled figure to 157~mm. Pooling two populations in this way gives no
+meaningful accuracy figure, which is why the table reports the conditional
+one.
 
-\rev{In none of the three failing trials was the wrong set the only admissible
-one, so each failure appeared as a non-unique solution rather than being
-returned as an answer. With 0 silent failures in 300 trials the upper 95\%
-confidence bound on that rate is 1.2\%, which is what the data support; the
-rate is not zero. The full run is reproducible bit for bit from the stored
-noise sequence and seed.}
+Conditional on a correct fix, the observed accuracy matches the closed-form
+prediction $\sqrt{2}\,\sigma_m\,$baseline DOP to within 2\% at all three noise
+levels. That agreement should not be read as confirming the noise model. For a
+correct fix $\widehat{\mathbf{B}}-\mathbf{B}=\lambda\mathbf{U}^{-1}\mathbf{E}$
+is an algebraic identity, and the simulation draws the noise from the very
+distribution the prediction uses, so agreement follows by construction. What
+it does confirm is that the pipeline is implemented correctly and that
+conditioning on a correct fix introduces no visible selection bias. Testing
+the assumption of white, equal-variance phase noise would need hardware data,
+which this work does not have.
 
-\rev{For a correct fix,
-$\widehat{\mathbf{B}}-\mathbf{B}=\lambda\,\mathbf{U}^{-1}\mathbf{E}$, where
-$\mathbf{E}$ collects the SD noise in cycles, so
-$\mathrm{E}[e^2]=2\sigma_m^2\tr(\mathbf{P})$. For the ISS geometry
-$\sqrt{\tr(\mathbf{P})}=\mathrm{DOP}_b=1.770$, which gives an RMS error of
-2.50~mm at $\sigma_m=1$~mm, in line with the 2.28~mm median and 3.50~mm 95th
-percentile reported above. The median
-error is therefore several times the phase noise because of the geometry factor
-$\mathrm{DOP}_b=\sqrt{\tr(\mathbf{U}^{-1}\mathbf{U}^{-\top})}$, which is used in
-Section~\ref{sec:longrun}.}
+In none of the three failing trials was the wrong set the only admissible one.
+Each failure therefore surfaced as a non-unique epoch rather than being
+returned as an answer. No silent failure occurred in 300 trials, which places
+the upper 95\% confidence bound on that rate at 1.2\%; the rate is supported
+as small, not as zero. The run is reproducible bit for bit from the stored
+noise sequence and seed.
 
-\textit{Filter audit.} The true integer triple is retained by the feasibility
-bound and by the length pre-filter in every trial at every noise level.
-\rev{With the lossless setting $\kappa_{p}=\sqrt{T_{\text{thr}}}=4.739$ the
-feasible grid holds 1328, 1331 and 1101 points for the three baselines at
-1~mm, so two of the three reach the bound of $11^3=1331$ while the third does
-not. The pre-filter rather than the grid is what limits the search, reducing
-those counts to 31.4, 24.0 and 24.1 length-consistent integers, an average of
-26.5 per baseline.} At 1~mm noise about half of the length-consistent triples are
-rejected by the $\det\mathbf{B}<0$ test, since reflections also satisfy
-$\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3$. The determinant test is
-therefore required in addition to the orthonormality statistic. The true triple
-passes the chi-square test in every trial at 1 and 2~mm, and in 99.7\% of
-trials at 3~mm, against a nominal 99.9\%\rev{, which at $N=300$ is one
-rejection where 0.3 are expected}. At 1 and 2~mm every trial has exactly one
-admissible triple. \rev{At 3~mm, 19.3\% of trials have two or more admissible
-triples, which is why the unique rate falls to 80.7\%. Those epochs are
+The predicted accuracy itself comes from the same identity: the error is
+$\lambda\mathbf{U}^{-1}\mathbf{E}$, whose root mean square is
+$\sqrt{2}\,\sigma_m\,$baseline DOP. For the ISS geometry the baseline DOP is
+1.770, giving 2.50~mm at 1~mm phase noise, in line with the 2.28~mm median and
+3.50~mm 95th percentile above. The error exceeds the phase noise by this
+geometry factor and by nothing else.}
+
+\textit{What the filters remove.} The true triple survives the grid bound and
+the length filter in every trial at every noise level, as the lossless setting
+of Appendix~\ref{app:noise} requires. The length filter, not the grid, is what
+limits the search: of the roughly 1331 candidates per baseline it leaves about
+26. Of the triples built from those, about half are then rejected as
+reflections, since a mirror image satisfies~\eqref{eq:orth} just as well; the
+determinant test is needed alongside the statistic, not instead of it. The
+true triple passes the chi-square test in every trial at 1 and 2~mm and in
+99.7\% at 3~mm, against a nominal 99.9\%. At 1 and 2~mm exactly one triple is
+admissible in every trial. \rev{At 3~mm two or more are admissible in 19.3\%
+of trials, which is why the unique rate falls to 80.7\%; those epochs are
 reported as unresolved, not as attitude solutions.}
 
 \subsection{Geometry Sensitivity}
@@ -825,7 +617,7 @@ reported as unresolved, not as attitude solutions.}
 The ISS geometry is a single case. To test sensitivity, we generated 60
 synthetic geometries: three unit LOS vectors drawn above an elevation mask of
 $0^\circ$ (30 geometries) or $10^\circ$ (30 geometries), combined with a random
-body-frame rotation. Each geometry was simulated at $\sigma_m=2$~mm with 100
+body-frame rotation. Each geometry was simulated at 2~mm with 100
 epochs. These geometries are not derived from GPS ephemerides and are used only
 to show sensitivity. Table~\ref{tab:geom} summarizes the results.
 
@@ -867,9 +659,9 @@ baseline by about one wavelength and places the point above the line.}}
 \rev{The first-order statistic $T$ is valid only while the baseline
 perturbation is small against $L$, that is while
 $\sqrt{2}\sigma_m\mathrm{DOP}_b/L\ll1$. For the ISS geometry this ratio is
-0.0035 at $\sigma_m=2$~mm and the $\chi^2_6$ calibration holds. It degrades
-with $\mathrm{DOP}_b$: in a separate check the false-rejection rate of the true
-triple at $\sigma_m=2$~mm rises from the nominal $0.001$ at
+0.0035 at 2~mm and the $\chi^2_6$ calibration holds. It degrades
+with baseline DOP: in a separate check the false-rejection rate of the true
+triple at 2~mm rises from the nominal 0.001 at
 $\mathrm{DOP}_b\approx5$ to $0.017$ at $\mathrm{DOP}_b\approx16$ and to $0.75$
 at $\mathrm{DOP}_b\approx90$. The $\mathrm{DOP}_b>10$ row of
 Table~\ref{tab:geom} therefore reports a regime in which the threshold is no
@@ -877,15 +669,15 @@ longer calibrated, and its failures cannot be attributed to geometry alone.
 The method should be restricted to $\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$,
 which at 2~mm noise means $\mathrm{DOP}_b<7$.}
 
-\rev{The sampled geometries span $\mathrm{DOP}_b$ from 1.86 to 218, far wider
-than a receiver would accept in practice, and $\mathrm{DOP}_b$ rather than the
+\rev{The sampled geometries span baseline DOP from 1.86 to 218, far wider
+than a receiver would accept in practice, and baseline DOP rather than the
 mask is what organizes the results. Table~\ref{tab:geom} therefore groups them
-by $\mathrm{DOP}_b$ and Fig.~\ref{fig:doperr} plots every geometry. The
+by baseline DOP and Fig.~\ref{fig:doperr} plots every geometry. The
 integers are resolved in all 100 epochs in 44 of the 44 geometries with
 $\mathrm{DOP}_b<10$, and in 11 of the 16 above it; the five failures all lie
 above $\mathrm{DOP}_b=20$, and the worst, at $\mathrm{DOP}_b=218$, fixes
 correctly in 15 of 100 epochs. Accuracy follows the closed-form prediction over
-the whole range: the rank correlation between $\mathrm{DOP}_b$ and the median
+the whole range: the rank correlation between baseline DOP and the median
 error is 0.995, and for the 55 geometries that fix correctly in every epoch the ratio of
 median error to $\sqrt{2}\sigma_m\mathrm{DOP}_b$ is
 0.87 (range 0.75--0.99), the deficit being the difference between a median and
@@ -894,146 +686,14 @@ does so through a quantity that is known before any measurement is processed.}
 
 \rev{The two masks differ in a way that argues for the selection rule of
 Section~\ref{sec:iss} rather than against it. The $10^\circ$ mask halves the
-median $\mathrm{DOP}_b$, from 7.49 to 3.81, and 19 of its 30 geometries fall
+median baseline DOP, from 7.49 to 3.81, and 19 of its 30 geometries fall
 below $\mathrm{DOP}_b=5$ against 10 of 30 without the mask; its worst case is
 nevertheless poorer ($\mathrm{DOP}_b=218$ against 153), because three
 satellites that all clear a higher mask can still be clustered. A mask alone
 does not guarantee geometry, which is why the triple is chosen by
-$\mathrm{DOP}_b$ and the mask only restricts the pool. The ISS geometry of
+baseline DOP and the mask only restricts the pool. The ISS geometry of
 Section~\ref{sec:iss}, at $\mathrm{DOP}_b=1.770$ with a 4.62~mm median error at
 2~mm, is better than every geometry sampled here and is a favorable case.}
-
-\subsection{Effect of Receiver Channel Bias}
-\label{sec:biasmc}
-
-\rev{To test the calibration argument of Section~\ref{sec:bias}, a
-per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
-is applied per channel, not per antenna: a common offset on all four channels
-cancels in the single difference and is therefore invisible to the method,
-while a channel-dependent offset does not cancel. The uncalibrated rows use
-the deterministic vector $[1,-2,1.5]\beta$ cycles, so the largest component is
-$2\beta$ and the spread between channels is $3.5\beta$; the calibrated rows
-draw the bias uniformly on $[0,1)$ cycles, remove it, and leave a zero-mean
-Gaussian residual of the stated $1\sigma$. The two are not the same condition
-at the same nominal magnitude, which is why a deterministic $0.01$~cycle bias
-is more damaging than a $1\sigma=0.01$~cycle residual.}
-Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
-cases.
-
-\begin{table}[!t]
-\caption{\rev{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
-$P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is
-Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$
-With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the
-Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
-$2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
-$1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
-Set Is Never Enumerated.}}
-\label{tab:bias}
-\centering
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrr}
-\toprule
-Case & $P_s$ & $P_f$ & $P_u$ & Median & $\bar{T}$\\
- & & & & (mm) & \\
-\midrule
-Ideal, no bias & 1.000 & 0.000 & 0.000 & 2.28 & 6.0\\
-Uncal., $\beta=10^{-3}$ & 0.997 & 0.000 & 0.003 & 2.31 & 6.7\\
-Uncal., $\beta=10^{-2}$ & 0.000 & 0.000 & 1.000 & 5.29 & 79.1\\
-Uncal., $\beta=10^{-1}$ & 0.000 & 0.000 & 1.000 & -- & --\\
-Uncal., $\beta\sim\mathcal{U}[0,1)$ & 0.000 & 0.000 & 1.000 & -- & 44.9\\
-Cal., $1\sigma=10^{-2}$ & 0.590 & 0.000 & 0.410 & 3.61 & 23.3\\
-Cal., $1\sigma=10^{-3}$ & 1.000 & 0.000 & 0.000 & 2.31 & 6.2\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\rev{The decisive column is $P_f$, the rate of silent wrong fixes. It is
-zero in every row, including the two largest uncalibrated biases, where the
-offset moves the true integer set outside the length tolerance so that the
-true set is never enumerated at all. In those rows no trial produced a single
-admissible triple, so no attitude was returned; the epochs are reported as
-unresolved. With 0 silent failures in 300 trials per row the upper 95\%
-confidence bound on $P_f$ is 1.2\%.}
-
-\rev{The informative result is not the error growth but the uniqueness column.
-A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
-3.8~mm) drives the mean statistic of the selected triple to 79.1, three and a
-half times the threshold of 22.46, and leaves no trial with a single admissible
-triple, so $P_u=1$: no epoch returns an attitude at all. Availability drops to
-zero, which is a loss of service and not a loss of integrity. The same holds for the
-$1\sigma=0.01$~cycle calibrated residual, where 41\% of trials are
-non-unique. The method does not tolerate an uncalibrated inter-channel bias at
-this level; it declines to fix. This guarantee holds only if the implementation
-reports the number of admissible triples and does not simply return the best
-one, which is stated as a requirement in Section~\ref{sec:disc}. Calibration
-to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
-zero-baseline test is therefore proposed as a required step, and it has not yet
-been performed on hardware.}
-
-\subsection{\rev{Sensitivity to Unmodeled Per-Antenna Error}}
-\label{sec:pcv}
-
-\rev{Table~\ref{tab:budget} lists two unmodeled terms, differential antenna
-phase-center variation (1--3~mm at $16.5^\circ$) and structural multipath
-(5--20~mm), that are larger than the noise the test is calibrated against. To
-quantify what they do, a deterministic per-satellite, per-antenna offset
-pattern of fixed magnitude was added to the phases at $\sigma_m=1$~mm on the
-ISS geometry, with antenna $A_1$ as reference. Unlike the channel bias of
-Section~\ref{sec:bias}, such an offset does not cancel in the single
-difference and is not common to the three baselines.}
-
-\begin{table}[!t]
-\caption{\rev{Effect of a Deterministic Per-Satellite, Per-Antenna Offset at
-$\sigma_m=1$~mm, $N=300$, With the Solver Given the True $\sigma_m$}}
-\label{tab:pcv}
-\centering
-\begin{tabular}{crrrrr}
-\toprule
-\rev{Offset} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$} & \rev{$\bar{T}$} &
-\rev{Median}\\
-\rev{(mm)} & & & & & \rev{err.\ (mm)}\\
-\midrule
-\rev{0} & \rev{1.000} & \rev{0.000} & \rev{0.000} & \rev{5.96} & \rev{2.28}\\
-\rev{0.5} & \rev{0.997} & \rev{0.000} & \rev{0.003} & \rev{6.83} & \rev{2.46}\\
-\rev{1.0} & \rev{0.983} & \rev{0.000} & \rev{0.017} & \rev{9.42} & \rev{2.94}\\
-\rev{1.5} & \rev{0.913} & \rev{0.000} & \rev{0.087} & \rev{13.66} & \rev{3.56}\\
-\rev{2.0} & \rev{0.663} & \rev{0.000} & \rev{0.337} & \rev{19.70} & \rev{4.29}\\
-\rev{3.0} & \rev{0.097} & \rev{0.000} & \rev{0.903} & \rev{35.28} & \rev{5.88}\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\rev{Two results follow and they point in opposite directions. First, $P_f=0$
-in every row: no offset in this range produced a unique admissible triple that
-was wrong, so the integer-level guarantee of Section~\ref{sec:bias} survives
-an error mechanism it was not designed for. Second, availability collapses
-well inside the phase-center band of Table~\ref{tab:budget}: a 2~mm offset
-leaves only 66\% of epochs with a solution and a 3~mm offset only 10\%. On the
-best geometry available and at the lowest noise level tested, an error term
-this paper itself budgets for is enough to stop the method from answering.}
-
-\rev{The obvious remedy is to inflate the assumed $\sigma_m$ so that the
-threshold accommodates the unmodeled term. It works, within a narrow window
-closed on both sides: with a 5~mm offset and a true noise of 1~mm, declaring
-$\sigma_m=1$~mm leaves no epoch resolved, $\sigma_m=3$~mm resolves every
-epoch, and $\sigma_m=5$~mm again leaves none. But the remedy costs the second
-contribution, because the value of $\sigma_m$ that makes the test work is then
-chosen to make the test work. The claim should be read as conditional: the
-threshold is untuned given an assumed total error budget, and it is that
-budget, not the threshold, that must be established on hardware.}
-
-\rev{The same experiment separates two guarantees that the rest of this paper
-treats together. At a 5~mm offset with $\sigma_m$ declared as 3~mm the method
-reports a unique admissible triple in every epoch with $\bar{T}=10.3$, well
-below the threshold, and fixes the integers correctly; yet the median baseline
-error is 9.4~mm against the 2.5~mm that the true 1~mm noise would predict. The
-method is safe about the integers and silent about the accuracy, and a user
-who reads uniqueness as a confidence statement about attitude will be wrong by
-about a factor of four. One diagnostic costs nothing: $\bar{T}$ departs from
-its nominal value of 6 whenever $\sigma_m$ is misdeclared (2.20 and 4.95 when
-declared too large, 19.7 and 70.9 when too small), so the mean statistic over
-a pass tests whether the assumed budget matches the realized one.}
 
 \subsection{\rev{Using the Remaining Satellites for Validation}}
 \label{sec:mgt3}
@@ -1053,18 +713,11 @@ fix displaces $\widehat{\mathbf{B}}$ by a wavelength-scale amount that is
 consistent with the three chosen satellites but not with the others, so
 $\mathbf{r}_j$ spreads over the interval.}
 
-\rev{Writing $\mathbf{W}$ for the matrix whose rows are
-$\mathbf{u}_j^{\top}\mathbf{U}_3^{-1}$, the residual is
-$\mathbf{r}(:,k)=\mathbf{W}\mathbf{E}_3(:,k)-\mathbf{E}_{\text{ex}}(:,k)$,
-hence}
-\begin{equation}
-\boldsymbol{\Sigma}_r=\sigma_\phi^2\,\boldsymbol{\Xi}\otimes
-(\mathbf{W}\mathbf{W}^{\top}+\mathbf{I}),\qquad
-T_v=\mathbf{r}^{\top}\boldsymbol{\Sigma}_r^{-1}\mathbf{r},
-\label{eq:valstat}
-\end{equation}
+\rev{Weighting those residuals by their covariance gives a single number
+$T_v$ that follows $\chi^2_{3(m-3)}$ when the fix is correct; the covariance
+and the statistic are written out in Appendix~\ref{app:valstat}.}
 \rev{and $T_v\sim\chi^2_{3(m-3)}$ under a correct fix. Over 4000 trials at
-$\sigma_m=2$~mm the exceedance rate at $\alpha=0.001$ was 0.0008 to 0.0013 for
+2~mm the exceedance rate at a false-alarm rate of 0.001 was 0.0008 to 0.0013 for
 $m=4$ to 14, and the sample mean and variance matched the nominal $3(m-3)$ and
 $6(m-3)$. Against a wrong fix displaced by one integer the test rejected
 79.4\%, 97.2\% and 99.75\% of cases at $m=4$, 5 and 6, and every case at
@@ -1099,7 +752,7 @@ Section~\ref{sec:iss}.}}
 \rev{Table~\ref{tab:mgt3} shows the effect on the decision itself, on the ISS
 geometry and on synthetic geometries with $\mathrm{DOP}_b<4$. The gain is not
 in the correct-fix rate, which was already high, but in availability. On the
-ISS geometry at $\sigma_m=3$~mm the fraction of epochs left unresolved falls
+ISS geometry at 3~mm the fraction of epochs left unresolved falls
 from 19.0\% with three satellites to 0.3\% with six, and tracking all 14
 changes nothing further: three extra satellites already carry the information.
 The reason is that the validation test removes wrong candidates which pass the
@@ -1108,7 +761,7 @@ epoch resolves. The enumeration cost is unchanged, because the extra
 satellites only score candidates that the three-satellite search has already
 produced.}
 
-\rev{The $m=3$ row at $\sigma_m=3$~mm also contains the only silent wrong fix
+\rev{The $m=3$ row at 3~mm also contains the only silent wrong fix
 observed anywhere in this work: one epoch in 300 returned a unique admissible
 triple that was wrong. This run uses a different noise realization from
 Table~\ref{tab:mc}, where none occurred, and both are consistent with the
@@ -1229,7 +882,7 @@ The following limitations apply to all reported results:
   standalone attitude source, not as a gated filter input, and the method
   should only be used in the latter role.}
 \item \rev{With no silent wrong fix observed in 300 trials at
-  $\sigma_m=3$~mm, the upper 95\% confidence bound on the silent-failure rate
+  3~mm, the upper 95\% confidence bound on the silent-failure rate
   is 1.2\%. At a 1~Hz update rate that bound permits up to 44 silent failures
   per hour, which is why the gating argument above, and not the bound itself,
   is what makes the method usable. The data do not support a claim of zero
@@ -1252,7 +905,7 @@ The following limitations apply to all reported results:
 \item \rev{Channel biases are assumed constant between calibrations;
   temperature-dependent drift, which can be large on an orbiting platform, is
   not modeled.}
-\item \rev{All rates are estimated from $N=300$ trials per case, which
+\item \rev{All rates are estimated from 300 trials per case, which
   resolves nothing below about $10^{-2}$. Establishing the $10^{-5}$ to
   $10^{-6}$ failure rates that a spacecraft application would require is beyond
   plain Monte Carlo sampling at any practical $N$ and needs a rare-event
@@ -1261,10 +914,10 @@ The following limitations apply to all reported results:
   (Proposition~\ref{prop:mc}) and covers the decision rule only. Search-space
   size, runtime and success rate relative to MC-LAMBDA and to the
   attitude-prior methods are not measured.}
-\item \rev{Performance is geometry dependent: at $\sigma_m=2$~mm the integers
+\item \rev{Performance is geometry dependent: at 2~mm the integers
   are resolved in every epoch for all 44 sampled geometries with
   $\mathrm{DOP}_b<10$, but for only 11 of the 16 above it. The method requires
-  a $\mathrm{DOP}_b$ screen, not merely an elevation mask.}
+  a baseline DOP screen, not merely an elevation mask.}
 \end{itemize}
 
 %% ===========================================================================
@@ -1320,12 +973,12 @@ future work.} Hardware validation with a four-antenna zero-baseline and an
 outdoor static test is planned.
 
 %% ===========================================================================
-\rev{\appendices
+\appendices
 \section{Proof of Proposition~\ref{prop:pair}}
 \label{app:pair}
 
 Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
-component of $\mathbf{g}$ that belongs to the pair $(a,b)$. Then $g_r=r_{ab}$,
+component of $\mathbf{g}$ belonging to the pair $(a,b)$. Then $g_r=r_{ab}$,
 and the $r$-th row of $\mathbf{J}$ equals $\mathbf{h}_{ab}^{\top}$ on the
 blocks of $\mathbf{b}_a$ and $\mathbf{b}_b$ and is zero elsewhere, so
 $Q_{rr}=\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab}$. By the
@@ -1334,21 +987,327 @@ Cauchy--Schwarz inequality,
 g_r^2=(\mathbf{e}_r^{\top}\mathbf{g})^2\le(\mathbf{e}_r^{\top}Q\,\mathbf{e}_r)
 (\mathbf{g}^{\top}Q^{-1}\mathbf{g})=Q_{rr}\,T,
 \end{equation*}
-so each pair statistic is at most $T$. A triple with $T\le22.46$ therefore has
-all pair statistics below 23.93 and is not removed. The pair test removes only
-triples with $T>23.93$, which never include the triple with the smallest $T$
-when that value does not exceed $T_{\text{thr}}$. The same inequality applied
-to a single component of $\mathbf{g}$ gives the lossless length pre-filter of
-Section~\ref{sec:prefilter}.
+so no pair statistic exceeds $T$. A triple with $T\le22.46$ therefore has all
+pair statistics below $23.93$ and is not removed. The pair test removes only
+triples with $T>23.93$, which never include the triple of smallest $T$ when
+that value does not exceed $T_{\text{thr}}$. The same inequality applied to a
+single component of $\mathbf{g}$ gives the lossless length tolerance of
+Appendix~\ref{app:noise}.
 
-\section{Proof of Proposition~\ref{prop:mc}}
-\label{app:mc}
+\section{The Noise Model and the Test Statistic}
+\label{app:noise}
+\label{sec:prefilter}
 
-With a Lagrange multiplier for the linearized constraint, the minimizer is
+\subsection{Observation model and integer bounds}
+
+Let $\mathbf{s}_j$ be the unit line-of-sight vector from the array centre to
+satellite $j$ and let $\mathbf{U}$ have rows $\mathbf{s}_j^{\top}$. For one
+baseline the single-difference observations in cycles satisfy
+$\mathbf{y}_k=\mathbf{U}\mathbf{b}_k/\lambda+\boldsymbol{\epsilon}_k$, with
+$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ and $y_{jk}=N_{jk}+\delta\phi_{jk}$,
+$\delta\phi_{jk}\in[0,1)$. Inverting gives~\eqref{eq:cand}. By
+Cauchy--Schwarz, $|\mathbf{s}_j^{\top}\mathbf{b}_k|\le L$, so
+\begin{multline}
+n_{jk}\in\biggl\{\biggl\lceil-\frac{L}{\lambda}-\delta\phi_{jk}
+-\kappa_g\sigma_y\biggr\rceil,\ldots,\\
+\biggl\lfloor\frac{L}{\lambda}-\delta\phi_{jk}
++\kappa_g\sigma_y\biggr\rfloor\biggr\},
+\label{eq:interval}
+\end{multline}
+where $\sigma_y=\sqrt{2}\,\sigma_m/\lambda$ is the differenced noise in cycles
+and $\kappa_g=4$ is the grid margin. The margin need only be wide enough that
+the true integer is enumerated; it is not what decides acceptance.
+
+\subsection{Baseline covariance}
+
+With $\sigma_m$ the per-antenna phase noise in metres and
+$\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$, the three baselines are
+correlated because they share antenna $A_1$:
+\begin{equation}
+\boldsymbol{\Sigma}_b=\sigma_m^2\left(
+\begin{bmatrix}2&1&1\\1&2&1\\1&1&2\end{bmatrix}\otimes\mathbf{P}\right),
+\label{eq:sigma}
+\end{equation}
+which follows from
+$\Cov(\mathbf{b}_k,\mathbf{b}_l)=\sigma_m^2(1+\delta_{kl})\mathbf{P}$.
+
+\subsection{Residual, Jacobian and threshold}
+
+The orthonormality residual is
+$\mathbf{g}(\mathbf{B})=\vech(\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3)
+\in\mathbb{R}^6$. Linearizing about the true $\mathbf{B}$ gives
+$\mathbf{g}\approx\mathbf{J}\,\delta\mathbf{b}$, where the row of the
+$6\times9$ matrix $\mathbf{J}$ belonging to element $(k,l)$ of
+$\mathbf{B}^{\top}\mathbf{B}/L^{2}$ holds $\mathbf{b}_l^{\top}/L^{2}$ in the
+columns of $\mathbf{b}_k$ and $\mathbf{b}_k^{\top}/L^{2}$ in the columns of
+$\mathbf{b}_l$ for $k\ne l$, and $2\mathbf{b}_k^{\top}/L^{2}$ in the columns
+of $\mathbf{b}_k$ for $k=l$. In practice $\mathbf{J}$ is evaluated at the
+candidate. These are the quantities entering~\eqref{eq:chi}. At significance
+$\alpha=0.001$ the threshold is the corresponding quantile of $\chi^2_6$,
+\begin{equation}
+T_{\text{thr}}=2\,\mathrm{gammaincinv}(1-\alpha,\,3)=22.46 .
+\label{eq:thr}
+\end{equation}
+A candidate is skipped if $\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$
+is numerically singular, with reciprocal condition number below $10^{-10}$.
+
+\subsection{Length tolerance and pairwise statistic}
+
+The length filter uses the marginal standard deviation of the baseline norm,
+$s_n=\sqrt{2}\,\sigma_m\|\mathbf{U}^{-\top}\widehat{\mathbf{b}}\|/
+\|\widehat{\mathbf{b}}\|$, with a floor of $10^{-6}$~m, and discards a
+candidate when $\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa_p s_n$. Setting
+$\kappa_p=\sqrt{T_{\text{thr}}}=4.739$ makes it lossless with respect to the
+chi-square rule, by the inequality of Appendix~\ref{app:pair}: a candidate it
+discards already has a component statistic above $T_{\text{thr}}$ and could
+not have been accepted. The false-rejection rate of the decision is therefore
+$\alpha$ and not $\alpha$ plus a filter term. At $\kappa_p=4$ the filter would
+not be lossless; it would discard $5.7\times10^{-4}$ of true candidates per
+epoch that the chi-square rule would have kept.
+
+For the pairwise step, let
+$r_{ab}=\widehat{\mathbf{b}}_a^{\top}\widehat{\mathbf{b}}_b/L^{2}$, let
+$\mathbf{S}_{ab}$ be the $6\times6$ block of $\boldsymbol{\Sigma}_b$ belonging
+to $[\mathbf{b}_a;\mathbf{b}_b]$, and let
+$\mathbf{h}_{ab}=[\widehat{\mathbf{b}}_b;\widehat{\mathbf{b}}_a]/L^{2}$. The
+statistic $r_{ab}^{2}/(\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab})$
+is $\chi^2_1$ to first order for the true pair, and a triple proceeds only if
+all three lie below the $1-10^{-6}$ quantile, $23.93$.
+
+\subsection{\rev{Validation statistic for extra satellites}}
+\label{app:valstat}
+
+\rev{Writing $\mathbf{W}$ for the matrix whose rows are
+$\mathbf{u}_j^{\top}\mathbf{U}_3^{-1}$, the residual is
+$\mathbf{r}(:,k)=\mathbf{W}\mathbf{E}_3(:,k)-\mathbf{E}_{\text{ex}}(:,k)$,
+hence}
+\begin{equation}
+\boldsymbol{\Sigma}_r=\sigma_\phi^2\,\boldsymbol{\Xi}\otimes
+(\mathbf{W}\mathbf{W}^{\top}+\mathbf{I}),\qquad
+T_v=\mathbf{r}^{\top}\boldsymbol{\Sigma}_r^{-1}\mathbf{r},
+\label{eq:valstat}
+\end{equation}
+
+\section{Relation to the MC-LAMBDA Objective}
+\label{app:mcrel}
+\label{sec:mcrel}
+
+In the orthonormality-constrained attitude model solved by MC-LAMBDA the
+observations are linear in the ambiguities and in the baseline matrix, and
+that matrix satisfies $\mathbf{B}^{\top}\mathbf{B}=\mathbf{C}$, here
+$\mathbf{C}=L^{2}\mathbf{I}_3$ by~\eqref{eq:orth}. The integer solution
+minimizes
+\begin{multline}
+H(\mathbf{N})=\bigl\|\mathrm{vec}(\widehat{\mathbf{N}}-\mathbf{N})\bigr\|^2_{\mathbf{Q}_{\widehat{N}}}\\
++\bigl\|\mathrm{vec}\bigl(\widehat{\mathbf{B}}(\mathbf{N})-\check{\mathbf{B}}(\mathbf{N})\bigr)\bigr\|^2_{\mathbf{Q}_{\widehat{B}(N)}},
+\label{eq:mcobj}
+\end{multline}
+with $\|\mathbf{x}\|^2_{\mathbf{Q}}=\mathbf{x}^{\top}\mathbf{Q}^{-1}\mathbf{x}$,
+$\widehat{\mathbf{N}}$ the float ambiguity solution,
+$\widehat{\mathbf{B}}(\mathbf{N})$ the baseline solution conditioned on
+$\mathbf{N}$, and $\check{\mathbf{B}}(\mathbf{N})$ the minimizer of the second
+term over all $\mathbf{B}$ satisfying the
+constraint~\cite{teunissen2012affine}. The second term measures how far the
+conditional solution lies from the constraint set; it is the source of the
+higher success rate and also what makes the search region non-ellipsoidal.
+
+The present method replaces the first term and approximates the second. The
+first needs $\widehat{\mathbf{N}}$, which does not exist in a phase-only
+single-epoch model, and is replaced by the bounded enumeration of
+Section~\ref{sec:enum}. In the second, $\widehat{\mathbf{B}}(\mathbf{N})$ is
+the candidate of~\eqref{eq:cand} with covariance~\eqref{eq:sigma}.
+
+\begin{proposition}
+\label{prop:mc}
+Let $\mathbf{g}$ and $\mathbf{J}$ be evaluated at a candidate
+$\widehat{\mathbf{B}}$. The minimum of
+$(\mathbf{b}-\widehat{\mathbf{b}})^{\top}\boldsymbol{\Sigma}_b^{-1}
+(\mathbf{b}-\widehat{\mathbf{b}})$ over all $\mathbf{b}$ satisfying the
+linearized constraint
+$\mathbf{g}+\mathbf{J}(\mathbf{b}-\widehat{\mathbf{b}})=\mathbf{0}$ equals $T$
+in~\eqref{eq:chi}.
+\end{proposition}
+
+\begin{IEEEproof}
+With a Lagrange multiplier for the linearized constraint the minimizer is
 $\mathbf{b}-\widehat{\mathbf{b}}=-\boldsymbol{\Sigma}_b\mathbf{J}^{\top}
 (\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}$.
 Substituting it into the objective gives
-$\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}=T$.}
+$\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}
+\mathbf{g}=T$.
+\end{IEEEproof}
+
+\noindent Without the float term, ranking candidates by $T$ is therefore a
+first-order version of ranking them by the MC-LAMBDA objective. The constraint
+set also contains reflections, which the determinant test of
+Section~\ref{sec:enum} removes. Section~\ref{sec:mclambda} compares the two
+rules numerically.
+
+\section{Attitude Covariance for a Filter}
+\label{app:rmekf}
+\label{sec:rmekf}
+
+An attitude filter needs the covariance of an attitude correction, not of the
+baselines. For a multiplicative error
+$\widehat{\mathbf{R}}=(\mathbf{I}+[\delta\boldsymbol{\theta}\times])\mathbf{R}$
+the baseline perturbation is
+$\delta\mathbf{b}_k=-L[\mathbf{r}_k\times]\delta\boldsymbol{\theta}$, with
+$\mathbf{r}_k$ the $k$-th column of $\mathbf{R}$. Stacking the three baselines
+into $\mathbf{G}$ and weighting by~\eqref{eq:sigma},
+\begin{equation}
+\mathbf{R}_{\theta}=\bigl(\mathbf{G}^{\top}\boldsymbol{\Sigma}_b^{-1}
+\mathbf{G}\bigr)^{-1},\qquad
+\mathbf{G}=\begin{bmatrix}-L[\mathbf{r}_1\times]\\-L[\mathbf{r}_2\times]\\
+-L[\mathbf{r}_3\times]\end{bmatrix}.
+\label{eq:rmekf}
+\end{equation}
+For the geometry of Section~\ref{sec:iss} at $\sigma_m=1$~mm the per-axis
+standard deviations are $0.047^\circ$, $0.050^\circ$ and $0.048^\circ$ ($167$,
+$178$ and $171$ arcseconds), and $\sqrt{\tr\mathbf{R}_{\theta}}=0.083^\circ$,
+consistent with the median attitude errors of Section~\ref{sec:mc}. The
+off-diagonal correlations run from $-0.12$ to $-0.16$ because the three
+baselines share antenna $A_1$; $\mathbf{R}_{\theta}$ must not be treated as
+diagonal.
+
+%% ===========================================================================
+
+%% ===========================================================================
+\section{\rev{Sensitivity Studies}}
+\label{app:sens}
+
+\rev{Two error sources act on the method in ways the white-noise model does not capture: a fixed offset in each receiver channel, and a per-satellite, per-antenna offset such as phase-centre variation. Both are deterministic, so neither averages away within an epoch.}
+
+\subsection{Receiver Channel Bias}
+\label{sec:biasmc}
+
+\rev{To test the calibration argument of Section~\ref{sec:bias}, a
+per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
+is applied per channel, not per antenna: a common offset on all four channels
+cancels in the single difference and is therefore invisible to the method,
+while a channel-dependent offset does not cancel. The uncalibrated rows use
+the deterministic vector $[1,-2,1.5]\beta$ cycles, so the largest component is
+$2\beta$ and the spread between channels is $3.5\beta$; the calibrated rows
+draw the bias uniformly on $[0,1)$ cycles, remove it, and leave a zero-mean
+Gaussian residual of the stated $1\sigma$. The two are not the same condition
+at the same nominal magnitude, which is why a deterministic $0.01$~cycle bias
+is more damaging than a $1\sigma=0.01$~cycle residual.}
+Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
+cases.
+
+\begin{table}[!t]
+\caption{\rev{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
+$P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is
+Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$
+With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the
+Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
+$2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
+$1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
+Set Is Never Enumerated.}}
+\label{tab:bias}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Case & $P_s$ & $P_f$ & $P_u$ & Median & $\bar{T}$\\
+ & & & & (mm) & \\
+\midrule
+Ideal, no bias & 1.000 & 0.000 & 0.000 & 2.28 & 6.0\\
+Uncal., $\beta=10^{-3}$ & 0.997 & 0.000 & 0.003 & 2.31 & 6.7\\
+Uncal., $\beta=10^{-2}$ & 0.000 & 0.000 & 1.000 & 5.29 & 79.1\\
+Uncal., $\beta=10^{-1}$ & 0.000 & 0.000 & 1.000 & -- & --\\
+Uncal., $\beta\sim\mathcal{U}[0,1)$ & 0.000 & 0.000 & 1.000 & -- & 44.9\\
+Cal., $1\sigma=10^{-2}$ & 0.590 & 0.000 & 0.410 & 3.61 & 23.3\\
+Cal., $1\sigma=10^{-3}$ & 1.000 & 0.000 & 0.000 & 2.31 & 6.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\rev{The decisive column is $P_f$, the rate of silent wrong fixes. It is
+zero in every row, including the two largest uncalibrated biases, where the
+offset moves the true integer set outside the length tolerance so that the
+true set is never enumerated at all. In those rows no trial produced a single
+admissible triple, so no attitude was returned; the epochs are reported as
+unresolved. With 0 silent failures in 300 trials per row the upper 95\%
+confidence bound on $P_f$ is 1.2\%.}
+
+\rev{The informative result is not the error growth but the uniqueness column.
+A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
+3.8~mm) drives the mean statistic of the selected triple to 79.1, three and a
+half times the threshold of 22.46, and leaves no trial with a single admissible
+triple, so $P_u=1$: no epoch returns an attitude at all. Availability drops to
+zero, which is a loss of service and not a loss of integrity. The same holds for the
+$1\sigma=0.01$~cycle calibrated residual, where 41\% of trials are
+non-unique. The method does not tolerate an uncalibrated inter-channel bias at
+this level; it declines to fix. This guarantee holds only if the implementation
+reports the number of admissible triples and does not simply return the best
+one, which is stated as a requirement in Section~\ref{sec:disc}. Calibration
+to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
+zero-baseline test is therefore proposed as a required step, and it has not yet
+been performed on hardware.}
+
+\subsection{\rev{Unmodeled Per-Antenna Error}}
+\label{sec:pcv}
+
+\rev{Table~\ref{tab:budget} lists two unmodeled terms, differential antenna
+phase-center variation (1--3~mm at $16.5^\circ$) and structural multipath
+(5--20~mm), that are larger than the noise the test is calibrated against. To
+quantify what they do, a deterministic per-satellite, per-antenna offset
+pattern of fixed magnitude was added to the phases at $\sigma_m=1$~mm on the
+ISS geometry, with antenna $A_1$ as reference. Unlike the channel bias of
+Section~\ref{sec:bias}, such an offset does not cancel in the single
+difference and is not common to the three baselines.}
+
+\begin{table}[!t]
+\caption{\rev{Effect of a Deterministic Per-Satellite, Per-Antenna Offset at
+$\sigma_m=1$~mm, $N=300$, With the Solver Given the True $\sigma_m$}}
+\label{tab:pcv}
+\centering
+\begin{tabular}{crrrrr}
+\toprule
+\rev{Offset} & \rev{$P_s$} & \rev{$P_f$} & \rev{$P_u$} & \rev{$\bar{T}$} &
+\rev{Median}\\
+\rev{(mm)} & & & & & \rev{err.\ (mm)}\\
+\midrule
+\rev{0} & \rev{1.000} & \rev{0.000} & \rev{0.000} & \rev{5.96} & \rev{2.28}\\
+\rev{0.5} & \rev{0.997} & \rev{0.000} & \rev{0.003} & \rev{6.83} & \rev{2.46}\\
+\rev{1.0} & \rev{0.983} & \rev{0.000} & \rev{0.017} & \rev{9.42} & \rev{2.94}\\
+\rev{1.5} & \rev{0.913} & \rev{0.000} & \rev{0.087} & \rev{13.66} & \rev{3.56}\\
+\rev{2.0} & \rev{0.663} & \rev{0.000} & \rev{0.337} & \rev{19.70} & \rev{4.29}\\
+\rev{3.0} & \rev{0.097} & \rev{0.000} & \rev{0.903} & \rev{35.28} & \rev{5.88}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\rev{Two results follow and they point in opposite directions. First, $P_f=0$
+in every row: no offset in this range produced a unique admissible triple that
+was wrong, so the integer-level guarantee of Section~\ref{sec:bias} survives
+an error mechanism it was not designed for. Second, availability collapses
+well inside the phase-center band of Table~\ref{tab:budget}: a 2~mm offset
+leaves only 66\% of epochs with a solution and a 3~mm offset only 10\%. On the
+best geometry available and at the lowest noise level tested, an error term
+this paper itself budgets for is enough to stop the method from answering.}
+
+\rev{The obvious remedy is to inflate the assumed $\sigma_m$ so that the
+threshold accommodates the unmodeled term. It works, within a narrow window
+closed on both sides: with a 5~mm offset and a true noise of 1~mm, declaring
+$\sigma_m=1$~mm leaves no epoch resolved, $\sigma_m=3$~mm resolves every
+epoch, and $\sigma_m=5$~mm again leaves none. But the remedy costs the second
+contribution, because the value of $\sigma_m$ that makes the test work is then
+chosen to make the test work. The claim should be read as conditional: the
+threshold is untuned given an assumed total error budget, and it is that
+budget, not the threshold, that must be established on hardware.}
+
+\rev{The same experiment separates two guarantees that the rest of this paper
+treats together. At a 5~mm offset with $\sigma_m$ declared as 3~mm the method
+reports a unique admissible triple in every epoch with $\bar{T}=10.3$, well
+below the threshold, and fixes the integers correctly; yet the median baseline
+error is 9.4~mm against the 2.5~mm that the true 1~mm noise would predict. The
+method is safe about the integers and silent about the accuracy, and a user
+who reads uniqueness as a confidence statement about attitude will be wrong by
+about a factor of four. One diagnostic costs nothing: $\bar{T}$ departs from
+its nominal value of 6 whenever $\sigma_m$ is misdeclared (2.20 and 4.95 when
+declared too large, 19.7 and 70.9 when too small), so the mean statistic over
+a pass tests whether the assumed budget matches the realized one.}
 
 %% ===========================================================================
 \section*{Acknowledgment}

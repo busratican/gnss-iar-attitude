@@ -26,26 +26,17 @@ P.~J.~G. Teunissen, ``The affine constrained {GNSS} attitude model and its
   multivariate integer least-squares solution,'' \emph{Journal of Geodesy},
   vol.~86, no.~7, pp. 547--563, 2012.
 
-\bibitem{teunissen2011testing}
-P.~J.~G. Teunissen, G.~Giorgi, and P.~J. Buist, ``Testing of a new
-  single-frequency {GNSS} carrier phase attitude determination method: Land,
-  ship and aircraft experiments,'' \emph{GPS Solutions}, vol.~15, no.~1, pp.
-  15--28, 2011.
-
 \bibitem{giorgi2013low}
 G.~Giorgi and P.~J.~G. Teunissen, ``Low-complexity instantaneous ambiguity
   resolution with the affine-constrained {GNSS} attitude model,'' \emph{IEEE
   Transactions on Aerospace and Electronic Systems}, vol.~49, no.~3, pp.
   1745--1759, 2013.
 
-\bibitem{teunissen2010compass}
-P.~J.~G. Teunissen, ``Integer least-squares theory for the {GNSS} compass,''
-  \emph{Journal of Geodesy}, vol.~84, pp. 433--447, 2010.
-
-\bibitem{wang2009constrained}
-B.~Wang, L.~Miao, S.~Wang, and J.~Shen, ``A constrained {LAMBDA} method for
-  {GPS} attitude determination,'' \emph{GPS Solutions}, vol.~13, no.~2, pp.
-  97--107, 2009.
+\bibitem{teunissen2011testing}
+P.~J.~G. Teunissen, G.~Giorgi, and P.~J. Buist, ``Testing of a new
+  single-frequency {GNSS} carrier phase attitude determination method: Land,
+  ship and aircraft experiments,'' \emph{GPS Solutions}, vol.~15, no.~1, pp.
+  15--28, 2011.
 
 \bibitem{teunissen1995lambda}
 P.~J.~G. Teunissen, ``The least-squares ambiguity decorrelation adjustment: A
@@ -56,6 +47,22 @@ P.~J.~G. Teunissen, ``The least-squares ambiguity decorrelation adjustment: A
 X.-W. Chang, X.~Yang, and T.~Zhou, ``{MLAMBDA}: A modified {LAMBDA} method for
   integer least-squares estimation,'' \emph{Journal of Geodesy}, vol.~79, pp.
   552--565, 2005.
+
+\bibitem{teunissen2010compass}
+P.~J.~G. Teunissen, ``Integer least-squares theory for the {GNSS} compass,''
+  \emph{Journal of Geodesy}, vol.~84, pp. 433--447, 2010.
+
+\bibitem{wang2009constrained}
+B.~Wang, L.~Miao, S.~Wang, and J.~Shen, ``A constrained {LAMBDA} method for
+  {GPS} attitude determination,'' \emph{GPS Solutions}, vol.~13, no.~2, pp.
+  97--107, 2009.
+
+\bibitem{giorgi2012instantaneous}
+G.~Giorgi, P.~J.~G. Teunissen, S.~Verhagen, and P.~J. Buist, ``Instantaneous
+  ambiguity resolution in {Global-Navigation-Satellite-System}-based attitude
+  determination applications: A multivariate constrained approach,''
+  \emph{Journal of Guidance, Control, and Dynamics}, vol.~35, no.~1, pp.
+  51--67, 2012.
 
 \bibitem{park2003new}
 C.~Park and P.~J.~G. Teunissen, ``A new carrier phase ambiguity estimation for
@@ -71,13 +78,6 @@ A.~A. Povalyaev, I.~A. Sorokina, and P.~B. Glukhov, ``Ambiguity resolution
 A.~Gong, X.~Zhao, C.~Pang, R.~Duan, and Y.~Wang, ``{GNSS} single frequency,
   single epoch reliable attitude determination method with baseline vector
   constraint,'' \emph{Sensors}, vol.~15, no.~12, pp. 30\,093--30\,103, 2015.
-
-\bibitem{giorgi2012instantaneous}
-G.~Giorgi, P.~J.~G. Teunissen, S.~Verhagen, and P.~J. Buist, ``Instantaneous
-  ambiguity resolution in {Global-Navigation-Satellite-System}-based attitude
-  determination applications: A multivariate constrained approach,''
-  \emph{Journal of Guidance, Control, and Dynamics}, vol.~35, no.~1, pp.
-  51--67, 2012.
 
 \bibitem{sun2017mc}
 X.~Sun, C.~Han, and P.~Chen, ``Instantaneous {GNSS} attitude determination: A
