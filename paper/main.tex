@@ -117,15 +117,21 @@ carrier-phase application, from relative positioning to attitude
 determination~\cite{teunissen2012affine}.
 
 The method used to resolve the integers determines when a solution is
-available. Some methods accumulate measurements over several epochs. They
-require every signal to be tracked without interruption, and a cycle slip or
-a loss of lock restarts the process. Other methods start from a prior
-estimate of the attitude. They cannot operate when no such estimate exists,
-which is the case at power-up, after an attitude filter has diverged, and
-while the vehicle is tumbling. A method that resolves the integers from a
-single epoch needs neither measurement history nor a prior estimate. It
-therefore operates in these situations and can re-initialize the other
-methods. This paper presents such a method.
+available. The LAMBDA family~\cite{teunissen1995lambda,chang2005mlambda},
+including its constrained forms
+C-LAMBDA~\cite{teunissen2010compass,teunissen2011testing} and
+MC-LAMBDA~\cite{giorgi2012instantaneous}, starts from a float solution. That
+solution is computed from code observations or from phase measurements
+accumulated over several epochs. In the multi-epoch case every signal must be
+tracked without interruption, and a cycle slip or a loss of lock restarts the
+process. Methods that search in the attitude domain~\cite{wu2019attitude} or
+otherwise rely on a prior attitude estimate~\cite{sun2017mc,sun2025baseline}
+cannot operate when no such estimate exists, which is the case at power-up,
+after an attitude filter has diverged, and while the vehicle is tumbling. A
+method that resolves the integers from a single epoch of phase alone needs
+neither measurement history nor a prior estimate. It therefore operates in
+these situations and can re-initialize the other methods. This paper presents
+such a method.
 
 The established approach to resolving the integers is integer least squares, as
 implemented by the LAMBDA method~\cite{teunissen1995lambda,chang2005mlambda}.
