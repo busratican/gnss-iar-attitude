@@ -142,12 +142,12 @@ The constraint renders the search region non-ellipsoidal, so a dedicated
 search strategy is required. MC-LAMBDA~\cite{giorgi2012instantaneous} extends
 this by requiring the three baselines to form an orthonormal matrix and
 enforces that condition within the search. The known baseline length has also been used as a constraint outside the
-LAMBDA framework: in the ambiguity estimator for attitude systems
-of~\cite{park2003new}, in the resolution scheme under a known base-vector
-length of~\cite{povalyaev2006ambiguity}, and in the single-frequency,
-single-epoch attitude method with a baseline vector constraint
-of~\cite{gong2015baseline}, which is the closest of these in aim to the
-present work.
+LAMBDA framework. Park and Teunissen~\cite{park2003new} apply it in a
+carrier-phase ambiguity estimator for attitude systems, and Povalyaev et
+al.~\cite{povalyaev2006ambiguity} use it to resolve the ambiguities under a
+known base-vector length. Gong et al.~\cite{gong2015baseline} combine it
+with a baseline vector constraint in a single-frequency, single-epoch
+attitude method, which is the closest of these in aim to the present work.
 
 All of these methods begin from a float solution, the real-valued
 least-squares estimate of the ambiguities, around which the integer search is
