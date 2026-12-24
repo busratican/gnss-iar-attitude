@@ -107,16 +107,17 @@ matrix, geometric constraints, single difference, chi-square test.
 \section{Introduction}
 \label{sec:intro}
 
-\IEEEPARstart{K}{nowledge} of a spacecraft's attitude is required for pointing
-an antenna at a ground station, a solar panel at the Sun, or a camera at a
-target. GNSS provides an attractive means of measuring it. When the same
-satellite signal is received at several antennas fixed to the body, the
-orientation of the body follows from the geometry of the array. The
-measurement does not drift, it consumes little power, and the hardware is
-already carried for positioning~\cite{teunissen2012affine,giorgi2013low}. The
-approach has been demonstrated on land vehicles, ships and
-aircraft~\cite{teunissen2011testing}, and in space for formation flying and
-platform control~\cite{teunissen2012affine}.
+\IEEEPARstart{G}{NSS} attitude determination measures the orientation of a
+vehicle from the carrier phase of the same satellite signal received at
+several antennas fixed to the body. Because the antennas are rigidly mounted,
+the vectors between them rotate with the vehicle, and the attitude follows
+from those vectors. The method drifts no more than the satellite signals
+themselves and uses hardware already carried for
+positioning~\cite{teunissen2012affine,giorgi2013low}; it has been applied on
+land, at sea, in the air~\cite{teunissen2011testing} and in
+orbit~\cite{teunissen2012affine}. Its precision, however, depends on
+resolving the carrier-phase integer ambiguities, and doing so from a single
+epoch of measurements is the problem this paper addresses.
 
 The principal difficulty arises from the measurement itself. A receiver
 measures the phase of the carrier wave to a fraction of a millimeter,
