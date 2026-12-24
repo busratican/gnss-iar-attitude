@@ -253,7 +253,7 @@ the whole number belonging to it cannot exceed $L/\lambda$ in magnitude. Each
 integer is confined to an interval roughly $2L/\lambda\approx10.5$ cycles
 wide, holding at most eleven values, so three satellites give at most
 $11^3=1331$ candidate baselines. The interval, widened slightly to allow for
-noise, is written out in Appendix~\ref{app:noise}. Its position moves with the
+noise, is written out in Appendix~\ref{app:details}. Its position moves with the
 measured fractional phase, which is why a grid fixed once and for all will not
 do: it would miss the true integer whenever a baseline happened to point
 within about $18^{\circ}$ of the direction opposite a line of sight. The
@@ -269,7 +269,7 @@ The first is length. A candidate whose length departs from $L$ by more than
 the phase noise can account for is discarded at once. How large a departure to
 allow follows from the noise model rather than from a chosen constant, and the
 tolerance is set so that this step discards nothing the final test would have
-kept (Appendix~\ref{app:noise}).
+kept (Appendix~\ref{app:details}).
 
 The second is perpendicularity, applied two baselines at a time. Candidates
 that will later be judged as a triple must already be close to mutually
@@ -282,7 +282,7 @@ triple the joint test would accept therefore survives the pairwise step, and
 the triple finally selected is unchanged whenever at least one triple is
 acceptable.
 \end{proposition}
-\noindent The proof is in Appendix~\ref{app:pair}.
+\noindent The proof is in Appendix~\ref{app:details}.
 
 The third combines the surviving baselines into triples and drops those with
 $\det\mathbf{B}\le0$, which are mirror images. Each remaining triple is scored
@@ -313,7 +313,7 @@ T=\mathbf{g}^{\top}\bigl(\mathbf{J}\boldsymbol{\Sigma}_b
 \end{equation}
 in which $\boldsymbol{\Sigma}_b$ is the covariance of the three baselines and
 $\mathbf{J}$ the derivative of $\mathbf{g}$ with respect to them. Both are
-given in Appendix~\ref{app:noise}, along with the threshold and the tolerance
+given in Appendix~\ref{app:details}, along with the threshold and the tolerance
 of the length filter.
 
 For the correct candidate $T$ follows a chi-square distribution with six
@@ -326,7 +326,7 @@ rejecting a correct fix against a smaller chance of accepting a wrong one;
 Section~\ref{sec:mc} checks the realized distribution of $T$ against the
 assumed one.
 
-This statistic is not merely a convenient score. Appendix~\ref{app:mcrel}
+This statistic is not merely a convenient score. Appendix~\ref{app:details}
 shows that it is the first-order form of the constraint term of the MC-LAMBDA
 objective (Proposition~\ref{prop:mc}), so ranking candidates by $T$ is, to
 first order, ranking them as MC-LAMBDA would.
@@ -600,7 +600,7 @@ geometry factor and by nothing else.}
 
 \textit{What the filters remove.} The true triple survives the grid bound and
 the length filter in every trial at every noise level, as the lossless setting
-of Appendix~\ref{app:noise} requires. The length filter, not the grid, is what
+of Appendix~\ref{app:details} requires. The length filter, not the grid, is what
 limits the search: of the roughly 1331 candidates per baseline it leaves about
 26. Of the triples built from those, about half are then rejected as
 reflections, since a mirror image satisfies~\eqref{eq:orth} just as well; the
@@ -715,7 +715,7 @@ $\mathbf{r}_j$ spreads over the interval.}
 
 \rev{Weighting those residuals by their covariance gives a single number
 $T_v$ that follows $\chi^2_{3(m-3)}$ when the fix is correct; the covariance
-and the statistic are written out in Appendix~\ref{app:valstat}.}
+and the statistic are written out in Appendix~\ref{app:details}.}
 \rev{and $T_v\sim\chi^2_{3(m-3)}$ under a correct fix. Over 4000 trials at
 2~mm the exceedance rate at a false-alarm rate of 0.001 was 0.0008 to 0.0013 for
 $m=4$ to 14, and the sample mean and variance matched the nominal $3(m-3)$ and
@@ -974,7 +974,10 @@ outdoor static test is planned.
 
 %% ===========================================================================
 \appendices
-\section{Proof of Proposition~\ref{prop:pair}}
+\section{Proofs and Model Details}
+\label{app:details}
+
+\textit{Proof of Proposition~\ref{prop:pair}.}
 \label{app:pair}
 
 Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
@@ -992,13 +995,13 @@ pair statistics below $23.93$ and is not removed. The pair test removes only
 triples with $T>23.93$, which never include the triple of smallest $T$ when
 that value does not exceed $T_{\text{thr}}$. The same inequality applied to a
 single component of $\mathbf{g}$ gives the lossless length tolerance of
-Appendix~\ref{app:noise}.
+Appendix~\ref{app:details}.
 
-\section{The Noise Model and the Test Statistic}
+\textit{The noise model and the test statistic.}
 \label{app:noise}
 \label{sec:prefilter}
 
-\subsection{Observation model and integer bounds}
+\textit{Observation model and integer bounds.}
 
 Let $\mathbf{s}_j$ be the unit line-of-sight vector from the array centre to
 satellite $j$ and let $\mathbf{U}$ have rows $\mathbf{s}_j^{\top}$. For one
@@ -1018,7 +1021,7 @@ where $\sigma_y=\sqrt{2}\,\sigma_m/\lambda$ is the differenced noise in cycles
 and $\kappa_g=4$ is the grid margin. The margin need only be wide enough that
 the true integer is enumerated; it is not what decides acceptance.
 
-\subsection{Baseline covariance}
+\textit{Baseline covariance.}
 
 With $\sigma_m$ the per-antenna phase noise in metres and
 $\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$, the three baselines are
@@ -1031,7 +1034,7 @@ correlated because they share antenna $A_1$:
 which follows from
 $\Cov(\mathbf{b}_k,\mathbf{b}_l)=\sigma_m^2(1+\delta_{kl})\mathbf{P}$.
 
-\subsection{Residual, Jacobian and threshold}
+\textit{Residual, Jacobian and threshold.}
 
 The orthonormality residual is
 $\mathbf{g}(\mathbf{B})=\vech(\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3)
@@ -1051,14 +1054,14 @@ T_{\text{thr}}=2\,\mathrm{gammaincinv}(1-\alpha,\,3)=22.46 .
 A candidate is skipped if $\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$
 is numerically singular, with reciprocal condition number below $10^{-10}$.
 
-\subsection{Length tolerance and pairwise statistic}
+\textit{Length tolerance and pairwise statistic.}
 
 The length filter uses the marginal standard deviation of the baseline norm,
 $s_n=\sqrt{2}\,\sigma_m\|\mathbf{U}^{-\top}\widehat{\mathbf{b}}\|/
 \|\widehat{\mathbf{b}}\|$, with a floor of $10^{-6}$~m, and discards a
 candidate when $\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa_p s_n$. Setting
 $\kappa_p=\sqrt{T_{\text{thr}}}=4.739$ makes it lossless with respect to the
-chi-square rule, by the inequality of Appendix~\ref{app:pair}: a candidate it
+chi-square rule, by the inequality above: a candidate it
 discards already has a component statistic above $T_{\text{thr}}$ and could
 not have been accepted. The false-rejection rate of the decision is therefore
 $\alpha$ and not $\alpha$ plus a filter term. At $\kappa_p=4$ the filter would
@@ -1074,7 +1077,7 @@ statistic $r_{ab}^{2}/(\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab})$
 is $\chi^2_1$ to first order for the true pair, and a triple proceeds only if
 all three lie below the $1-10^{-6}$ quantile, $23.93$.
 
-\subsection{\rev{Validation statistic for extra satellites}}
+\textit{\rev{Validation statistic for extra satellites.}}
 \label{app:valstat}
 
 \rev{Writing $\mathbf{W}$ for the matrix whose rows are
@@ -1088,7 +1091,7 @@ T_v=\mathbf{r}^{\top}\boldsymbol{\Sigma}_r^{-1}\mathbf{r},
 \label{eq:valstat}
 \end{equation}
 
-\section{Relation to the MC-LAMBDA Objective}
+\textit{Relation to the MC-LAMBDA objective.}
 \label{app:mcrel}
 \label{sec:mcrel}
 
@@ -1143,7 +1146,7 @@ set also contains reflections, which the determinant test of
 Section~\ref{sec:enum} removes. Section~\ref{sec:mclambda} compares the two
 rules numerically.
 
-\section{Attitude Covariance for a Filter}
+\textit{Attitude covariance for a filter.}
 \label{app:rmekf}
 \label{sec:rmekf}
 
