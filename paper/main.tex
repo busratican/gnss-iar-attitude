@@ -107,27 +107,23 @@ matrix, geometric constraints, single difference, chi-square test.
 \section{Introduction}
 \label{sec:intro}
 
-\IEEEPARstart{G}{NSS} attitude determination measures the orientation of a
-vehicle from the carrier phase of the same satellite signal received at
-several antennas fixed to the body. Because the antennas are rigidly mounted,
-the vectors between them rotate with the vehicle, and the attitude follows
-from those vectors. The method drifts no more than the satellite signals
-themselves and uses hardware already carried for
-positioning~\cite{teunissen2012affine,giorgi2013low}; it has been applied on
-land, at sea, in the air~\cite{teunissen2011testing} and in
-orbit~\cite{teunissen2012affine}. Its precision, however, depends on
-resolving the carrier-phase integer ambiguities, and doing so from a single
-epoch of measurements is the problem this paper addresses.
+\IEEEPARstart{C}{arrier-phase} measurements from a GNSS receiver are precise
+to a fraction of a millimeter, roughly two orders of magnitude better than the
+ranging code~\cite{giorgi2013low}, but each contains an unknown integer number
+of wavelengths. Resolving these integers is the central problem of precise
+GNSS attitude determination with a body-fixed antenna
+array~\cite{teunissen2012affine}, and the manner in which they are resolved
+decides when a solution is available at all. Methods that accumulate
+measurements over several epochs require every signal to be tracked without
+interruption; a cycle slip or a loss of lock returns the process to its
+start. Methods that start from a prior attitude estimate are unavailable
+precisely when that estimate is missing: at power-up, after an attitude
+filter has diverged, or while the vehicle is tumbling. A method that resolves
+the integers from one epoch of measurements, with no history and no prior,
+covers these situations and can re-initialize the others. Providing such a
+method is the subject of this paper.
 
-The principal difficulty arises from the measurement itself. A receiver
-measures the phase of the carrier wave to a fraction of a millimeter,
-approximately two orders of magnitude more precisely than it measures the
-ranging code~\cite{giorgi2013low}. It cannot, however, measure the number of
-whole wavelengths between the satellite and the antenna. Until these
-integers, the carrier-phase ambiguities, have been determined, the precision
-of the phase measurement cannot be used~\cite{teunissen2012affine}.
-
-The established approach to determining them is integer least squares, as
+The established approach to resolving the integers is integer least squares, as
 implemented by the LAMBDA method~\cite{teunissen1995lambda,chang2005mlambda}.
 When the distance between two antennas is fixed and known, that length
 constrains the search; this is the basis of

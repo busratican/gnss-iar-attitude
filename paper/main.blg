@@ -17,7 +17,7 @@ Done.
 You've used 16 entries,
             4087 wiz_defined-function locations,
             918 strings with 10096 characters,
-and the built_in function-call counts, 13367 in all, are:
+and the built_in function-call counts, 13368 in all, are:
 = -- 1133
 > -- 294
 < -- 141
@@ -33,7 +33,7 @@ cite$ -- 16
 duplicate$ -- 921
 empty$ -- 969
 format.name$ -- 56
-if$ -- 3109
+if$ -- 3110
 int.to.chr$ -- 0
 int.to.str$ -- 15
 missing$ -- 145
