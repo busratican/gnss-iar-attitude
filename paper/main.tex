@@ -48,30 +48,27 @@ Ambiguity Resolution}
 \maketitle
 
 \begin{abstract}
-High-precision GNSS attitude determination requires the integer number of
-carrier wavelengths on each signal path to be resolved before the millimetre
-precision of the phase measurement can be exploited. Conventional methods
-obtain these integers from a float solution computed by least squares, which
-requires code measurements, multiple epochs, or an a priori attitude estimate.
-None of these is available when an attitude filter must be initialized without
-prior information. This paper presents a single-epoch method that uses carrier
-phase alone. The array consists of four antennas mounted rigidly on the
-vehicle at a known spacing. This spacing bounds each integer to a finite
-interval, and the resulting candidate set is enumerated directly. Each
-candidate determines three baseline vectors, which are retained only if their
-lengths match the known spacing and the vectors are mutually orthogonal, as
-the columns of a rotation matrix require. A chi-square statistic tests this
-condition, and its threshold is derived from the assumed measurement noise
-rather than from a tuned constant. The method was evaluated on a satellite
-triple selected from the International Space Station trajectory. The correct
-integers were recovered in all 300 trials at 1~mm and 2~mm phase noise, and in
-99.0\% of trials at 3~mm. At 3~mm, 80.7\% of epochs produced a unique
-admissible solution, and the remaining epochs were reported as unresolved
-rather than fixed incorrectly. An uncalibrated receiver channel bias of
-0.01~cycle left no epoch with a unique solution, so the method reported
-failure instead of returning an incorrect attitude. The method is intended to
-initialize or update an attitude filter rather than to replace one. The
-results assume white measurement noise and a single epoch.
+GNSS attitude determination requires the integer number of carrier wavelengths
+on each signal path to be resolved before carrier-phase precision can be
+exploited. Conventional methods obtain them from a least-squares float
+solution, which requires code measurements, multiple epochs, or an a priori
+attitude estimate. None is available when an attitude filter must be
+initialized without prior information. This paper presents a single-epoch
+method that uses carrier phase alone, for four antennas rigidly mounted at a
+known spacing. The spacing bounds each integer to a finite interval, and the
+candidate set is enumerated directly. Each candidate determines three baseline
+vectors, retained only if their lengths match the spacing and they are
+mutually orthogonal, as the columns of a rotation matrix require. A chi-square
+statistic tests this condition, with a threshold derived from the assumed
+measurement noise rather than from a tuned constant. The method was evaluated
+on a satellite triple from the International Space Station trajectory. The
+correct integers were recovered in all 300 trials at 1~mm and 2~mm phase noise
+and in 99.0\% at 3~mm. At 3~mm, 80.7\% of epochs produced a unique admissible
+solution; the rest were reported as unresolved rather than fixed incorrectly.
+An uncalibrated receiver channel bias of 0.01~cycle left no epoch with a
+unique solution, so the method reported failure rather than a wrong attitude.
+It is intended to initialize or update an attitude filter, not to replace one.
+The results assume white measurement noise and a single epoch.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -79,14 +76,18 @@ GNSS, integer ambiguity resolution, attitude determination, direction cosine
 matrix, geometric constraints, single difference, chi-square test.
 \end{IEEEkeywords}
 
-\rev{\section*{Highlights}
+\rev{\section*{What Is Already Known on This Topic?}
 \begin{itemize}
-\item \textit{What is already known on this topic?} Resolving carrier-phase
+\item Resolving carrier-phase
   integer ambiguities for GNSS attitude determination normally starts from a
   float solution computed by least squares, which requires code observations
   or more than one epoch, and the integer search is then carried out around
   that solution.
-\item \textit{What does this study add?} For a rigid array whose baseline
+\end{itemize}
+
+\section*{What Does This Study Add on This Topic?}
+\begin{itemize}
+\item For a rigid array whose baseline
   lengths are known, the integers can instead be found from a single epoch of
   carrier phase alone, by enumerating a bounded grid and keeping only those
   candidates whose reconstructed baselines form an orthonormal rotation
