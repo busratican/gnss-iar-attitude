@@ -10,7 +10,9 @@
 \citation{teunissen1995lambda,chang2005mlambda}
 \citation{teunissen2010compass,teunissen2012affine,wang2009constrained,teunissen2011testing}
 \citation{giorgi2012instantaneous}
-\citation{park2003new,povalyaev2006ambiguity,gong2015baseline}
+\citation{park2003new}
+\citation{povalyaev2006ambiguity}
+\citation{gong2015baseline}
 \@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
 \newlabel{sec:intro}{{I}{1}{}{}{}}
 \citation{teunissen2012affine}
@@ -26,7 +28,7 @@
 \newlabel{eq:orth}{{1}{2}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}From Phases to a Short List of Candidates}{2}{}\protected@file@percent }
 \newlabel{sec:sd}{{\mbox  {II-B}}{2}{}{}{}}
-\newlabel{eq:cand}{{2}{2}{}{}{}}
+\newlabel{eq:cand}{{2}{3}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-C}}Narrowing the List}{3}{}\protected@file@percent }
 \newlabel{sec:enum}{{\mbox  {II-C}}{3}{}{}{}}
 \newlabel{prop:pair}{{1}{3}{}{}{}}
@@ -47,19 +49,19 @@
 \newlabel{tab:mc}{{II}{5}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces 95th Percentile Baseline and Attitude Error, and Mean Candidate Count per Baseline After the Length Pre-Filter with $\kappa _{p}=\sqrt  {T_{\text  {thr}}}=4.739$ ($\sigma _m=1$, 2, 3~mm)}}{5}{}\protected@file@percent }
 \newlabel{tab:p95}{{III}{5}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Geometry Sensitivity}{5}{}\protected@file@percent }
-\newlabel{sec:longrun}{{\mbox  {IV-A}}{5}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces Synthetic Geometry Study at $\sigma _m=2$~mm, Grouped by $\mathrm  {DOP}_b$ (60 Geometries, 100 Epochs Each). The Last Column Is the Closed-Form RMS Prediction at the Band's Median $\mathrm  {DOP}_b$.}}{6}{}\protected@file@percent }
 \newlabel{tab:geom}{{IV}{6}{}{}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Median baseline error against $\mathrm  {DOP}_b$ for 60 synthetic geometries at $\sigma _m=2$~mm, 100 single epochs each. The line is the closed-form prediction $\sqrt  {2}\sigma _m\mathrm  {DOP}_b$ and is not a fit. Points lie slightly below it because a median is below the RMS of the same error distribution. Open markers denote the five geometries that did not fix the integers correctly in every one of their 100 epochs; a wrong fix displaces the baseline by about one wavelength and places the point above the line.}}{6}{}\protected@file@percent }
 \newlabel{fig:doperr}{{2}{6}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Effect of the Validation Test, $N=300$ Epochs per Row. Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. The ISS Rows Use the 14 Satellites Visible in the Scenario of Section~\ref {sec:iss}.}}{6}{}\protected@file@percent }
-\newlabel{tab:mgt3}{{V}{6}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Geometry Sensitivity}{6}{}\protected@file@percent }
+\newlabel{sec:longrun}{{\mbox  {IV-A}}{6}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Using the Remaining Satellites for Validation}{6}{}\protected@file@percent }
 \newlabel{sec:mgt3}{{\mbox  {IV-B}}{6}{}{}{}}
 \citation{giorgi2012instantaneous,teunissen2012affine}
 \citation{sun2017mc,sun2025baseline}
 \citation{wu2019attitude}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Effect of the Validation Test, $N=300$ Epochs per Row. Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. The ISS Rows Use the 14 Satellites Visible in the Scenario of Section~\ref {sec:iss}.}}{7}{}\protected@file@percent }
+\newlabel{tab:mgt3}{{V}{7}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-C}}Relation to Constrained ILS Methods}{7}{}\protected@file@percent }
 \newlabel{sec:mclambda}{{\mbox  {IV-C}}{7}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-D}}Computational Cost}{7}{}\protected@file@percent }
@@ -86,15 +88,15 @@
 \newlabel{sec:mcrel}{{A}{9}{}{}{}}
 \newlabel{eq:mcobj}{{8}{9}{}{}{}}
 \newlabel{prop:mc}{{2}{9}{}{}{}}
-\newlabel{app:rmekf}{{A}{9}{}{}{}}
-\newlabel{sec:rmekf}{{A}{9}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Effect of Channel Bias ($\sigma _m=1$~mm, $N=300$). $P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the Deterministic Vector $[1,-2,1.5]\beta $ Cycles, So the Largest Component Is $2\beta $; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated $1\sigma $. A Dash Marks a Quantity That Is Undefined Because the True Integer Set Is Never Enumerated.}}{10}{}\protected@file@percent }
-\newlabel{tab:bias}{{VII}{10}{}{}{}}
+\newlabel{app:rmekf}{{A}{10}{}{}{}}
+\newlabel{sec:rmekf}{{A}{10}{}{}{}}
 \newlabel{eq:rmekf}{{9}{10}{}{}{}}
 \@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Sensitivity Studies}{10}{}\protected@file@percent }
 \newlabel{app:sens}{{B}{10}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {B-A}}Receiver Channel Bias}{10}{}\protected@file@percent }
 \newlabel{sec:biasmc}{{\mbox  {B-A}}{10}{}{}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Effect of Channel Bias ($\sigma _m=1$~mm, $N=300$). $P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the Deterministic Vector $[1,-2,1.5]\beta $ Cycles, So the Largest Component Is $2\beta $; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated $1\sigma $. A Dash Marks a Quantity That Is Undefined Because the True Integer Set Is Never Enumerated.}}{10}{}\protected@file@percent }
+\newlabel{tab:bias}{{VII}{10}{}{}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Effect of a Deterministic Per-Satellite, Per-Antenna Offset at $\sigma _m=1$~mm, $N=300$, With the Solver Given the True $\sigma _m$}}{10}{}\protected@file@percent }
 \newlabel{tab:pcv}{{VIII}{10}{}{}{}}
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {B-B}}Unmodeled Per-Antenna Error}{10}{}\protected@file@percent }
