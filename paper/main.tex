@@ -194,9 +194,12 @@ evaluation. Sections~\ref{sec:iss} and~\ref{sec:mc} measure the correct-fix
 rate and the baseline accuracy on a realistic orbit scenario and describe
 the receiver calibration the method would need in practice.
 
-MC-LAMBDA and the present method are compared on two points only: whether a
-float solution is needed before the search, and how the two decision rules
-are related (Proposition~\ref{prop:mc}). Success rate and computing time are
+MC-LAMBDA and the present method are compared on two points only. The first
+is whether a float solution is needed before the search. The second is the
+score each method assigns to a candidate: both measure how far its baselines
+depart from a rotation matrix, and Proposition~\ref{prop:mc} shows that the
+chi-square statistic used here is the linearized form of the MC-LAMBDA
+score. Success rate and computing time are
 not compared, because the standard success-rate measures require a float
 solution and the search cost depends on the data
 (Section~\ref{sec:mclambda}). All results assume white measurement noise and
