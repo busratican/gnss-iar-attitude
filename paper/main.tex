@@ -107,79 +107,81 @@ matrix, geometric constraints, single difference, chi-square test.
 \section{Introduction}
 \label{sec:intro}
 
-\IEEEPARstart{A}{spacecraft} has to know which way it is pointing. Aiming an
-antenna at a ground station, a solar panel at the Sun, or a camera at a target
-all depend on it. GNSS offers an attractive way to measure this: by comparing
-the same satellite signal at several antennas fixed to the body, the
-orientation of the body follows from the geometry. The measurement does not
-drift, it costs little power, and the hardware is already carried for
-positioning~\cite{teunissen2012affine,giorgi2013low}. The approach has been
-demonstrated on land vehicles, ships and
-aircraft~\cite{teunissen2011testing}, and in space on formation flying and
+\IEEEPARstart{K}{nowledge} of a spacecraft's attitude is required for pointing
+an antenna at a ground station, a solar panel at the Sun, or a camera at a
+target. GNSS provides an attractive means of measuring it. When the same
+satellite signal is received at several antennas fixed to the body, the
+orientation of the body follows from the geometry of the array. The
+measurement does not drift, it consumes little power, and the hardware is
+already carried for positioning~\cite{teunissen2012affine,giorgi2013low}. The
+approach has been demonstrated on land vehicles, ships and
+aircraft~\cite{teunissen2011testing}, and in space for formation flying and
 platform control~\cite{teunissen2012affine}.
 
-The difficulty lies in the measurement itself. A receiver reads the phase of
-the carrier wave to within a fraction of a millimetre, roughly a hundred times
-better than it reads the ranging code~\cite{giorgi2013low}. What it cannot
-read is how many whole wavelengths of that carrier lie between the satellite
-and the antenna. Until those whole numbers, the integer ambiguities, are
-known, the precision cannot be used~\cite{teunissen2012affine}.
+The principal difficulty arises from the measurement itself. A receiver
+measures the phase of the carrier wave to a fraction of a millimeter,
+approximately two orders of magnitude more precisely than it measures the
+ranging code~\cite{giorgi2013low}. It cannot, however, measure the number of
+whole wavelengths between the satellite and the antenna. Until these
+integers, the carrier-phase ambiguities, have been determined, the precision
+of the phase measurement cannot be used~\cite{teunissen2012affine}.
 
-The established way to find them is integer least squares, carried out by the
-LAMBDA method~\cite{teunissen1995lambda,chang2005mlambda}. When the distance
-between two antennas is fixed and known, that length constrains the search,
-which is what C-LAMBDA
-exploits~\cite{teunissen2010compass,teunissen2012affine,wang2009constrained,teunissen2011testing};
-the constraint makes the search region non-ellipsoidal, so a dedicated search
-is needed. MC-LAMBDA~\cite{giorgi2012instantaneous} goes further and requires
-the three baselines to form an orthonormal matrix, enforcing that condition
-inside the search. Other schemes have used the known length to bound the
-ambiguities in different
+The established approach to determining them is integer least squares, as
+implemented by the LAMBDA method~\cite{teunissen1995lambda,chang2005mlambda}.
+When the distance between two antennas is fixed and known, that length
+constrains the search; this is the basis of
+C-LAMBDA~\cite{teunissen2010compass,teunissen2012affine,wang2009constrained,teunissen2011testing}.
+The constraint renders the search region non-ellipsoidal, so a dedicated
+search strategy is required. MC-LAMBDA~\cite{giorgi2012instantaneous} extends
+this by requiring the three baselines to form an orthonormal matrix and
+enforces that condition within the search. Other schemes have used the known
+length to bound the ambiguities in different
 ways~\cite{park2003new,povalyaev2006ambiguity,gong2015baseline}.
 
-Every one of these methods begins from the same place: a float solution, the
-real-valued least-squares estimate of the ambiguities, around which the
-integer search is then
+All of these methods begin from a float solution, the real-valued
+least-squares estimate of the ambiguities, around which the integer search is
 organized~\cite{teunissen2012affine}. With carrier phase alone and a single
-epoch, that starting point does not exist. Three baselines observed on $m$
-satellites give $3m$ phase measurements but carry $3m$ unknown ambiguities
-alongside nine baseline components, so the float model is rank-deficient
-whatever $m$ is. Methods built on a float solution therefore need code
-measurements, several epochs, or a prior attitude
-estimate~\cite{sun2017mc,sun2025baseline,wu2019attitude}. Work on reducing the
-cost of the constrained search has followed the same assumption, whether by
-strengthening the float solution with affine
+epoch, no such solution exists. Three baselines observed on $m$ satellites
+provide $3m$ phase measurements but involve $3m$ unknown ambiguities together
+with nine baseline components, so the float model is rank-deficient for every
+$m$. Methods built on a float solution therefore require code measurements,
+multiple epochs, or a prior attitude
+estimate~\cite{sun2017mc,sun2025baseline,wu2019attitude}. Work on reducing
+the cost of the constrained search has retained the same assumption, whether
+by strengthening the float solution with affine
 constraints~\cite{giorgi2013low} or by searching in the attitude
 domain~\cite{wu2019attitude}; single-epoch fixing under single-frequency and
 satellite-deprived conditions has been examined
 in~\cite{nadarajah2013instantaneous}.
 
-This paper takes the missing information from the array instead. The baseline
-vectors depend linearly on the measured phases, so a known baseline length
-confines each ambiguity to a short interval that can be written down in closed
-form. The candidates in that interval are enumerated directly, with no float
-solution and no prior attitude. Each candidate is then reconstructed into
-three baseline vectors, and only those that have the expected length and are
-mutually perpendicular survive. Whether a candidate meets that condition
-closely enough is decided by a chi-square test whose threshold comes from the
-assumed measurement noise, not from a constant chosen by trial.
+This paper obtains the missing information from the array geometry instead.
+Because the baseline vectors depend linearly on the measured phases, a known
+baseline length confines each ambiguity to a short interval that can be
+written in closed form. The candidates within that interval are enumerated
+directly, without a float solution and without a prior attitude. Each
+candidate is then reconstructed into three baseline vectors, and only those
+that have the expected length and are mutually perpendicular are retained.
+Whether a candidate satisfies this condition closely enough is decided by a
+chi-square test whose threshold is derived from the assumed measurement noise
+rather than from a constant chosen by trial.
 
-The contributions are three. First, a single-difference observation model in
-cycles together with an explicit bound on the integer grid
+The paper makes three contributions. First, a single-difference observation
+model in cycles, together with an explicit bound on the integer grid
 (Section~\ref{sec:model}). Second, a chi-square test for orthonormality whose
 threshold follows from the noise model, with two propositions relating it to
 the constrained search of MC-LAMBDA and establishing that the pruning step
 discards no correct candidate (Sections~\ref{sec:noise}
 and~\ref{sec:mcrel}). Third, a numerical evaluation of correct-fix rate and
-baseline accuracy, together with the calibration a real receiver would need
-(Sections~\ref{sec:iss} and~\ref{sec:mc}).
+baseline accuracy, together with the calibration that a real receiver would
+require (Sections~\ref{sec:iss} and~\ref{sec:mc}).
 
-What this paper does not claim is equally definite. It makes no case that the
-method is faster or more accurate than MC-LAMBDA; the cost of the constrained
-search is data dependent and no wall-clock comparison is made here.
-Section~\ref{sec:mclambda} compares the two on the points a phase-only,
-single-epoch model can settle, and says which points it cannot. The results
-assume white measurement noise and a single epoch throughout.
+The scope of the claims should be stated with equal precision. The paper does
+not assert that the method is faster or more accurate than MC-LAMBDA; the
+cost of the constrained search is data dependent, and no wall-clock
+comparison is made. Section~\ref{sec:mclambda} compares the two methods on
+the points that a phase-only, single-epoch model can settle and identifies
+those it cannot. All results assume white measurement noise and a single
+epoch.
 
 %% ===========================================================================
 \section{Method}
@@ -223,14 +225,14 @@ limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
   ground array the same cancellation follows instead from the short baseline.
 \item[(A3)] Satellite positions are known, and the lines of sight are treated
   as parallel at all four antennas.
-\item[(A4)] Multipath and thermal noise are modelled as zero-mean white
+\item[(A4)] Multipath and thermal noise are modeled as zero-mean white
   Gaussian phase noise. This is the weakest of the five. Multipath is
   correlated over the minutes of a pass rather than white, so within one epoch
   it acts as a bias that no snapshot estimator can average away.
-\item[(A5)] Differential antenna phase-centre variation is neglected. Unlike
+\item[(A5)] Differential antenna phase-center variation is neglected. Unlike
   the atmospheric terms it does not cancel in the differences, because it
   depends on the direction of arrival rather than on the path. It is of
-  millimetre order, comparable with the whole error budget
+  millimeter order, comparable with the whole error budget
   (Table~\ref{tab:budget}), and the calibration of Section~\ref{sec:bias} does
   not remove it. Appendix~\ref{app:sens} measures what it costs.
 \end{itemize}
@@ -354,7 +356,7 @@ A calibration good to 0.001 cycle corresponds to about 0.19~mm at L1.
 Two caveats attach. The splitter test excludes the antenna cables and
 low-noise amplifiers, whose delays must be calibrated separately, and the
 offsets drift with temperature, so the calibration has to be repeated or
-modelled across the platform's thermal cycle. Appendix~\ref{app:sens} reports
+modeled across the platform's thermal cycle. Appendix~\ref{app:sens} reports
 what an uncalibrated offset costs. The double-difference model lies outside
 the scope of this paper.
 
@@ -387,7 +389,7 @@ triples remain. Among these, the triples within $1\%$ of the smallest
 baseline DOP ($\mathrm{DOP}_b$ in the tables) are retained and the one with the smallest PRN sum is taken.
 The $1\%$ band is used rather than a plain minimum because the two best
 triples differ by only $0.11\%$ in baseline DOP, so an argument-of-minimum
-rule would not be stable against the kilometre-level orbit error of the
+rule would not be stable against the kilometer-level orbit error of the
 almanac.
 
 The rule selects PRN 5, 6 and 13, whose elevations (geocentric vertical
@@ -1013,7 +1015,7 @@ Appendix~\ref{app:details}.
 
 \textit{Observation model and integer bounds.}
 
-Let $\mathbf{s}_j$ be the unit line-of-sight vector from the array centre to
+Let $\mathbf{s}_j$ be the unit line-of-sight vector from the array center to
 satellite $j$ and let $\mathbf{U}$ have rows $\mathbf{s}_j^{\top}$. For one
 baseline the single-difference observations in cycles satisfy
 $\mathbf{y}_k=\mathbf{U}\mathbf{b}_k/\lambda+\boldsymbol{\epsilon}_k$, with
@@ -1033,7 +1035,7 @@ the true integer is enumerated; it is not what decides acceptance.
 
 \textit{Baseline covariance.}
 
-With $\sigma_m$ the per-antenna phase noise in metres and
+With $\sigma_m$ the per-antenna phase noise in meters and
 $\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$, the three baselines are
 correlated because they share antenna $A_1$:
 \begin{equation}
@@ -1188,7 +1190,7 @@ diagonal.
 \section{\rev{Sensitivity Studies}}
 \label{app:sens}
 
-\rev{Two error sources act on the method in ways the white-noise model does not capture: a fixed offset in each receiver channel, and a per-satellite, per-antenna offset such as phase-centre variation. Both are deterministic, so neither averages away within an epoch.}
+\rev{Two error sources act on the method in ways the white-noise model does not capture: a fixed offset in each receiver channel, and a per-satellite, per-antenna offset such as phase-center variation. Both are deterministic, so neither averages away within an epoch.}
 
 \subsection{Receiver Channel Bias}
 \label{sec:biasmc}
