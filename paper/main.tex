@@ -216,10 +216,11 @@ The array consists of four antennas mounted rigidly on the vehicle. Antenna
 $A_1$ serves as the phase reference, and the other three lie on the body axes
 at the same distance $L$ from it. The three vectors from $A_1$ to the other
 antennas, written as the columns of a matrix $\mathbf{B}$, equal the rotation
-matrix from body axes to Earth-fixed axes multiplied by $L$. The ambiguities
-are resolved by exploiting this structure: whatever the orientation of the
-vehicle, the columns of $\mathbf{B}$ have length $L$ and are mutually
-perpendicular,
+matrix from body axes to Earth-fixed axes multiplied by $L$. This structure is
+what the method uses to resolve the ambiguities. The orientation of the
+vehicle is unknown, but two properties of $\mathbf{B}$ hold for every
+orientation: each column has length $L$, and the three columns are mutually
+perpendicular. In matrix form,
 \begin{equation}
 \mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3,
 \qquad \det\mathbf{B}>0,
