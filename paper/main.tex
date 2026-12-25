@@ -226,7 +226,10 @@ perpendicular. In matrix form,
 \qquad \det\mathbf{B}>0,
 \label{eq:orth}
 \end{equation}
-where the determinant condition excludes reflections. The same constraint is
+The first equality is also satisfied when one of the columns is reversed in
+direction, so that the three columns form a left-handed set, as if the array
+were viewed in a mirror. A rigid array cannot take such a configuration, and
+the condition $\det\mathbf{B}>0$ removes these candidates. The same constraint is
 enforced by MC-LAMBDA inside its integer
 search~\cite{giorgi2012instantaneous,teunissen2012affine}; here it is applied
 after enumeration, as a test on each candidate. Note that a baseline of
