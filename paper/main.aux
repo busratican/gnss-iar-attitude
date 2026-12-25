@@ -35,10 +35,9 @@
 \@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-D}}Acceptance Test}{3}{}\protected@file@percent }
 \newlabel{sec:noise}{{\mbox  {II-D}}{3}{}{}{}}
 \newlabel{eq:chi}{{3}{3}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-E}}Receiver Channel Bias}{3}{}\protected@file@percent }
-\newlabel{sec:bias}{{\mbox  {II-E}}{3}{}{}{}}
-\@writefile{toc}{\contentsline {section}{\numberline {III}Numerical Verification Using the International Space Station Trajectory}{4}{}\protected@file@percent }
-\newlabel{sec:iss}{{III}{4}{}{}{}}
+\newlabel{sec:bias}{{\mbox  {II-D}}{3}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {III}Numerical Verification Using the International Space Station Trajectory}{3}{}\protected@file@percent }
+\newlabel{sec:iss}{{III}{3}{}{}{}}
 \@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Geometry of the three tracked GPS satellites ($S_1$, $S_2$, $S_3$) and the ISS Zarya baseline layout in the ECEF frame. The schematic is not to scale.}}{4}{}\protected@file@percent }
 \newlabel{fig:geometry}{{1}{4}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {IV}Monte Carlo Evaluation}{4}{}\protected@file@percent }
@@ -70,9 +69,9 @@
 \newlabel{sec:timing}{{\mbox  {IV-D}}{7}{}{}{}}
 \@writefile{toc}{\contentsline {section}{\numberline {V}Discussion}{7}{}\protected@file@percent }
 \newlabel{sec:disc}{{V}{7}{}{}{}}
+\citation{teunissen2010compass,giorgi2012instantaneous}
 \@writefile{toc}{\contentsline {section}{\numberline {VI}Conclusion}{8}{}\protected@file@percent }
 \newlabel{sec:concl}{{VI}{8}{}{}{}}
-\citation{teunissen2010compass,giorgi2012instantaneous}
 \citation{teunissen2012affine}
 \@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Proofs and Model Details}{9}{}\protected@file@percent }
 \newlabel{app:details}{{A}{9}{}{}{}}
@@ -87,18 +86,9 @@
 \newlabel{app:mcrel}{{A}{9}{}{}{}}
 \newlabel{sec:mcrel}{{A}{9}{}{}{}}
 \newlabel{eq:mcobj}{{8}{9}{}{}{}}
-\newlabel{prop:mc}{{2}{10}{}{}{}}
-\newlabel{app:rmekf}{{A}{10}{}{}{}}
-\newlabel{sec:rmekf}{{A}{10}{}{}{}}
-\newlabel{eq:rmekf}{{9}{10}{}{}{}}
-\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Sensitivity Studies}{10}{}\protected@file@percent }
-\newlabel{app:sens}{{B}{10}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {B-A}}Receiver Channel Bias}{10}{}\protected@file@percent }
-\newlabel{sec:biasmc}{{\mbox  {B-A}}{10}{}{}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Effect of Channel Bias ($\sigma _m=1$~mm, $N=300$). $P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the Deterministic Vector $[1,-2,1.5]\beta $ Cycles, So the Largest Component Is $2\beta $; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated $1\sigma $. A Dash Marks a Quantity That Is Undefined Because the True Integer Set Is Never Enumerated.}}{10}{}\protected@file@percent }
-\newlabel{tab:bias}{{VII}{10}{}{}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {B-B}}Unmodeled Per-Antenna Error}{10}{}\protected@file@percent }
-\newlabel{sec:pcv}{{\mbox  {B-B}}{10}{}{}{}}
+\newlabel{prop:mc}{{2}{9}{}{}{}}
+\newlabel{app:rmekf}{{A}{9}{}{}{}}
+\newlabel{sec:rmekf}{{A}{9}{}{}{}}
 \bibstyle{IEEEtran}
 \bibdata{refs}
 \bibcite{giorgi2013low}{1}
@@ -111,12 +101,17 @@
 \bibcite{wu2019attitude}{8}
 \bibcite{sun2017mc}{9}
 \bibcite{sun2025baseline}{10}
+\@writefile{lot}{\contentsline {table}{\numberline {VII}{\ignorespaces Effect of Channel Bias ($\sigma _m=1$~mm, $N=300$). $P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the Deterministic Vector $[1,-2,1.5]\beta $ Cycles, So the Largest Component Is $2\beta $; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated $1\sigma $. A Dash Marks a Quantity That Is Undefined Because the True Integer Set Is Never Enumerated.}}{10}{}\protected@file@percent }
+\newlabel{tab:bias}{{VII}{10}{}{}{}}
+\newlabel{eq:rmekf}{{9}{10}{}{}{}}
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  B: Sensitivity to Receiver Channel Bias}{10}{}\protected@file@percent }
+\newlabel{app:sens}{{B}{10}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {B-A}}Receiver Channel Bias}{10}{}\protected@file@percent }
+\newlabel{sec:biasmc}{{\mbox  {B-A}}{10}{}{}{}}
+\@writefile{toc}{\contentsline {section}{References}{10}{}\protected@file@percent }
 \bibcite{wang2009constrained}{11}
 \bibcite{park2003new}{12}
 \bibcite{povalyaev2006ambiguity}{13}
 \bibcite{gong2015baseline}{14}
 \bibcite{nadarajah2013instantaneous}{15}
-\@writefile{lot}{\contentsline {table}{\numberline {VIII}{\ignorespaces Effect of a Deterministic Per-Satellite, Per-Antenna Offset at $\sigma _m=1$~mm, $N=300$, With the Solver Given the True $\sigma _m$}}{11}{}\protected@file@percent }
-\newlabel{tab:pcv}{{VIII}{11}{}{}{}}
-\@writefile{toc}{\contentsline {section}{References}{11}{}\protected@file@percent }
 \gdef \@abspage@last{11}
