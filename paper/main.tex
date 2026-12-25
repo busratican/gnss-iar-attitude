@@ -252,12 +252,9 @@ limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
   Gaussian phase noise. This is the weakest assumption. Multipath is
   correlated over the minutes of a pass rather than white, so within a
   single epoch it acts as a bias that no snapshot estimator can average out.
-\item[(A5)] Differential antenna phase-center variation is neglected. Unlike
-  the atmospheric terms it does not cancel in the differences, because it
-  depends on the direction of arrival rather than on the path. It is of
-  millimeter order, comparable with the total error budget
-  (Table~\ref{tab:budget}), and the calibration of Section~\ref{sec:bias}
-  does not remove it. Its effect is measured in Appendix~\ref{app:sens}.
+\item[(A5)] The antenna phase centers are assumed ideal: the four antennas
+  are taken to be identical, and their phase centers to coincide with the
+  array geometry for every direction of arrival.
 \end{itemize}
 
 \subsection{Observation Model and Candidate Set}
