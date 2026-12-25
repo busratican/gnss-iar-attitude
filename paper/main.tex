@@ -226,10 +226,12 @@ perpendicular. In matrix form,
 \qquad \det\mathbf{B}>0,
 \label{eq:orth}
 \end{equation}
-The first equality is also satisfied when one of the columns is reversed in
-direction, so that the three columns form a left-handed set, as if the array
-were viewed in a mirror. A rigid array cannot take such a configuration, and
-the condition $\det\mathbf{B}>0$ removes these candidates. The same constraint is
+The first equality alone is not sufficient. If one baseline vector is
+reversed in direction, the three columns still have length $L$ and remain
+mutually perpendicular, but they no longer describe the physical array: the
+antenna at the end of that baseline would have to lie on the opposite side of
+the reference antenna, which a rigid mounting does not permit. Such a
+configuration has $\det\mathbf{B}<0$, and the second condition removes it. The same constraint is
 enforced by MC-LAMBDA inside its integer
 search~\cite{giorgi2012instantaneous,teunissen2012affine}; here it is applied
 after enumeration, as a test on each candidate. Note that a baseline of
