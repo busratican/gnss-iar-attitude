@@ -247,7 +247,13 @@ limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
   two antennas $1$~m apart is below $10^{-6}$~m. For a ground array the same
   cancellation follows from the short baseline.
 \item[(A3)] Satellite positions are known, and the lines of sight are treated
-  as parallel at all four antennas.
+  as parallel at all four antennas. A GPS satellite is about
+  $2\times10^{4}$~km from the receiver, so the lines of sight from two
+  antennas $1$~m apart differ in direction by about
+  $1/(2\times10^{7})=5\times10^{-8}$~rad. The resulting error in the
+  projection of a $1$~m baseline is below $5\times10^{-8}$~m, five orders of
+  magnitude smaller than the phase noise. A single line-of-sight matrix
+  $\mathbf{U}$ therefore serves all three baselines.
 \item[(A4)] Multipath and thermal noise are modeled as zero-mean white
   Gaussian phase noise. This is the weakest assumption. Multipath is
   correlated over the minutes of a pass rather than white, so within a
