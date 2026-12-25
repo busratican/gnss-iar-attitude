@@ -209,178 +209,182 @@ a single epoch.
 \section{Method}
 \label{sec:model}
 
-\subsection{The Array and What Is Known About It}
+\subsection{Antenna Array and Assumptions}
 \label{sec:assumptions}
 
-Four antennas are bolted to the vehicle. One of them, $A_1$, is the phase
-reference; the other three sit on the body axes at the same distance $L$ from
-it. Gathered as the columns of a matrix $\mathbf{B}$, the three vectors
-running from $A_1$ to the others are the rotation matrix from body axes to
-Earth-fixed axes, scaled by $L$. Finding the attitude is therefore the same
-problem as finding those three vectors.
-
-What makes that problem tractable is that a rotation matrix cannot be just
-anything. Its columns have a known length and are mutually perpendicular:
+The array consists of four antennas mounted rigidly on the vehicle. Antenna
+$A_1$ serves as the phase reference, and the other three lie on the body axes
+at the same distance $L$ from it. The three vectors from $A_1$ to the other
+antennas, written as the columns of a matrix $\mathbf{B}$, equal the rotation
+matrix from body axes to Earth-fixed axes multiplied by $L$. The ambiguities
+are resolved by exploiting this structure: whatever the orientation of the
+vehicle, the columns of $\mathbf{B}$ have length $L$ and are mutually
+perpendicular,
 \begin{equation}
 \mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3,
 \qquad \det\mathbf{B}>0,
 \label{eq:orth}
 \end{equation}
-the determinant ruling out mirror images. This is the same constraint that
-MC-LAMBDA enforces inside its integer
-search~\cite{giorgi2012instantaneous,teunissen2012affine}; the difference here
-is that it is applied after enumeration, as a test. One matter of scale is
-worth settling early: a baseline of $L=1$~m is not a unit vector in
-wavelengths. At the GPS L1 wavelength of $0.1903$~m it is 5.26 cycles long.
+where the determinant condition excludes reflections. The same constraint is
+enforced by MC-LAMBDA inside its integer
+search~\cite{giorgi2012instantaneous,teunissen2012affine}; here it is applied
+after enumeration, as a test on each candidate. Note that a baseline of
+$L=1$~m is not of unit length in wavelengths: at the GPS L1 wavelength of
+$0.1903$~m it spans 5.26 cycles.
 
-Five assumptions underlie the model. Each is examined, or recorded as a
+The model rests on five assumptions. Each is examined, or recorded as a
 limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
 
 \begin{itemize}
-\item[(A1)] All four antennas feed one receiver with a common oscillator, so
-  receiver and satellite clock errors cancel in the differences.
+\item[(A1)] All four antennas are connected to one receiver with a common
+  oscillator, so that receiver and satellite clock errors cancel in the
+  differences.
 \item[(A2)] Differential atmospheric delay is negligible. At an altitude of
-  about $420$~km the receiver sits above the neutral atmosphere and near the
-  F2 peak, and for any satellite above the local horizon the line of sight
-  recedes from the Earth, so no path crosses the troposphere; the residual
-  ionospheric difference over a $1$~m baseline is below $10^{-6}$~m. For a
-  ground array the same cancellation follows instead from the short baseline.
+  about $420$~km the receiver is above the neutral atmosphere and near the
+  F2 peak; for any satellite above the local horizon the line of sight
+  recedes from the Earth, so no path crosses the troposphere, and the
+  residual ionospheric difference over a $1$~m baseline is below
+  $10^{-6}$~m. For a ground array the same cancellation follows from the
+  short baseline.
 \item[(A3)] Satellite positions are known, and the lines of sight are treated
   as parallel at all four antennas.
 \item[(A4)] Multipath and thermal noise are modeled as zero-mean white
-  Gaussian phase noise. This is the weakest of the five. Multipath is
-  correlated over the minutes of a pass rather than white, so within one epoch
-  it acts as a bias that no snapshot estimator can average away.
+  Gaussian phase noise. This is the weakest assumption. Multipath is
+  correlated over the minutes of a pass rather than white, so within a
+  single epoch it acts as a bias that no snapshot estimator can average out.
 \item[(A5)] Differential antenna phase-center variation is neglected. Unlike
   the atmospheric terms it does not cancel in the differences, because it
   depends on the direction of arrival rather than on the path. It is of
-  millimeter order, comparable with the whole error budget
-  (Table~\ref{tab:budget}), and the calibration of Section~\ref{sec:bias} does
-  not remove it. Appendix~\ref{app:sens} measures what it costs.
+  millimeter order, comparable with the total error budget
+  (Table~\ref{tab:budget}), and the calibration of Section~\ref{sec:bias}
+  does not remove it. Its effect is measured in Appendix~\ref{app:sens}.
 \end{itemize}
 
-\subsection{From Phases to a Short List of Candidates}
+\subsection{Observation Model and Candidate Set}
 \label{sec:sd}
 
-A receiver tracking satellite $j$ at two antennas can subtract one phase
-reading from the other. The difference removes everything the two antennas
-share, the satellite clock, the receiver clock and the atmosphere, and leaves
-the projection of the baseline on the line of sight to that satellite,
-expressed in cycles. Three satellites give three such projections for one
-baseline, which is exactly enough to recover it, except that each projection
-is known only up to a whole number of cycles.
+For satellite $j$, the phase measured at antenna $A_{k+1}$ is subtracted from
+the phase measured at $A_1$. This single difference removes the terms common
+to both antennas, namely the satellite clock, the receiver clock and the
+atmospheric delay, and leaves the projection of baseline $k$ onto the line of
+sight to satellite $j$, expressed in cycles. Three satellites provide three
+such projections for each baseline, which is sufficient to recover it, but
+each projection is known only up to an integer number of cycles.
 
-Collect the three lines of sight as the rows of a matrix $\mathbf{U}$, and the
-three measured fractional phases as $\boldsymbol{\delta\phi}_k$. Were the whole
-numbers $\mathbf{n}_k$ known, the baseline would follow at once:
+Let the three unit line-of-sight vectors form the rows of a matrix
+$\mathbf{U}$, and let $\boldsymbol{\delta\phi}_k$ contain the three measured
+fractional phases of baseline $k$. If the integers $\mathbf{n}_k$ were known,
+the baseline would be given directly by
 \begin{equation}
 \widehat{\mathbf{b}}_k(\mathbf{n}_k)=\lambda\,\mathbf{U}^{-1}
 \bigl(\mathbf{n}_k+\boldsymbol{\delta\phi}_k\bigr).
 \label{eq:cand}
 \end{equation}
-Every candidate set of whole numbers thus yields one candidate baseline, and
-the task becomes choosing among them.
+Each candidate integer vector therefore yields one candidate baseline, and
+resolving the ambiguities amounts to selecting the correct candidate.
 
-The list of candidates is short, and this is what makes the approach work. A
-baseline of length $L$ can project onto any line of sight by at most $L$, so
-the whole number belonging to it cannot exceed $L/\lambda$ in magnitude. Each
-integer is confined to an interval roughly $2L/\lambda\approx10.5$ cycles
-wide, holding at most eleven values, so three satellites give at most
-$11^3=1331$ candidate baselines. The interval, widened slightly to allow for
-noise, is written out in Appendix~\ref{app:details}. Its position moves with the
-measured fractional phase, which is why a grid fixed once and for all will not
-do: it would miss the true integer whenever a baseline happened to point
-within about $18^{\circ}$ of the direction opposite a line of sight. The
-implementation allocates $15^3$ points per baseline and applies the bound as a
-test.
+The candidate set is finite and small. A baseline of length $L$ projects onto
+any line of sight by at most $L$, so the corresponding integer cannot exceed
+$L/\lambda$ in magnitude. Each integer is thus confined to an interval about
+$2L/\lambda\approx10.5$ cycles wide, which contains at most eleven values,
+and three satellites yield at most $11^3=1331$ candidate baselines. The exact
+interval, widened to allow for noise, is given in Appendix~\ref{app:details}.
+Its position depends on the measured fractional phase, so a grid fixed in
+advance would miss the true integer whenever a baseline points within about
+$18^{\circ}$ of the direction opposite a line of sight. The implementation
+therefore allocates $15^3$ grid points per baseline and applies the bound as
+a test.
 
-\subsection{Narrowing the List}
+\subsection{Reduction of the Candidate Set}
 \label{sec:enum}
 
-Three filters are applied in turn, each more expensive than the one before.
+Three filters are applied in sequence, in order of increasing cost.
 
-The first is length. A candidate whose length departs from $L$ by more than
-the phase noise can account for is discarded at once. How large a departure to
-allow follows from the noise model rather than from a chosen constant, and the
-tolerance is set so that this step discards nothing the final test would have
-kept (Appendix~\ref{app:details}).
+The first filter tests length. A candidate whose length differs from $L$ by
+more than the phase noise can explain is discarded. The tolerance is derived
+from the noise model and is set such that no candidate is discarded that the
+final test would have accepted (Appendix~\ref{app:details}).
 
-The second is perpendicularity, applied two baselines at a time. Candidates
-that will later be judged as a triple must already be close to mutually
-perpendicular, and most wrong combinations fail here.
+The second filter tests perpendicularity between pairs of baselines. Any two
+candidates that will later be judged together as part of a triple must
+already be nearly perpendicular; most incorrect combinations fail at this
+stage.
 
 \begin{proposition}[Lossless pruning]
 \label{prop:pair}
-No pairwise statistic exceeds the joint statistic $T$ of~\eqref{eq:chi}. Every
-triple the joint test would accept therefore survives the pairwise step, and
-the triple finally selected is unchanged whenever at least one triple is
-acceptable.
+No pairwise statistic exceeds the joint statistic $T$ of~\eqref{eq:chi}.
+Every triple that the joint test would accept therefore survives the pairwise
+filter, and the triple finally selected is unchanged whenever at least one
+triple is acceptable.
 \end{proposition}
-\noindent The proof is in Appendix~\ref{app:details}.
+\noindent The proof is given in Appendix~\ref{app:details}.
 
-The third combines the surviving baselines into triples and drops those with
-$\det\mathbf{B}\le0$, which are mirror images. Each remaining triple is scored
-by the statistic of the next subsection; the lowest score wins, and the winner
-is accepted only if its score falls below the threshold. An epoch in which
-exactly one triple is acceptable is called uniquely resolved, and the rates
-reported in Section~\ref{sec:mc} refer to these two rules. Nothing in the
-procedure iterates or searches a continuous space: it is a finite enumeration
-throughout.
+The third filter forms triples from the surviving baselines and removes those
+with $\det\mathbf{B}\le0$, which correspond to reflections. Each remaining
+triple is scored by the statistic defined in the next subsection. The triple
+with the smallest score is selected, and it is accepted only if its score is
+below the threshold. An epoch in which exactly one triple is acceptable is
+termed uniquely resolved; the rates reported in Section~\ref{sec:mc} refer to
+these two rules. The procedure neither iterates nor searches a continuous
+space: it is a finite enumeration from beginning to end.
 
-\subsection{How Close Is Close Enough}
+\subsection{Acceptance Test}
 \label{sec:noise}
 
-A candidate triple never satisfies~\eqref{eq:orth} exactly, because the phases
-are noisy. The question is how much deviation to permit, and the answer ought
-to come from the noise rather than from a tolerance chosen by trial.
+Because the phase measurements are noisy, no candidate triple
+satisfies~\eqref{eq:orth} exactly. The permitted deviation must therefore be
+specified, and it is derived from the noise model rather than chosen
+empirically.
 
-Gather the six independent entries of
-$\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3$ into a vector $\mathbf{g}$:
-three of them say how far each baseline is from the right length, the other
-three how far each pair is from perpendicular. Propagating the phase noise
-through to $\mathbf{g}$ and weighting by the covariance that results reduces
-the whole discrepancy to one number,
+Let $\mathbf{g}$ denote the vector of the six independent entries of
+$\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3$. Three entries measure the
+departure of each baseline from length $L$, and three measure the departure
+of each pair from perpendicularity. Propagating the phase noise to
+$\mathbf{g}$ and weighting by the resulting covariance reduces the deviation
+to a single scalar,
 \begin{equation}
 T=\mathbf{g}^{\top}\bigl(\mathbf{J}\boldsymbol{\Sigma}_b
 \mathbf{J}^{\top}\bigr)^{-1}\mathbf{g},
 \label{eq:chi}
 \end{equation}
-in which $\boldsymbol{\Sigma}_b$ is the covariance of the three baselines and
-$\mathbf{J}$ the derivative of $\mathbf{g}$ with respect to them. Both are
-given in Appendix~\ref{app:details}, along with the threshold and the tolerance
-of the length filter.
+where $\boldsymbol{\Sigma}_b$ is the covariance of the three baselines and
+$\mathbf{J}$ is the Jacobian of $\mathbf{g}$ with respect to them. Both are
+given in Appendix~\ref{app:details}, together with the threshold and the
+tolerance of the length filter.
 
-For the correct candidate $T$ follows a chi-square distribution with six
-degrees of freedom, to first order. The six are the redundancy left once the
-integers are fixed: nine differenced measurements determine three attitude
-angles. The acceptance threshold is read straight off that distribution, and
-at a false-alarm rate of 0.001 it is 22.46. Nothing has been tuned. The
-choice of 0.001 is itself a design decision, trading a small chance of
-rejecting a correct fix against a smaller chance of accepting a wrong one;
-Section~\ref{sec:mc} checks the realized distribution of $T$ against the
+For the correct candidate, $T$ follows a chi-square distribution with six
+degrees of freedom to first order. The six degrees of freedom are the
+redundancy that remains once the integers are fixed: nine differenced
+measurements determine the three parameters of a rotation. The acceptance
+threshold is taken directly from this distribution; at a false-alarm rate of
+0.001 it equals 22.46, and no parameter is tuned. The false-alarm rate itself
+is a design choice that balances a small probability of rejecting a correct
+fix against a smaller probability of accepting a wrong one.
+Section~\ref{sec:mc} compares the realized distribution of $T$ with the
 assumed one.
 
-This statistic is not merely a convenient score. Appendix~\ref{app:details}
-shows that it is the first-order form of the constraint term of the MC-LAMBDA
-objective (Proposition~\ref{prop:mc}), so ranking candidates by $T$ is, to
-first order, ranking them as MC-LAMBDA would.
+The statistic also has a direct interpretation. Appendix~\ref{app:details}
+shows that $T$ is the first-order form of the constraint term in the
+MC-LAMBDA objective (Proposition~\ref{prop:mc}). Ranking candidates by $T$ is
+therefore, to first order, equivalent to ranking them by that objective.
 
 \subsection{Receiver Channel Bias}
 \label{sec:bias}
 
-Each receiver channel contributes a fixed phase offset of its own, caused by
-neither the satellite nor the atmosphere. In a single difference it survives
-as a constant per-baseline offset; only a double difference would remove it.
-Being constant, it can be measured: one antenna feeds all four receiver inputs
-through a splitter, and the residuals are recorded and subtracted thereafter.
-A calibration good to 0.001 cycle corresponds to about 0.19~mm at L1.
+Each receiver channel introduces a fixed phase offset that originates in
+neither the satellite nor the atmosphere. In a single difference this offset
+survives as a constant per-baseline bias; only a double difference would
+remove it. Because the offset is constant, it can be calibrated: one antenna
+is connected to all four receiver inputs through a splitter, and the
+resulting residuals are recorded and subtracted thereafter. A calibration
+accurate to 0.001 cycle corresponds to about 0.19~mm at L1.
 
-Two caveats attach. The splitter test excludes the antenna cables and
+Two limitations apply. The splitter test excludes the antenna cables and the
 low-noise amplifiers, whose delays must be calibrated separately, and the
-offsets drift with temperature, so the calibration has to be repeated or
-modeled across the platform's thermal cycle. Appendix~\ref{app:sens} reports
-what an uncalibrated offset costs. The double-difference model lies outside
-the scope of this paper.
+offsets drift with temperature, so the calibration must be repeated or
+modeled over the thermal cycle of the platform. Appendix~\ref{app:sens}
+reports the effect of an uncalibrated offset. The double-difference model is
+outside the scope of this paper.
 
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
