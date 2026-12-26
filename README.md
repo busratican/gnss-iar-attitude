@@ -1,85 +1,47 @@
-# GNSS Single-Epoch Integer Ambiguity Resolution for Attitude Determination
+# Single-Epoch GNSS Integer Ambiguity Resolution with Known Antenna Geometry
 
-Bounded-grid single-epoch integer ambiguity resolution using a known baseline
-length and a chi-square DCM orthonormality test.
+Code and manuscript for a single-epoch, phase-only integer ambiguity
+resolution method for a rigid four-antenna GNSS array. The known baseline
+length bounds each ambiguity to a short interval; the candidates are
+evaluated directly and accepted by a chi-square test on the length and
+orthogonality of the three baselines. No float solution and no prior attitude
+are required.
 
-Yayımlanmamış çalışma. Depo **private**.
+Manuscript: `paper/main.pdf` (submitted to *Electrica*).
 
-## Dizinler
+## Layout
 
-| Dizin | İçerik |
+| Path | Contents |
 |---|---|
-| `paper/` | IEEEtran LaTeX kaynağı |
-| `code/matlab/` | Üretim betikleri |
-| `code/data/` | Geometri, paylaşılan gürültü, TLE — `DURUM.md`'yi okuyun |
-| `code/output/` | Saklanan çalıştırma çıktısı |
-| `code/legacy/` | Arşiv; makale sonuçları için kullanılmaz |
-| `code/python/` | Eksik Python uygulaması — `EKSIK.md` |
-| `docs/` | Referans ve kod denetimi notları |
-| `.claude/agents/` | İnceleme ekibinin tanımları |
+| `paper/` | IEEEtran LaTeX source, bibliography and figures |
+| `code/matlab/` | MATLAB scripts and functions (R2026a; tested with Octave 8.4 for the shared functions) |
+| `code/python/` | Independent Python implementation of the validation study and the figure script |
+| `code/data/` | Scenario file `sat.mat`, stored noise sequences, ISS TLE |
+| `code/output/` | Stored results used in the manuscript |
 
-## Çalıştırma sırası
+## Reproducing the tables and figures
 
-```matlab
-% 1. Senaryoyu üret (code/data/sat.mat yazar). MATLAB gerekir.
-%    Almanağı kendisi indirir; gerçek PRN numaraları verir.
-run code/matlab/gen_scenario_ephemeris.m   % Tablo I, II, III, IV
-
-% 2. Ana yöntem: gürültü taraması + kanal yanlılığı çalışması
-run code/matlab/gnss_sd_joint_ia.m         % Tablo VI, VII, X
-
-% 3. Karşılaştırmalar ve zamanlama
-run code/matlab/gnss_comparisons.m         % Tablo XI, Bölüm IV-C, IV-D
-```
-
-Üç betik de yollarını kendi konumlarına göre çözer (`mfilename('fullpath')`),
-bu yüzden hangi klasörden çalıştırıldıkları fark etmez. Veriyi
-`code/data/`'dan okur, çıktıyı `code/output/`'a yazarlar.
-
-`gen_scenario.mlx` eski sürümdür: `gnssconstellation`'ı navigasyon verisi
-vermeden çağırdığı için ideal takımyıldız modeli kullanır (bütün uydular aynı
-nominal yarıçapta, PRN yok). Karşılaştırma için duruyor.
-
-**Toolbox gereksinimi:** `gen_scenario.mlx` Satellite Communications, Navigation
-ve Aerospace toolbox'larını kullanır (`tleread`, `satelliteScenario`,
-`gnssconstellation`, `lookangles`, `angle2dcm`). Diğer iki betik sade MATLAB'dır
-ve Octave 8.4'te de çalışır — ancak Octave betik içi yerel fonksiyonları
-tanımadığı için her fonksiyonu ayrı dosyaya bölmek gerekir.
-
-**Süre uyarısı:** `gnss_sd_joint_ia.m` budama yapmaz. Octave'de σ=2 mm düzeyi
-tek başına 15 dakikayı aşıyor. Kısaltmak için `cfg.sigma_list_mm` veya
-`cfg.N_mc` düşürülebilir.
-
-## Hangi tablo hangi koddan çıkıyor
-
-| Tablo | Üretici | Durum |
+| Output | Script | Notes |
 |---|---|---|
-| I, II, III | `gen_scenario.mlx` | Üretici var; depodaki `sat.mat` bayat |
-| IV (tek farklar) | `gen_scenario.mlx` | A3/S2 değeri hatalı: −3.7785 yerine −3.7825 |
-| V (sayım izi) | `legacy/finalv2.mlx` | İşaretli kesir kuralı kullanıyor, üretim koduyla aynı dilde değil |
-| VI, VII, X | `gnss_sd_joint_ia.m` | Üretici var; `sat.mat` yenilenince yeniden üretilmeli |
-| VIII (N=2000) | **YOK** | `code/python/EKSIK.md` |
-| IX (60 geometri) | **YOK** | `code/python/EKSIK.md` |
-| XI (zamanlama) | `gnss_comparisons.m` | Değerler mevcut dosyalarla uyuşmuyor; yeniden ölçülmeli |
+| Table I (scenario) | `code/matlab/gen_scenario_ephemeris.m` | writes `code/data/sat.mat`; needs the YUMA almanac for day 322 of 2024 |
+| Tables II, III and Appendix B | `code/matlab/gnss_sd_joint_ia.m` | stored noise, `seed = 1` |
+| Table IV and Fig. 2 data | `code/matlab/gen_sweep.m` | `cfg.run_tail = false` |
+| Fig. 2 | `code/python/make_fig_dop_error.py` | reads `code/output/sweep_results.mat` |
+| Table V (validation with m > 3) | `code/python/mgt3_study.py` | independent implementation |
 
-## Elenen dosyalar
+The Python implementation was cross-checked against the MATLAB pipeline:
+on the three-satellite case both give a uniqueness rate of 0.807 at 3 mm,
+and the validation statistic of `code/matlab/validate_extra.m` agrees with
+`mgt3_study.py` on identical input to a relative difference of 7e-14.
 
-İlk commit'te duruyorlar, `git log` ile erişilebilir:
+## Scenario
 
-- `sd_iar_single_epoch.m` — `gnss_sd_joint_ia.m`'in eski kopyası; tek fark
-  `cfg.k_bound = 4` gürültü payının eksik olması.
-- `comparisons.m` — `gnss_comparisons.m`'in eski kopyası. Tamsayı gerçeğini
-  sabit `floor(y_true)` alıyor; doğrusu epok başına `round(y_true - frac(y))`.
-  Bu, doğru-sabitleme oranını yapay olarak düşürüyor.
+ISS (Zarya), NORAD 25544, TLE epoch 2024-11-17 02:15:22 UTC, propagated with
+SGP4 to 07:15:22 UTC. GPS almanac for day 322 of 2024 (YUMA). Selected
+satellites PRN 5, 6, 13; baseline DOP 1.770.
 
-## İnceleme ekibi
+## Dependencies
 
-| Ajan | Kapsam |
-|---|---|
-| `havacilik-muhendisi` | Geometri, çerçeve dönüşümleri, yörünge, hata bütçesi |
-| `yazilim-muhendisi` | Kodun doğruluğu, sayıların yeniden üretilebilirliği |
-| `profesor` | Bilimsel konumlandırma, yenilik iddiası, hakem bakışı |
-| `ucus-operasyon` | Operasyonel gerçekçilik |
-
-`ucus-operasyon` yalnızca bir inceleme bakış açısıdır. Hiçbir kurumu temsil
-etmez, kurumsal onay ima etmez, yazar listesine veya teşekkür bölümüne girmez.
+MATLAB with the Aerospace and Navigation toolboxes (`tleread`, `propagateOrbit`,
+`gnssconstellation`, `lookangles`), or Octave for the shared functions.
+Python 3 with `numpy`, `scipy`, `matplotlib`.

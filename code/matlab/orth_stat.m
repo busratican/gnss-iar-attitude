@@ -1,11 +1,11 @@
 function [g, J] = orth_stat(B, L, pairs)
-%ORTH_STAT  Ortonormallik artigi ve Jacobian'i.
-%   g = vech(B'B/L^2 - I), 6 kosul: 3 uzunluk (kosegen), 3 diklik (kosegen disi).
+%ORTH_STAT  Orthonormality residual and its Jacobian.
+%   g = vech(B'B/L^2 - I), 6 conditions: 3 lengths (diagonal), 3 orthogonality (off-diagonal).
 %   J = dg/dvec([b1; b2; b3]), 6x9.
 %
-%   Bu fonksiyon gnss_sd_joint_ia.m, gnss_comparisons.m ve gen_sweep.m
-%   tarafindan ORTAK kullanilir. Daha once her birinde ayri kopyasi vardi;
-%   ayni formulun birden fazla yerde durmasi sapma riski tasiyordu.
+%   Shared by gnss_sd_joint_ia.m and gen_sweep.m. Each previously had its own
+%   copy; keeping one implementation removes the risk of divergence.
+%
 g = zeros(6,1);
 J = zeros(6,9);
 for r = 1:6

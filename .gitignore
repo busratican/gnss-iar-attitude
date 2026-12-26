@@ -1,0 +1,12 @@
+# LaTeX build files
+paper/*.aux
+paper/*.blg
+paper/*.log
+paper/*.fls
+paper/*.fdb_latexmk
+paper/*.out
+paper/*.synctex.gz
+paper/p-*.jpg
+# scratch
+*.asv
+__pycache__/

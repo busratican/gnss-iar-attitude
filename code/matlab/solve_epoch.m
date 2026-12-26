@@ -1,8 +1,8 @@
 function out = solve_epoch(y, geo, cfg, sm, SigN, S6, truthN)
-%SOLVE_EPOCH  Bir epok icin tam cozum: aday uretimi, cift budama, min-T secimi.
-%   Cift budama Proposition 1 geregi KAYIPSIZDIR, yani sonuc tam aramayla
-%   ayni olur; tek fark hizdir. N=2000 ve 60 geometri taramasi tam arama ile
-%   pratik degildi (epok basina ~2e4 ucluden ~1-10'a iniyor).
+%SOLVE_EPOCH  Full solution for one epoch: candidate generation, pair pruning, min-T selection.
+%   Pair pruning is LOSSLESS by Proposition 1, so the result equals that of
+%   the exhaustive search; only the speed differs. The N=2000 and 60-geometry
+%   sweeps were impractical with the exhaustive search (~2e4 triples per epoch, reduced to ~1-10).
 out = struct('ok',false,'correct',false,'nPass',0,'T_truth',NaN, ...
              'T_best',NaN,'T_second',NaN,'err_mm',NaN,'ang_deg',NaN,'estN',[]);
 
@@ -43,17 +43,17 @@ out.T_second = secondT;
 out.correct  = isequal(estN, truthN);
 out.err_mm   = sqrt(mean(sum((estB - geo.bl_true).^2, 1)))*1000;
 
-% Tutum hatasi: secilen baz matrisi SO(3)'e izdusurulur
+% Attitude error: the selected baseline matrix is projected onto SO(3)
 Rtrue = geo.bl_true / cfg.L;
 [Uu,~,Vv] = svd(estB / cfg.L);
 Rh = Uu*Vv';
 if det(Rh) < 0, Uu(:,3) = -Uu(:,3); Rh = Uu*Vv'; end
-% Tutum acisi: acos((tr-1)/2) kucuk acilarda kotu kosullu (1e-7 derece icin
-% tam sifir donduruyor). ||R - Rh||_F = 2*sqrt(2)*sin(theta/2) ozdesligi
-% kullanilarak kararli bicimde hesaplaniyor; buyuk acilarda ikisi ayni.
+% Attitude angle: acos((tr-1)/2) is ill-conditioned for small angles (returns
+% exactly zero for 1e-7 deg). The identity ||R - Rh||_F = 2*sqrt(2)*sin(theta/2)
+% is used instead, which is stable; for large angles the two agree.
 out.ang_deg = 2*asind(min(1, norm(Rtrue - Rh, 'fro')/(2*sqrt(2))));
 
-% Gercek ucluNun T'si (ki-kare kuyrugu icin)
+% T of the true triple (for the chi-square tail)
 idx = zeros(1,3); inAll = true;
 for k = 1:3
     m = find(all(candN{k} == truthN(:,k), 1), 1);

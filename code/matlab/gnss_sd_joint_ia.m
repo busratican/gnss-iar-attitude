@@ -5,7 +5,7 @@
 % Method
 %   1. Each baseline k has 3 unknown integers (one per satellite). Fractional
 %      single-difference phases are measured; only candidates with |b_k| = L
-%      (within a 4-sigma pre-filter) are kept.
+%      (within a length pre-filter, see below) are kept.
 %   2. Joint search over one candidate per baseline. For each triple
 %      B = [b1 b2 b3], the orthonormality conditions are
 %          g = vech(B'B/L^2 - I)           (6 conditions: 3 norms, 3 orthogonality)
@@ -28,23 +28,23 @@
 
 clear; clc;
 
-%% ---- Yol kurulumu ----
-% Betik code/matlab/ altinda, veri code/data/ altinda. Hangi klasorden
-% calistirilirsa calistirilsin veriyi bulsun diye yollar betigin kendi
-% konumuna gore cozuluyor.
+%% ---- Paths ----
+% The script lives in code/matlab/ and the data in code/data/; paths are
+% resolved relative to the script's own location so that the data is found
+% from whichever folder the script is run.
 thisDir = fileparts(mfilename('fullpath'));
 if isempty(thisDir), thisDir = pwd; end
 dataDir = fullfile(thisDir, '..', 'data');
 outDir  = fullfile(thisDir, '..', 'output');
-if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
-% Betigin kendi klasoru de yola eklenmeli: orth_stat, pair_prune, pair_mask,
-% make_cands ve solve_epoch artik ayri dosyalar. Baska bir klasorden
-% calistirildiginda bu satir olmazsa 'undefined function' hatasi alinir.
+if ~isfolder(dataDir), error('Data folder not found: %s', dataDir); end
+% The script's own folder must also be on the path: orth_stat, pair_prune,
+% pair_mask, make_cands and solve_epoch are separate files. Without this line
+% an 'undefined function' error occurs when running from another folder.
 addpath(thisDir);
 addpath(dataDir);
 
-% Senaryo dosyasi. Ikinci (duyarlilik) vakasi icin 'sat_median.mat' yapin;
-% gen_scenario_ephemeris.m onu forcePRN = [5 17 22] ile uretir.
+% Scenario file. For the second (sensitivity) case use 'sat_median.mat',
+% which gen_scenario_ephemeris.m produces with forcePRN = [5 17 22].
 scenarioFile = 'sat.mat';
 
 
@@ -60,12 +60,12 @@ cfg.alpha         = 0.001;                              % significance level of 
 cfg.dof           = 6;                                  % 3 norm + 3 orthogonality conditions
 cfg.thr           = 2*gammaincinv(1 - cfg.alpha, cfg.dof/2);  % chi2_6 quantile (base MATLAB)
 cfg.pairs         = [1 1; 1 2; 1 3; 2 2; 2 3; 3 3];     % indices of vech(.) entries
-% Uzunluk on-filtresinin yari genisligi. kappa = sqrt(thr) secildiginde zincir
-% KAYIPSIZ olur: uzunluk artigi kappa*sigma'yi asan bir aday, ortonormalligin
-% ilk uc kosulundan yalnizca biriyle bile T > thr verir, yani ki-kare testinde
-% zaten elenirdi. Dolayisiyla on-filtre hicbir kabul edilebilir adayi atmaz ve
-% makalenin "4 sigma on-filtresi gercek adaylarin ~6e-5'ini atar" hesabi
-% gereksizlesir. Onceki deger 4 idi (kayip 6.33e-5).
+% Half-width of the length pre-filter. With kappa = sqrt(thr) the chain is
+% LOSSLESS: a candidate whose length residual exceeds kappa*sigma already gives
+% T > thr through one of the first three orthonormality conditions alone, so
+% it would be rejected by the chi-square test anyway. The pre-filter therefore
+% discards no acceptable candidate. The previous value was 4 (loss 6.33e-5
+% of true candidates per epoch).
 cfg.k_pre         = sqrt(cfg.thr);                      % = 4.7389, kayipsiz
 cfg.seed          = 1;                                  % reset per case (reproducible)
 cfg.dataDir       = '';                                 % asagida doldurulur
@@ -93,11 +93,11 @@ geo.U  = D ./ vecnorm(D, 2, 2);           % unit LOS vectors, one per row (3x3)
 R_true      = BE';
 Ab          = [zeros(3,1), cfg.L*eye(3)]; % A1 (origin), A2, A3, A4 in body frame
 Ae          = geo.B0 + R_true*Ab;         % true ECEF antenna positions (3x4)
-% Gercek bazlari dogrudan L*R_true olarak kur. ECEF konumlarini cikarmak
-% (|B0| ~ 6.8e6 m, eps = 9.3e-10 m) referans matriste ||B'B - I|| ~ 6e-10
-% birakiyordu; bu, tutum hatasi olcutunun tabanini 1e-6 yerine 8e-4 dereceye
-% cikariyor ve sigma = 0 satirini yaniltici yapiyordu. gen_sweep.m zaten
-% boyle kuruyordu.
+% Build the true baselines directly as L*R_true. Differencing ECEF positions
+% (|B0| ~ 6.8e6 m, eps = 9.3e-10 m) left ||B'B - I|| ~ 6e-10 in the reference
+% matrix, which raised the floor of the attitude-error metric from 1e-6 to
+% 8e-4 deg and made the sigma = 0 row misleading. gen_sweep.m already did
+% this.
 geo.bl_true = cfg.L * R_true;             % true baselines, columns = b_1..b_3 [m]
 
 % Exact (not linearised) total phases in cycles: phi(j,k) = |s_j - A_k| / lambda
@@ -145,19 +145,19 @@ for i = 1:numel(res)
 end
 
 fprintf('\n%6s | %9s %10s %10s %10s\n', ...
-    'sigma', 'n_correct', 'RMSE|dogru', 'med|dogru', 'P95|dogru');
+    'sigma', 'n_correct', 'RMSE|correct', 'med|correct', 'P95|correct');
 for i = 1:numel(res)
     r = res{i};
     fprintf('%4g mm | %9d %7.3f mm %7.3f mm %7.3f mm\n', ...
         r.sigma_mm, r.n_correct_used, ...
         r.rmse_correct_mm, r.median_correct_mm, r.p95_correct_mm);
 end
-fprintf(['Yukaridaki RMSE yalnizca dogru sabitlenen epoklari kapsar. Karisik RMSE\n' ...
-         '(ilk tablo) yanlis sabitlemelerin ~1 dalga boyu hatasiyla sisirilir.\n']);
+fprintf(['The RMSE above covers correctly fixed epochs only. The pooled RMSE\n' ...
+         '(first table) is inflated by the ~1-wavelength error of wrong fixes.\n']);
 
-fprintf(['P_s + P_f + P_u = 1. "P_f silent" = yanlis sabitleme VE tek kabul\n' ...
-         'edilebilir uclu, yani yontemin uyari verecek rakibi yok.\n' ...
-         'T2 = secilenin en yakin rakibinin T degeri (ayirt edicilik).\n']);
+fprintf(['P_s + P_f + P_u = 1. "P_f silent" = wrong fix AND a single admissible\n' ...
+         'triple, i.e. the method has no competitor to warn it.\n' ...
+         'T2 = T of the closest competitor of the selected triple (separability).\n']);
 
 fprintf('\nMean candidates per baseline (after %.4f-sigma pre-filter):\n', cfg.k_pre);
 for i = 1:numel(res)
@@ -207,13 +207,13 @@ end
 fprintf('Note: "correct" is defined against the bias-free integers, so it is ~0 for uncalibrated cases by construction.\n');
 
 %% ---------------- Save full-precision results ----------------
-% Tablo VI, VII ve X degerleri buradan okunur; makaleye girmeden once
-% yuvarlanir. Konsol ciktisi yuvarlanmis oldugu icin tek basina yeterli degil.
+% The table values are read from this file; they are rounded only when they
+% enter the paper. The console output is rounded and therefore not sufficient.
 if ~isfolder(outDir), mkdir(outDir); end
 prov = struct('scenarioFile', scenarioFile, 'run_date', datestr(now, 31), ...
               'matlab_ver', version());
 save(fullfile(outDir, 'joint_ia_results.mat'), 'res', 'biasRes', 'cfg', 'prov', '-v7');
-fprintf('\nSonuclar kaydedildi: %s\n', fullfile(outDir, 'joint_ia_results.mat'));
+fprintf('\nResults saved: %s\n', fullfile(outDir, 'joint_ia_results.mat'));
 
 %% ======================================================================
 function r = run_case(sigma_mm, bcase, cfg, geo)
@@ -240,8 +240,8 @@ P    = Ui*Ui';
 SigN = kron([2 1 1; 1 2 1; 1 1 2], P);            % 9 x 9, unit scale
 
 n_truth_in = 0; n_correct = 0; n_failed = 0; n_unique = 0;
-n_uniq_wrong = 0;          % tek kabul edilebilir uclu VAR ama YANLIS (sessiz hata)
-corr_all = false(0);        % epok basina: sabitleme dogru muydu
+n_uniq_wrong = 0;          % a single admissible triple exists but is WRONG (silent failure)
+corr_all = false(0);        % per epoch: was the fix correct
 T_truth    = [];
 T_second   = [];           % secilenin en yakin rakibinin T'si (ayirt edicilik)
 err_mm_all = [];
@@ -385,13 +385,13 @@ for mc = 1:cfg.N_mc
     if isCorrect
         n_correct = n_correct + 1;
     elseif n_pass == 1
-        % Tek aday kabul edildi ve YANLIS: yontemin uyari verecek ikinci adayi
-        % yok. Fazlalik olmadigi icin bu durum gozlemlerden tespit edilemez.
+        % A single candidate was accepted and is WRONG: the method has no second
+        % candidate to warn it. Without redundancy this cannot be detected from the observations.
         n_uniq_wrong = n_uniq_wrong + 1;
     end
 
-    % Tutum hatasi (derece). Secilen baz matrisi SO(3)'e izdusurulur, sonra
-    % gercek donmeyle arasindaki aci: theta = acos((tr(R'*Rhat)-1)/2).
+    % Attitude error (deg). The selected baseline matrix is projected onto SO(3),
+    % then the angle to the true rotation: theta = acos((tr(R'*Rhat)-1)/2).
     Rtrue = geo.bl_true / L;
     [Uu, ~, Vv] = svd(est_B / L);
     Rh = Uu*Vv';
@@ -399,9 +399,9 @@ for mc = 1:cfg.N_mc
         Uu(:,3) = -Uu(:,3);
         Rh = Uu*Vv';
     end
-    % Tutum acisi: acos((tr-1)/2) kucuk acilarda kotu kosullu (1e-7 derece icin
-    % tam sifir donduruyor). ||R - Rh||_F = 2*sqrt(2)*sin(theta/2) ozdesligi
-    % kullanilarak kararli bicimde hesaplaniyor; buyuk acilarda ikisi ayni.
+    % Attitude angle: acos((tr-1)/2) is ill-conditioned for small angles (returns
+    % exactly zero for 1e-7 deg). The identity ||R - Rh||_F = 2*sqrt(2)*sin(theta/2)
+    % is used instead, which is stable; for large angles the two agree.
     ang_deg_all(end+1) = 2*asind(min(1, norm(Rtrue - Rh, 'fro')/(2*sqrt(2)))); %#ok<AGROW>
 end
 
@@ -410,11 +410,11 @@ r.sigma_mm   = sigma_mm;
 r.truth_in   = n_truth_in / N;
 r.correct    = n_correct / N;
 r.unique     = n_unique / N;
-% P_s + P_f + P_u = 1 ayrismasi (basarili / yanlis sabitleme / cozumsuz)
+% Decomposition P_s + P_f + P_u = 1 (correct fix / wrong fix / unresolved)
 r.P_s        = n_correct / N;
 r.P_u        = n_failed  / N;
 r.P_f        = 1 - r.P_s - r.P_u;
-r.P_f_silent = n_uniq_wrong / N;   % yanlis, ustelik tek aday: sessiz hata
+r.P_f_silent = n_uniq_wrong / N;   % wrong and the only candidate: silent failure
 r.mean_cands = mean(cand_count, 1);
 r.n_failed   = n_failed;
 
@@ -452,9 +452,9 @@ else
     va = sort(ang_deg_all);
     r.ang_p95_deg = va(ceil(0.95*numel(va)));
 end
-% DIKKAT: T_second bos olmayabilir ama tamami Inf olabilir (sigma = 0'da
-% genellikle tek aday kalir, rakip yoktur). Suzgecten sonra bosluk kontrolu
-% sart; dogrudan median(...) Octave'de hata veriyor.
+% NOTE: T_second may be non-empty but entirely Inf (at sigma = 0 usually a
+% single candidate remains, with no competitor). An emptiness check after
+% filtering is required; a direct median(...) errors in Octave.
 T2v = T_second(isfinite(T_second));
 if isempty(T2v)
     r.T2_median = NaN;
@@ -470,9 +470,9 @@ else
     r.p95_mm    = v(ceil(0.95*numel(v)));
     r.frac_under_5mm = mean(err_mm_all < 5);
 
-    % Yalnizca DOGRU sabitlenen epoklar. Yanlis sabitleme ~1 dalga boyu
-    % olceginde hata verdigi icin karisik RMSE yanlislarin egemenligine girer
-    % ve medyandan on kat buyuk cikabilir; makalede bu kosullu deger raporlanir.
+    % Correctly fixed epochs only. A wrong fix gives an error of ~1 wavelength,
+    % so a pooled RMSE is dominated by the wrong fixes and can be ten times the
+    % median; the paper reports this conditional value.
     ok = corr_all(:)' & isfinite(err_mm_all);
     r.n_correct_used = sum(ok);
     if any(ok)

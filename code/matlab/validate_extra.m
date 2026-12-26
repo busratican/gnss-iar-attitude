@@ -1,46 +1,48 @@
 function [Tv, dofv, r] = validate_extra(Bc, Uex, dphi_ex, sm, cfg)
-%VALIDATE_EXTRA  m > 3 dogrulama istatistigi.
+%VALIDATE_EXTRA  Validation statistic for m > 3 satellites.
 %
-%   Uc uydulu alt kumede tamsayilar sabitlendikten sonra elde edilen aday baz
-%   matrisi Bc, kalan m-3 uydunun gozlemleriyle sinanir. Bu uydularin
-%   tamsayilari BILINMIYOR; sinanan sey, ongorulen tek farkin bir tamsayi
-%   artı gozlenen kesire ne kadar yakin oldugu.
+%   After the integers have been fixed on the three-satellite subset, the
+%   candidate baseline matrix Bc is tested against the observations of the
+%   remaining m-3 satellites. Their integers are UNKNOWN; what is tested is
+%   how close the predicted single difference is to an integer plus the
+%   observed fractional part.
 %
-%   Girdi:
-%     Bc      : 3x3 aday baz matrisi [m], sutunlar b_1..b_3
-%     Uex     : (m-3) x 3, kalan uydularin birim LOS vektorleri (satir basina bir uydu)
-%     dphi_ex : (m-3) x 3, o uydularin gozlenen tek fark kesirleri [cevrim]
-%     sm      : faz gurultusu [m] (anten basina)
-%     cfg     : .lambda, .U3inv (3 uydulu alt kumenin U'sunun tersi), .Pm
+%   Input:
+%     Bc      : 3x3 candidate baseline matrix [m], columns b_1..b_3
+%     Uex     : (m-3) x 3, unit LOS vectors of the remaining satellites (one per row)
+%     dphi_ex : (m-3) x 3, observed single-difference fractions of those satellites [cycles]
+%     sm      : phase noise [m] (per antenna)
+%     cfg     : .lambda, .U3inv (inverse of U of the three-satellite subset), .Pm
 %
-%   Cikti:
-%     Tv   : dogrulama istatistigi
+%   Output:
+%     Tv   : validation statistic
 %     dofv : 3*(m-3)
-%     r    : (m-3) x 3 artiklar [cevrim], [-0.5, 0.5)
+%     r    : (m-3) x 3 residuals [cycles], in [-0.5, 0.5)
 %
-%   TURETIM
-%   w_j = U3^-T u_j, W = [w_j^T] satirlari olmak uzere artik
+%   DERIVATION
+%   With w_j = U3^-T u_j and W = [w_j^T] (rows), the residual is
 %       r(:,k) = W E3(:,k) - E_ek(:,k),
-%   dolayisiyla
+%   hence
 %       Cov(r(:,k), r(:,l)) = sigma_phi^2 (1 + delta_kl) (W W^T + I)
 %       Sigma_r = sigma_phi^2 * Pm (x) (W W^T + I)
-%   ve dogru sabitlemede Tv ~ chi2(3(m-3)).
+%   and under a correct fix Tv ~ chi2(3(m-3)).
 %
-%   DEPODAKI DURUMU
-%   Bu fonksiyon makaledeki Tablo VIII'i URETMIYOR. O tablo
-%   code/python/mgt3_study.py ile uretildi (bagimsiz Python uygulamasi).
-%   Burasi ayni istatistigin MATLAB karsiligi; boru hattina baglamak
-%   isteyenler icin duruyor ve Python uygulamasina karsi dogrulandi:
-%   ayni girdide Tv = 726.2135252332, bagil fark 6.8e-14.
+%   STATUS IN THIS REPOSITORY
+%   This function does NOT produce the validation table of the paper; that
+%   table was produced by code/python/mgt3_study.py (independent Python
+%   implementation). This is the MATLAB counterpart of the same statistic,
+%   kept for those who wish to wire it into the pipeline, and verified against
+%   the Python implementation: on identical input Tv = 726.2135252332,
+%   relative difference 6.8e-14.
 %
-%   Baglamak icin: gnss_sd_joint_ia.m'de aday kabul edildikten sonra cagirin,
-%   Tv >= chi2inv(1-alpha, 3*(m-3)) ise adayi eleyin. Gereken alanlar
-%   sat.mat'te var: vis_los, sel_in_vis.
+%   To wire it in: call after a candidate is accepted in gnss_sd_joint_ia.m and
+%   reject the candidate if Tv >= chi2inv(1-alpha, 3*(m-3)). The required
+%   fields exist in sat.mat: vis_los, sel_in_vis.
 %
-%   Yanlis sabitlemede Bc bir dalga boyu olceginde kayar; u_j^T U3^-1 E
-%   genelde tamsayi olmadigi icin artiklar [-0.5,0.5) uzerinde dagilir ve Tv
-%   buyur. Sentetik denemede ayirt etme gucu: m=4'te %79, m=6'da %99.8,
-%   m>=8'de %100 (sigma_m = 2 mm, alpha = 0.001).
+%   Under a wrong fix Bc is displaced by a wavelength-scale amount; since
+%   u_j^T U3^-1 E is generally not an integer, the residuals spread over
+%   [-0.5, 0.5) and Tv grows. Discriminating power in the synthetic test:
+%   79% at m=4, 99.8% at m=6, 100% at m>=8 (sigma_m = 2 mm, alpha = 0.001).
 
 mex  = size(Uex, 1);
 dofv = 3*mex;

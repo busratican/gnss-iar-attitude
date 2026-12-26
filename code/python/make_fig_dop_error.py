@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Sekil 2: 60 sentetik geometride medyan baz hatasi, DOP_b'ye karsi.
+"""Fig. 2: median baseline error against DOP_b for 60 synthetic geometries.
 
-Girdi : code/output/sweep_results.mat  (gen_sweep.m Bolum B'nin ciktisi)
-Cikti : paper/figures/dop_error.png
+Input : code/output/sweep_results.mat  (output of gen_sweep.m, Part B)
+Output: paper/figures/dop_error.png
 
-Cizgi bir uyum degil, kapali form tahmin sqrt(2)*sigma*DOP_b. Noktalar cizginin
-altinda kalir cunku y ekseni bir MEDYAN, cizgi bir RMS; ayni dagilimin medyani
-RMS'inden kucuktur ve oran geometriye gore 0.93'ten 0.83'e kayar.
+The line is not a fit but the closed-form prediction sqrt(2)*sigma*DOP_b.
+Points lie below the line because the y axis is a MEDIAN and the line an RMS;
+the median of the same distribution is smaller than its RMS, and the ratio
+drifts from 0.93 to 0.83 with geometry.
 """
 import sys, pathlib
 import numpy as np, scipy.io as sio
@@ -21,7 +22,7 @@ SIG  = 2.0   # mm, gen_sweep.m cfg.sigma_geom_mm
 S = sio.loadmat(str(MAT), squeeze_me=True, struct_as_record=False)
 G = np.atleast_1d(S["geomRes"])
 rows = {int(np.asarray(g.mask_deg).ravel()[0]): np.asarray(g.rows, float) for g in G}
-# rows sutunlari: [DOP_b, correct, unique, err_median_mm, ang_median_deg]
+# columns of rows: [DOP_b, correct, unique, err_median_mm, ang_median_deg]
 
 plt.rcParams.update({"font.size": 9, "axes.labelsize": 9, "legend.fontsize": 7,
                      "xtick.labelsize": 7, "ytick.labelsize": 7,
@@ -34,11 +35,11 @@ ax.plot(x, np.sqrt(2)*SIG*x, "-", color="#444444", lw=1.2, zorder=1)
 handles = []
 for m, mk, lab in [(0, "o", "0$^\\circ$ mask"), (10, "^", "10$^\\circ$ mask")]:
     R = rows[m]; d, c, e = R[:, 0], R[:, 1], R[:, 3]
-    ok = c >= 1.0                       # dolu isaret: 100 epokun 100'u dogru
+    ok = c >= 1.0                       # filled marker: 100 of 100 epochs correct
     handles.append(ax.plot(d[ok], e[ok], mk, ms=4.5, color="#1F6FB4",
                            mec="#13456F", mew=0.5, ls="none", label=lab, zorder=3)[0])
 for m, mk in [(0, "o"), (10, "^")]:
-    R = rows[m]; bad = R[:, 1] < 0.99   # acik isaret: dogru oran < 0.99
+    R = rows[m]; bad = R[:, 1] < 0.99   # open marker: correct rate < 0.99
     hb = ax.plot(R[bad, 0], R[bad, 3], mk, ms=4.5, mfc="none", color="#C8461E",
                  mew=1.0, ls="none", zorder=4, label="not correct in every epoch")[0]
 handles.append(hb)
@@ -54,4 +55,4 @@ ax.text(0.98, 0.04, r"line: $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ (predicted RMS)
         transform=ax.transAxes, ha="right", va="bottom", fontsize=7, color="#444444")
 pathlib.Path(OUT).parent.mkdir(parents=True, exist_ok=True)
 fig.savefig(str(OUT)); plt.close(fig)
-print(f"yazildi: {OUT}")
+print(f"written: {OUT}")

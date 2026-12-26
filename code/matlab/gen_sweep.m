@@ -1,20 +1,20 @@
-%% Tablo VIII (uzun kosum ki-kare kuyrugu) ve Tablo IX (sentetik geometri taramasi)
+%% Synthetic geometry sweep (Table IV and Fig. 2); optional chi-square tail study (Part A)
 %
-% Bu iki tablonun uretici kodu daha once teslim edilmemisti; makale onlari
-% "the Python implementation"a atfediyordu ve o uygulama elde yoktu. Burada
-% MATLAB'da yeniden yazildi, boylece her tablo tek dilde ve tek seed akisinda
-% uretiliyor.
+% Part B generates 60 synthetic geometries and runs 100 epochs each at
+% sigma_m = 2 mm; it is the source of Table IV and of the data behind Fig. 2.
+% Part A is a long-run chi-square tail study on the ISS geometry that is not
+% used in the paper and is skipped by default (run_tail = false).
 %
-% Hiz: cift budama (Proposition 1) KAYIPSIZ oldugu icin kullanilmistir. Tam
-% arama ile sonuc aynidir; epok basina uclu sayisi ~2e4'ten ~1-10'a iner,
-% N=2000 ve 6000 epokluk tarama ancak boyle pratik olur.
+% Speed: pair pruning (Proposition 1) is LOSSLESS and is therefore used. The
+% result equals that of the exhaustive search; the number of triples per epoch
+% falls from ~2e4 to ~1-10, which is what makes the sweep practical.
 %
-% Gerekli: code/data/sat.mat (gen_scenario_ephemeris.m ile uretilmis)
-% Yazar  : code/output/sweep_results.mat, code/output/noise_tail.mat
+% Requires: code/data/sat.mat (produced by gen_scenario_ephemeris.m)
+% Writes  : code/output/sweep_results.mat (and noise_tail.mat if Part A runs)
 
 clear; clc;
 
-%% ---- Yol kurulumu ----
+%% ---- Paths ----
 thisDir = fileparts(mfilename('fullpath'));
 if isempty(thisDir), thisDir = pwd; end
 dataDir = fullfile(thisDir, '..', 'data');
@@ -23,7 +23,7 @@ addpath(thisDir); addpath(dataDir);
 if ~isfolder(outDir), mkdir(outDir); end
 scenarioFile = 'sat.mat';
 
-%% ---- Ayarlar ----
+%% ---- Settings ----
 cfg.L          = 1.0;
 cfg.lambda     = 299792458/1575.42e6;
 cfg.alpha      = 0.001;
@@ -37,28 +37,28 @@ cfg.alpha_pair = 1e-6;
 cfg.thr_pair   = 2*gammaincinv(1 - cfg.alpha_pair, 1/2);    % 23.928
 cfg.seed       = 1;
 
-% Tablo VIII (ki-kare kuyrugu) makaleden cikarildi: N = 2000 ile 1e-3'un altini
-% cozemiyor, yani olctugunu iddia ettigi seyi olcemiyor. Bolum A varsayilan
-% olarak atlanir; yeniden uretmek icin true yapin.
+% Part A (chi-square tail) is not in the paper: with N = 2000 it cannot resolve
+% rates below 1e-3, i.e. it cannot measure what it claims to measure. It is
+% skipped by default; set true to reproduce it.
 cfg.run_tail      = false;
 
-cfg.N_tail        = 2000;        % Tablo VIII (yalnizca run_tail = true ise)
+cfg.N_tail        = 2000;        % Part A only (run_tail = true)
 cfg.sigma_tail_mm = [1 2 3];
-cfg.n_geom        = 30;          % Tablo IX, maske basina
+cfg.n_geom        = 30;          % geometries per mask (Part B)
 cfg.masks_deg     = [0 10];
 cfg.N_geom_ep     = 100;
 cfg.sigma_geom_mm = 2;
 
 rng(cfg.seed);
 
-%% ---- Izgara (her iki bolum icin ortak) ----
+%% ---- Grid (shared by both parts) ----
 bound = cfg.L/cfg.lambda;
 g1 = floor(-bound)-1 : ceil(bound)+1;
 [G1,G2,G3] = ndgrid(g1,g1,g1);
 Ngrid = [G1(:)'; G2(:)'; G3(:)'];
 
 %% ======================================================================
-%% BOLUM A — Tablo VIII: ISS geometrisi, N = 2000   (varsayilan: ATLANIR)
+%% PART A - chi-square tail on the ISS geometry, N = 2000   (default: SKIPPED)
 %% ======================================================================
 tailRes = struct([]);
 if cfg.run_tail
@@ -80,10 +80,10 @@ y_true_A = -(phi(:,2:4) - phi(:,1));          % y_jk = phi_1j - phi_(k+1),j
 
 P   = inv(geoA.U)*inv(geoA.U)';
 dopA = sqrt(trace(inv(geoA.U'*geoA.U)));
-fprintf('Bolum A: ISS geometrisi, PRN %s, DOP_b = %.4f\n', ...
+fprintf('Part A: ISS geometry, PRN %s, DOP_b = %.4f\n', ...
         mat2str(S.sat_prn(:)'), dopA);
 
-% Gurultu: N=2000 icin YENI dosya. Mevcut noise_s*.mat (N=300) DEGISTIRILMEZ.
+% Noise: a NEW file for N=2000. The existing noise_s*.mat (N=300) is NOT modified.
 E_tail = randn(3, 4, cfg.N_tail);
 save(fullfile(outDir,'noise_tail.mat'), 'E_tail', '-v7');
 
@@ -128,7 +128,7 @@ for si = 1:numel(cfg.sigma_tail_mm)
     if isempty(tailRes), tailRes = t; else, tailRes(end+1) = t; end %#ok<AGROW>
 end
 
-fprintf('\n=== TABLO VIII: N = %d, ISS geometrisi ===\n', cfg.N_tail);
+fprintf('\n=== Part A: N = %d, ISS geometry ===\n', cfg.N_tail);
 fprintf('%6s | %7s %7s %7s %10s | %7s %7s %9s | %9s\n', ...
         'sigma','P_s','P_f','unique','P_f silent','T_mean','T_p99','T>thr','med err');
 for t = tailRes
@@ -139,11 +139,11 @@ end
 fprintf('Referans: chi2_6 ortalama 6.00, %%99 kuantil 16.81, P(T>%.2f) = %g\n', ...
         cfg.thr, cfg.alpha);
 else
-    fprintf('Bolum A atlandi (cfg.run_tail = false): Tablo VIII makaleden cikarildi.\n');
+    fprintf('Part A skipped (cfg.run_tail = false); it is not used in the paper.\n');
 end
 
 %% ======================================================================
-%% BOLUM B — Tablo IX: sentetik geometri taramasi
+%% PART B - synthetic geometry sweep (Table IV, Fig. 2)
 %% ======================================================================
 sm  = cfg.sigma_geom_mm*1e-3;
 sph = sm/cfg.lambda;
@@ -151,12 +151,12 @@ geomRes = struct([]);
 for mi = 1:numel(cfg.masks_deg)
     mask = cfg.masks_deg(mi);
     rows = zeros(cfg.n_geom, 5);          % [dop correct unique med_mm ang_med]
-    Ustore = zeros(3,3,cfg.n_geom);       % uretilen geometriler (tekrar uretim icin)
+    Ustore = zeros(3,3,cfg.n_geom);       % generated geometries (for reproduction)
     Rstore = zeros(3,3,cfg.n_geom);
     g = 0; tries = 0;
     while g < cfg.n_geom
         tries = tries + 1;
-        if tries > 100*cfg.n_geom, error('Geometri uretilemedi.'); end
+        if tries > 100*cfg.n_geom, error('Could not generate geometry.'); end
         smk = sind(mask);
         el  = asind(smk + (1-smk)*rand(3,1));
         az  = 360*rand(3,1);
@@ -181,12 +181,12 @@ for mi = 1:numel(cfg.masks_deg)
 
         nC=0; nU=0; er=[]; an=[];
         for ep = 1:cfg.N_geom_ep
-            % Gurultu anten basina uretilip tek farklar olusturulur. Dogrudan
-            % SD'ye bagimsiz gurultu eklemek YANLIS olurdu: uc baz A1
-            % antenini paylasir, dolayisiyla SD gurultuleri korelasyonludur
-            % (Cov = sigma^2 (1 + delta_kl)) ve cozucudeki SigN = kron(Pm, P)
-            % tam da bunu varsayar. Bagimsiz gurultu, ki-kare istatistigini
-            % kalibrasyondan cikarirdi.
+            % Noise is generated per antenna and the single differences are
+            % formed from it. Adding independent noise to the SDs directly would
+            % be WRONG: the three baselines share antenna A1, so the SD noises
+            % are correlated (Cov = sigma^2 (1 + delta_kl)), and the solver's
+            % SigN = kron(Pm, P) assumes exactly that. Independent noise would
+            % take the chi-square statistic out of calibration.
             e = sph*randn(3,4);
             y = y_true + (e(:,1) - e(:,2:4));
             truthN = round(y_true - (y - floor(y)));
@@ -198,7 +198,7 @@ for mi = 1:numel(cfg.masks_deg)
         end
         rows(g,:) = [sqrt(sum(1./sv.^2)), nC/cfg.N_geom_ep, nU/cfg.N_geom_ep, ...
                      median(er), median(an)];
-        fprintf('  maske %d deg, geometri %d/%d: DOP %.2f, correct %.2f\n', ...
+        fprintf('  mask %d deg, geometry %d/%d: DOP %.2f, correct %.2f\n', ...
                 mask, g, cfg.n_geom, rows(g,1), rows(g,2));
     end
     cc = corrcoef(rows(:,1), rows(:,4));
@@ -212,10 +212,10 @@ for mi = 1:numel(cfg.masks_deg)
     if isempty(geomRes), geomRes = gr; else, geomRes(end+1) = gr; end %#ok<AGROW>
 end
 
-fprintf('\n=== TABLO IX: %d geometri/maske, %d epok, sigma = %d mm ===\n', ...
+fprintf('\n=== Geometry sweep: %d geometries/mask, %d epochs, sigma = %d mm ===\n', ...
         cfg.n_geom, cfg.N_geom_ep, cfg.sigma_geom_mm);
 fprintf('%6s | %12s | %7s %7s %7s | %7s | %9s %8s | %6s\n', ...
-        'maske','DOP_b araligi','med','ort','min','unique','med hata','med aci','<0.9');
+        'mask','DOP_b range','med','mean','min','unique','med err','med ang','<0.9');
 for r = geomRes
     fprintf('%4d d | %5.2f - %5.2f | %7.3f %7.3f %7.3f | %7.3f | %6.2f mm %6.3f d | %4d/%d\n', ...
         r.mask_deg, r.dop_min, r.dop_max, r.correct_median, r.correct_mean, ...
@@ -223,16 +223,16 @@ for r = geomRes
         r.n_below_09, r.n_geom);
 end
 for r = geomRes
-    fprintf('maske %d deg: DOP_b ile medyan hata korelasyonu = %.4f\n', ...
+    fprintf('mask %d deg: correlation of DOP_b with median error = %.4f\n', ...
             r.mask_deg, r.corr_dop_err);
 end
 
 save(fullfile(outDir,'sweep_results.mat'), 'tailRes', 'geomRes', 'cfg', '-v7');
-fprintf('\ncode/output/sweep_results.mat kaydedildi.\n');
+fprintf('\ncode/output/sweep_results.mat saved.\n');
 
 %% ======================================================================
 function R = qr_rot()
-%QR_ROT  Haar-uniform rastgele donme (det = +1).
+%QR_ROT  Haar-uniform random rotation (det = +1).
 A = randn(3,3);
 [Q, Rr] = qr(A);
 Q = Q*diag(sign(diag(Rr)));
@@ -241,7 +241,7 @@ R = Q;
 end
 
 function p = prctile_(x, q)
-%PRCTILE_  Statistics Toolbox'siz yuzdelik.
+%PRCTILE_  Percentile without the Statistics Toolbox.
 v = sort(x(:));
 p = v(max(1, ceil(q/100*numel(v))));
 end

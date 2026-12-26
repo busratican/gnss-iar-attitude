@@ -1,69 +1,63 @@
-%% Senaryo üretimi — GERÇEK GPS almanağı ile (Tablo I-IV'ü yeniler)
+%% Scenario generation from the real GPS almanac (produces Table I and sat.mat)
 %
-% Bu betik, mevcut gen_scenario.mlx'in yerine geçer. Aradaki tek ama kritik
-% fark şu:
+% This script replaces the earlier gen_scenario.mlx. The one essential
+% difference is
 %
 %   gen_scenario.mlx:  [satPos,satVel] = gnssconstellation(stopTime);
-%   bu betik:          [satPos,satVel,satID] = gnssconstellation(stopTime, alm);
+%   this script:       [satPos,satVel,satID] = gnssconstellation(stopTime, alm);
 %
-% MATLAB belgelerine göre gnssconstellation, navigasyon verisi VERİLMEDİĞİNDE
-% ideal bir GPS takımyıldızı modeller. İdeal model bütün uyduları aynı nominal
-% yarıçapa koyar; makalenin Tablo II'sindeki üç uydunun yarıçaplarının 5 m
-% içinde eşit olmasının (26559.710 / 26559.715 / 26559.713 km) sebebi budur.
-% Gerçek GPS uyduları belirli bir anda onlarca-yüzlerce km yarıçap saçılması
-% gösterir. Ayrıca ideal model PRN numarası döndürmez; uydu kimliği için
-% almanak ya da RINEX dosyası gerekir.
+% Without navigation data, gnssconstellation models an idealized GPS
+% constellation in which every satellite has the same nominal orbit radius
+% and no PRN is returned. With the almanac, real satellite positions and PRN
+% numbers are obtained.
 %
-% ALMANAK: Betik dosyayı kendisi indirir (aşağıdaki websave). Elle indirmek
-% isterseniz doğru adres şu -- klasör adı BÜYÜK harfle "Yuma":
+% ALMANAC: the script downloads the file itself (websave below). To download
+% manually, use the following address (note the capitalized "Yuma" folder):
 %   https://www.navcen.uscg.gov/sites/default/files/gps/almanac/2024/Yuma/322.alm
-% NAVCEN'in programatik erişim belgesindeki kalıp: almanac/YYYY/Yuma/NNN.alm
-% (NNN = yılın günü; 17 Kasım 2024 -> 322). MathWorks belgesi bu yolu küçük
-% harfle yazıyor ve o adres çalışmıyor.
-% Alternatif ayna (tarayıcıdan indirilebilir, betikten indirilemez):
+% NAVCEN pattern: almanac/YYYY/Yuma/NNN.alm (NNN = day of year;
+% 17 November 2024 -> 322).
+% Alternative mirror (browser only):
 %   https://celestrak.org/GPS/almanac/Yuma/2024/almanac.yuma.week0293.061440.txt
 %
-% HASSASİYET NOTU: Almanak, yayın efemerisinden kabadır (km mertebesinde yörünge
-% hatası). 20 000 km menzilde bu, LOS birim vektörlerini 1e-4 mertebesinde
-% etkiler, yani Tablo III'ün 4. ondalığına dokunabilir. Geometri örneği için
-% yeterlidir ve MATLAB'ın belgelenmiş iş akışı da budur; daha yüksek hassasiyet
-% isterseniz aynı ana ait RINEX yayın efemerisi (brdc3220.24n) kullanıp
-% gnssconstellation'a GNSSFileType="RINEX" ile verin.
+% ACCURACY NOTE: the almanac is coarser than the broadcast ephemeris
+% (kilometer-level orbit error). At 20 000 km range this affects the LOS unit
+% vectors at the 1e-4 level, i.e. the fourth decimal of Table I. This is
+% sufficient for the geometry example; for higher accuracy, supply the RINEX
+% broadcast ephemeris of the same epoch (brdc3220.24n) to gnssconstellation
+% with GNSSFileType="RINEX".
 %
-% Gerekli toolbox: Navigation, Aerospace, Satellite Communications.
-% NOT: Bu betik MATLAB'da ÇALIŞTIRILMADI; bu ortamda MATLAB yok. Çıktısını
-% Tablo I ile karşılaştırarak doğrulayın (bkz. aşağıdaki kontrol).
+% Required toolboxes: Navigation, Aerospace, Satellite Communications.
 
 clear; clc;
 
-%% ---- Yol kurulumu ----
-% Betik code/matlab/ altinda, veri code/data/ altinda. Hangi klasorden
-% calistirilirsa calistirilsin veriyi bulsun diye yollar betigin kendi
-% konumuna gore cozuluyor.
+%% ---- Paths ----
+% The script lives in code/matlab/ and the data in code/data/; paths are
+% resolved relative to the script's own location so that the data is found
+% from whichever folder the script is run.
 thisDir = fileparts(mfilename('fullpath'));
 if isempty(thisDir), thisDir = pwd; end
 dataDir = fullfile(thisDir, '..', 'data');
 outDir  = fullfile(thisDir, '..', 'output');
-if ~isfolder(dataDir), error('Veri klasoru bulunamadi: %s', dataDir); end
-% Betigin kendi klasoru de yola eklenmeli: orth_stat, pair_prune, pair_mask,
-% make_cands ve solve_epoch artik ayri dosyalar. Baska bir klasorden
-% calistirildiginda bu satir olmazsa 'undefined function' hatasi alinir.
+if ~isfolder(dataDir), error('Data folder not found: %s', dataDir); end
+% The script's own folder must also be on the path: orth_stat, pair_prune,
+% pair_mask, make_cands and solve_epoch are separate files. Without this line
+% an 'undefined function' error occurs when running from another folder.
 addpath(thisDir);
 addpath(dataDir);
 
 
-%% ---- Zaman ----
+%% ---- Time ----
 tle     = fullfile(dataDir, "zarya.tle");
 tleData = tleread(tle);
 epoch   = tleData.Epoch;              % 2024-11-17 02:15:22.521 UTC
 
-% Senaryo epoktan 5 saat sonrasında. Makalenin Tablo I'i bu ana aittir;
-% SGP4 ile 28.9 m uyuşuyor. Epoğun kendisinde fark 6165 km olur.
+% The scenario is 5 hours after the TLE epoch. Table I of the paper refers to
+% this instant; SGP4 agrees to 28.9 m. At the epoch itself the difference is 6165 km.
 startTime  = epoch;
 stopTime   = startTime + hours(5);    % 2024-11-17 07:15:22.521 UTC
 sampleTime = 60;
 
-%% ---- ISS konumu (Tablo I) ----
+%% ---- ISS position (Table I) ----
 sc  = satelliteScenario(startTime, stopTime, sampleTime);
 iss = satellite(sc, tle);
 [ecefpos, ecefvel] = states(iss, stopTime, 'coordinateFrame', 'ecef');
@@ -71,74 +65,70 @@ ecefpos = ecefpos(:);
 
 fprintf('ISS ECEF @ %s\n', string(stopTime, 'yyyy-MM-dd HH:mm:ss.SSS'));
 fprintf('  X = %+.4e  Y = %+.4e  Z = %+.4e m\n', ecefpos);
-fprintf('  Tablo I    : +2.7698e+06  -6.1860e+06  -4.4840e+05 m\n');
+fprintf('  Table I    : +2.7698e+06  -6.1860e+06  -4.4840e+05 m\n');
 
-%% ---- GPS uyduları: GERÇEK almanak ----
+%% ---- GPS satellites: real almanac ----
 almFile = fullfile(dataDir, "322.alm");
 if ~isfile(almFile)
     doy = day(stopTime, 'dayofyear');
     url = sprintf(['https://www.navcen.uscg.gov/sites/default/files/gps/' ...
                    'almanac/%d/Yuma/%03d.alm'], year(stopTime), doy);
-    fprintf('Almanak indiriliyor: %s\n', url);
+    fprintf('Downloading almanac: %s\n', url);
     websave(almFile, url);
 end
 alm = yumaread(almFile);
 
-% GNSSFileType ZORUNLU. Belirtilmezse gnssconstellation navigasyon verisini
-% varsayilan tipe gore ayristirmaya calisir ve GNSSConstellationObject icinde
-% hata verir. Gecerli degerler: "RINEX", "SEM", "YUMA", "galalmanac".
+% GNSSFileType is REQUIRED. Without it gnssconstellation tries to parse the
+% navigation data with the default type and fails inside GNSSConstellationObject.
+% Valid values: "RINEX", "SEM", "YUMA", "galalmanac".
 [satPos, satVel, satID] = gnssconstellation(stopTime, alm, 'GNSSFileType', 'YUMA');
 
-% Yarıçap saçılması: gerçek almanak onlarca-yuzlerce km vermeli.
+% Radius spread: a real almanac should give tens to hundreds of km.
 r = vecnorm(satPos, 2, 2);
-fprintf('\nUydu yaricaplari: min %.1f km, maks %.1f km, sacilma %.1f km\n', ...
+fprintf('\nSatellite radii: min %.1f km, max %.1f km, spread %.1f km\n', ...
         min(r)/1e3, max(r)/1e3, (max(r)-min(r))/1e3);
 if (max(r)-min(r)) < 1e3
-    warning(['Sacilma 1 km''den kucuk. gnssconstellation muhtemelen ideal ' ...
-             'modeli kullaniyor; almanak okunmamis olabilir.']);
+    warning(['Spread below 1 km. gnssconstellation is probably using the ' ...
+             'idealized model; the almanac may not have been read.']);
 end
 
-%% ---- Gorunurluk ve secim kisiti ----
-% BUNLAR FARKLI IKI SEY, karistirmayin:
-%   maskAngle     : FIZIKSEL gorunurluk. 420 km'de Dunya limbi yerel -20.3
-%                   derecede oldugu icin 0 derece gecerli bir varsayimdir, ama
-%                   bir VARSAYIMDIR ve metne yazilmalidir.
-%   selMinElevDeg : SECIM kisiti, bir tasarim karari. Alcak elevasyonda
-%                   (a) zenite bakan antende boresight'tan ~82 derece sapma ->
-%                       anten faz merkezi degisimi (PCV) cm mertebesinde ve
-%                       1 m bazda ortak mod DEGIL,
-%                   (b) ISS yapisindan (radyator, dizi, truss, kenetli arac)
-%                       cok yolluluk: tasiyici fazda tipik 5-10 mm, en kotu
-%                       lambda/4 = 48 mm.
-%                   Diferansiyel troposfer/iyonosfer ISS'te sorun DEGILDIR
-%                   (LOS yukari gider, limb ustunde kalir); gerekce (a) ve (b).
+%% ---- Visibility and selection constraint ----
+% These are two different things:
+%   maskAngle     : PHYSICAL visibility. At 420 km the Earth limb is at about
+%                   -20.3 deg in the local frame, so 0 deg is a valid
+%                   assumption, but an assumption and stated in the paper.
+%   selMinElevDeg : SELECTION constraint, a design decision. At low elevation
+%                   multipath from the ISS structure (radiators, arrays, truss,
+%                   docked vehicles) is largest, typically 5-10 mm on carrier
+%                   phase and up to lambda/4 = 48 mm, and is not common to the
+%                   two antennas of a 1 m baseline.
 maskAngle     = 0;
-selMinElevDeg = 10;        % <-- KARAR NOKTASI. 10 asgari, 15 daha guvenli.
+selMinElevDeg = 10;        % <-- design decision: 10 minimum, 15 safer.
 
-% IKINCI VAKA (duyarlilik): kurali uygulamak yerine belirli PRN'leri zorla.
-% Bos birakilirsa kural uygulanir ve birincil vaka uretilir.
-%   Birincil vaka : forcePRN = [];          outName = 'sat.mat';
-%   Medyan vaka   : forcePRN = [5 17 22];   outName = 'sat_median.mat';
-% Ikisi ayri dosyaya yazilir ki birbirinin uzerine yazmasin.
+% SECOND CASE (sensitivity): force specific PRNs instead of applying the rule.
+% Leave empty to apply the rule and produce the primary case.
+%   Primary case : forcePRN = [];          outName = 'sat.mat';
+%   Median case  : forcePRN = [5 17 22];   outName = 'sat_median.mat';
+% The two are written to separate files so that neither overwrites the other.
 forcePRN = [];
 outName  = 'sat.mat';
 
 lla = ecef2lla(ecefpos');
 [az, el, vis] = lookangles(lla, satPos, maskAngle);
-fprintf('%d uydu gorunur (maske %g derece).\n', nnz(vis), maskAngle);
+fprintf('%d satellites visible (mask %g deg).\n', nnz(vis), maskAngle);
 
-%% ---- Uydu secimi ----
-% KURAL: asgari elevasyonu selMinElevDeg'in uzerinde olan ucluler arasindan
-% baz DOP'unu (sqrt(tr((U'U)^-1))) en kucuk yapani sec. Esitlik halinde PRN
-% toplami kucuk olan. Kural deterministik ve argmin oldugu icin almanaktaki
-% kucuk pertürbasyonlara karsi kararlidir -- medyan kurali DEGILDIR, cunku
-% medyan civarinda DOP degerleri ~0.01 araliginda yogun ve siralama ziplar.
+%% ---- Satellite selection ----
+% RULE: among the triples whose minimum elevation exceeds selMinElevDeg, take
+% the one with the smallest baseline DOP, sqrt(tr((U'U)^-1)). Ties are broken
+% by the smaller PRN sum. The rule is deterministic and, being an argmin, is
+% stable against small almanac perturbations; a median rule would NOT be,
+% because DOP values near the median are dense (~0.01 apart) and the order jumps.
 %
-% NEDEN EN YUKSEK ELEVASYON DEGIL: uc uydu da yuksekteyse LOS'lar zenit
-% cevresinde kumelenir ve U tekillesir. Bu almanakta o kural PRN 13/19/15'i
-% seciyordu: sqrt(tr(P)) = 52.1, 1 mm fazda 73.7 mm baz hatasi.
+% WHY NOT HIGHEST ELEVATION: if all three satellites are high, the LOS vectors
+% cluster around the zenith and U becomes near-singular. On this almanac that
+% rule selected PRN 13/19/15: sqrt(tr(P)) = 52.1, i.e. 73.7 mm baseline error
 visIdx = find(vis);
-if numel(visIdx) < 3, error('Gorunur uydu sayisi 3''ten az: %d', numel(visIdx)); end
+if numel(visIdx) < 3, error('Fewer than 3 visible satellites: %d', numel(visIdx)); end
 combos = nchoosek(visIdx(:)', 3);
 nC     = size(combos,1);
 dopAll = inf(nC,1);
@@ -148,29 +138,29 @@ for q = 1:nC
     Dq  = satPos(idx,:) - ecefpos';
     Uq  = Dq ./ vecnorm(Dq, 2, 2);
     sv  = svd(Uq);
-    if min(sv) < 1e-3, continue; end             % neredeyse es duzlemli
+    if min(sv) < 1e-3, continue; end             % nearly coplanar
     dopAll(q) = sqrt(sum(1 ./ sv.^2));           % = sqrt(tr((U'U)^-1))
     minElv(q) = min(el(idx));
 end
 okAll = isfinite(dopAll);
 okSel = okAll & (minElv >= selMinElevDeg);
-assert(any(okAll), 'Hicbir uclu kosullandirilabilir degil.');
-assert(any(okSel), 'Elevasyon kisitini saglayan uclu yok (selMinElevDeg = %g).', selMinElevDeg);
+assert(any(okAll), 'No well-conditioned triple.');
+assert(any(okSel), 'No triple satisfies the elevation constraint (selMinElevDeg = %g).', selMinElevDeg);
 
-fprintf(['\nDOP_b dagilimi (%d gorunur uydu, %d gecerli uclu): ' ...
-         'min %.3f, medyan %.3f, maks %.1f\n'], ...
+fprintf(['\nDOP_b distribution (%d visible satellites, %d valid triples): ' ...
+         'min %.3f, median %.3f, max %.1f\n'], ...
         numel(visIdx), nnz(okAll), min(dopAll(okAll)), median(dopAll(okAll)), max(dopAll(okAll)));
-fprintf('  Elevasyon kisiti >= %g derece: %d uclu kaliyor, en iyisi %.3f\n', ...
+fprintf('  Elevation constraint >= %g deg: %d triples remain, best %.3f\n', ...
         selMinElevDeg, nnz(okSel), min(dopAll(okSel)));
 
-% SECIM: %1'lik DOP bandi icinde PRN toplamina gore deterministik secim.
-% Saf argmin KIRILGANDIR: bu almanakta 10 derece maske altinda en iyi iki DOP
-% 1.7699 ve 1.7719, yani %0.11 arayla. Almanagin km mertebesindeki yorunge
-% hatasi LOS'lari 1e-4 etkiliyor ve bu kadar yakin degerlerde SIRALAMAYI
-% ziplatabiliyor; secilen uclunun PRN kimligi girdinin sureksiz fonksiyonu
-% oluyor. Band icindeki ucluler geometrik olarak esdeger (DOP farki %1'den az)
-% oldugundan, aralarindan sabit bir kuralla secmek hem deterministik hem
-% pertürbasyona dayanikli.
+% SELECTION: deterministic choice by PRN sum within a 1% DOP band.
+% A plain argmin is FRAGILE: on this almanac, under the 10 deg mask, the two
+% best DOP values are 1.7699 and 1.7719, i.e. 0.11% apart. The km-level orbit
+% error of the almanac moves the LOS vectors by 1e-4 and can swap the ORDER
+% at such close values, making the selected PRNs a discontinuous function of
+% the input. Triples within the band are geometrically equivalent (DOP within
+% 1%), so choosing among them by a fixed rule is both deterministic and
+% robust to perturbation.
 dopTol  = 0.01;
 bestIn  = min(dopAll(okSel));
 band    = okSel & (dopAll <= bestIn*(1 + dopTol));
@@ -179,41 +169,41 @@ prnSum  = arrayfun(@(q) sum(idnum(satID(combos(q,:)))), cand);
 [~, oP] = sortrows([prnSum, dopAll(cand)]);
 qb      = cand(oP(1));
 sel     = combos(qb,:);
-fprintf('  %%1 bandi: %d uclu (DOP <= %.4f), PRN toplamina gore secildi\n', ...
+fprintf('  1%% band: %d triples (DOP <= %.4f), selected by PRN sum\n', ...
         numel(cand), bestIn*(1 + dopTol));
 
-% Tani: band icindeki en iyi DOP'lar ve saf argmin'in marji.
+% Diagnostics: best DOP values in the band and the margin of the plain argmin.
 [~, o]    = sort(dopAll(cand));
 top       = dopAll(cand(o(1:min(5,numel(o)))));
 if numel(top) >= 2
     dopMargin = (top(2) - top(1)) / top(1);
 else
-    dopMargin = Inf;        % tek aday: rekabet yok, kirilganlik sorusu anlamsiz
+    dopMargin = Inf;        % single candidate: no competition, fragility question moot
 end
-fprintf('  Band icindeki en iyi %d DOP: %s\n', numel(top), strjoin(compose('%.4f', top(:)'), ', '));
-fprintf('  Saf argmin marji (dop2-dop1)/dop1 = %.3f%%', 100*dopMargin);
+fprintf('  Best %d DOP values in band: %s\n', numel(top), strjoin(compose('%.4f', top(:)'), ', '));
+fprintf('  Plain argmin margin (dop2-dop1)/dop1 = %.3f%%', 100*dopMargin);
 if dopMargin < dopTol
-    fprintf('  (argmin kirilgan olurdu; band kurali bunu kapatiyor)\n');
+    fprintf('  (argmin would be fragile; the band rule covers this)\n');
 else
     fprintf('\n');
 end
 
-% Duyarlilik vakasi: makalede ikinci vaka olarak verilecek, medyan geometri.
-% DIKKAT: 'cand' artik %1 BANDI; medyan aramasi onun icinde yapilamaz. Arama
-% birincil secimle ayni elevasyon kisitini saglayan tum ucluler uzerinde
-% (okSel) yapilir, boylece iki vaka karsilastirilabilir olur.
+% Sensitivity case: the median geometry, reported as a second case.
+% NOTE: 'cand' is now the 1% BAND; the median search cannot be done inside it.
+% The search is over all triples that satisfy the same elevation constraint
+% as the primary selection (okSel), so that the two cases are comparable.
 selIdx   = find(okSel);
 medSel   = median(dopAll(okSel));
 [~, im]  = min(abs(dopAll(selIdx) - medSel));
 selMed   = combos(selIdx(im),:);
 prnMed   = satID(selMed);
 dopMed   = dopAll(selIdx(im));
-fprintf(['  Duyarlilik vakasi (>= %g derece ucluleri icinde medyana en yakin, ' ...
+fprintf(['  Sensitivity case (closest to median among >= %g deg triples, ' ...
          'medyan %.4f): PRN %s, DOP_b = %.4f\n'], ...
         selMinElevDeg, medSel, strjoin(string(prnMed(:))', '/'), dopMed);
 
-% Zorlanmis PRN varsa kurali gecersiz kil (DOP dagilimi yine de yukarida
-% raporlandi, boylece ikinci vakanin dagilim icindeki yeri gorunur kalir).
+% If PRNs are forced, override the rule (the DOP distribution was still
+% reported above, so the place of the second case within it remains visible).
 if ~isempty(forcePRN)
     allNum = idnum(satID);
     sel = zeros(1,3);
@@ -225,17 +215,17 @@ if ~isempty(forcePRN)
         sel(k) = hit;
     end
     if ~all(ismember(sel, visIdx))
-        warning('Zorlanan PRN''lerden en az biri gorunur kumede degil.');
+        warning('At least one forced PRN is not in the visible set.');
     end
     Df = satPos(sel,:) - ecefpos';
     Uf = Df ./ vecnorm(Df, 2, 2);
     svf = svd(Uf);
-    fprintf(['\n  ZORLANMIS SECIM: PRN %s, DOP_b = %.4f, en dusuk elevasyon ' ...
-             '%.2f derece\n'], strjoin(string(forcePRN(:))', '/'), ...
+    fprintf(['\n  FORCED SELECTION: PRN %s, DOP_b = %.4f, lowest elevation ' ...
+             '%.2f deg\n'], strjoin(string(forcePRN(:))', '/'), ...
             sqrt(sum(1./svf.^2)), min(el(sel)));
 end
 
-% S1,S2,S3 sirasi: PRN artan (almanaktan bagimsiz, deterministik)
+% Order of S1,S2,S3: increasing PRN (deterministic, almanac-independent)
 [~, ordP] = sort(idnum(satID(sel)));
 sel = sel(ordP);
 s1e = satPos(sel(1),:);
@@ -243,7 +233,7 @@ s2e = satPos(sel(2),:);
 s3e = satPos(sel(3),:);
 prn = satID(sel);
 
-fprintf('\nSecilen uydular (PRN artan sirada):\n');
+fprintf('\nSelected satellites (increasing PRN):\n');
 for k = 1:3
     fprintf('  PRN %-3s %6.2f deg   [%+.6e %+.6e %+.6e]  r = %.3f km\n', ...
             string(prn(k)), el(sel(k)), satPos(sel(k),:), norm(satPos(sel(k),:))/1e3);
@@ -253,22 +243,21 @@ Dsel = satPos(sel,:) - ecefpos';
 Usel = Dsel ./ vecnorm(Dsel, 2, 2);
 svSel = svd(Usel);
 dopSel = sqrt(sum(1 ./ svSel.^2));
-fprintf(['\nGeometri: det U = %+.4f, DOP_b = %.4f, cond(U) = %.2f\n' ...
-         '  1 mm gurultude beklenen RMS baz hatasi = %.2f mm ' ...
-         '(eski makale geometrisi: 3.11 -> 4.39 mm)\n'], ...
+fprintf(['\nGeometry: det U = %+.4f, DOP_b = %.4f, cond(U) = %.2f\n' ...
+         '  expected RMS baseline error at 1 mm noise = %.2f mm\n'], ...
         det(Usel), dopSel, svSel(1)/svSel(3), sqrt(2)*dopSel);
-fprintf('  U (makaleye basilacak, tam hassasiyet):\n');
+fprintf('  U (full precision, as printed in the paper):\n');
 for r = 1:3, fprintf('    %+.6f  %+.6f  %+.6f\n', Usel(r,:)); end
 
-%% ---- Tutum ----
-% 3(5deg)-1(7deg)-3(2deg), gövde çerçevesi ECEF'e göre. Degistirmeyin:
-% makalenin Tablo IV'u yalnizca R_EB = BE' ile tutarli.
+%% ---- Attitude ----
+% Yaw-pitch-roll (3-2-1) sequence of 5, 7 and 2 deg, body frame with respect to
+% ECEF. Do not change: the paper's results are consistent only with R_EB = BE'.
 BE = angle2dcm(5*pi/180, 7*pi/180, 2*pi/180, 'ZYX');
-assert(abs(det(BE) - 1) < 1e-12, 'BE uygun bir donme degil');
+assert(abs(det(BE) - 1) < 1e-12, 'BE is not a proper rotation');
 
-%% ---- Kaynak bilgisiyle kaydet ----
-% Hakemin tablolari dogrulayabilmesinin tek yolu bu. Eski sat.mat'in sessizce
-% bayatlamasinin sebebi tam olarak bu alanlarin olmamasiydi.
+%% ---- Save with provenance ----
+% This is the only way a reviewer can verify the tables. The old sat.mat went
+% stale silently precisely because these fields were missing.
 gen_time    = stopTime;
 gen_script  = mfilename('fullpath');
 gen_alm     = almFile;
@@ -292,29 +281,30 @@ dop_tol     = dopTol;
 dop_median_sel = medSel;
 vis_prn     = satID(visIdx);
 
-% m > 3 uzantisi icin: gorunur uydularin TAMAMININ ECEF konumlari ve birim
-% LOS vektorleri. Uc uydulu alt kumede tamsayilar sabitlendikten sonra kalan
-% m-3 uydu dogrulama icin kullaniliyor (bkz. pcv_sensitivity.m yanindaki
-% validate_extra.m). Eski sat.mat dosyalarinda bu alanlar yok.
+% For the m > 3 extension: ECEF positions and unit LOS vectors of ALL visible
+% satellites. After the integers are fixed on the three-satellite subset, the
+% remaining m-3 satellites are used for validation (see validate_extra.m).
+% Older sat.mat files do not have these fields.
 vis_pos = satPos(visIdx,:);                       % (m x 3) ECEF [m]
 vis_los = (vis_pos - ecefpos(:)');
-vis_los = vis_los ./ vecnorm(vis_los, 2, 2);      % (m x 3) birim LOS
-% Secilen uclu, vis listesinde hangi satirlarda?
+vis_los = vis_los ./ vecnorm(vis_los, 2, 2);      % (m x 3) unit LOS
+% Which rows of the vis list hold the selected triple?
 sel_in_vis = arrayfun(@(q) find(visIdx == q, 1), sel(:));
 sens_prn    = prnMed;
 sens_dop    = dopMed;
 matlab_ver  = version;
 try, tb_ver = struct2cell(ver); tb_ver = tb_ver(:)'; catch, tb_ver = {}; end
 
-% Almanagin SHA-256'si: farkli gun indirilirse sessizce farkli tablo cikmasin.
+% SHA-256 of the almanac: a file downloaded on another day must not silently
+% produce a different table.
 alm_sha256 = '';
 try
     fid = fopen(almFile, 'r'); bytes = fread(fid, inf, '*uint8'); fclose(fid);
     md  = java.security.MessageDigest.getInstance('SHA-256');
     alm_sha256 = lower(reshape(dec2hex(typecast(md.digest(bytes), 'uint8'))', 1, []));
-    fprintf('\nAlmanak SHA-256: %s\n', alm_sha256);
+    fprintf('\nAlmanac SHA-256: %s\n', alm_sha256);
 catch
-    warning('SHA-256 hesaplanamadi; almanagin surumunu elle not edin.');
+    warning('SHA-256 could not be computed; record the almanac version manually.');
 end
 
 save(fullfile(dataDir,outName), 's1e','s2e','s3e','ecefpos','BE', ...
@@ -322,22 +312,22 @@ save(fullfile(dataDir,outName), 's1e','s2e','s3e','ecefpos','BE', ...
      'mask_angle','sel_min_elev','dop_b','dop_top5','dop_margin','dop_median', ...
      'vis_prn','vis_pos','vis_los','sel_in_vis', ...
      'sens_prn','sens_dop','alm_sha256','matlab_ver','dop_tol','dop_median_sel');
-fprintf('%s kaydedildi (kaynak bilgisiyle birlikte).\n', outName);
+fprintf('%s saved (with provenance).\n', outName);
 fprintf('MATLAB: %s\n', matlab_ver);
 
-%% ---- Kontrol ----
-% Tablo I ile farki birkac yuz metreyi asmamali. Asiyorsa zaman ya da
-% yayilim modeli farklidir; devam etmeden once bunu cozun.
+%% ---- Check ----
+% The difference from Table I must not exceed a few hundred meters. If it
+% does, the time or the propagation model differs; resolve before continuing.
 d = norm(ecefpos - [2.7698e6; -6.1860e6; -0.4484e6]);
-fprintf('Tablo I ile fark: %.1f m\n', d);
+fprintf('Difference from Table I: %.1f m\n', d);
 if d > 1e3
-    warning('Tablo I ile fark 1 km''den buyuk. Zamani ve yayilim modelini kontrol edin.');
+    warning('Difference from Table I exceeds 1 km. Check the time and the propagation model.');
 end
 
 %% ======================================================================
 function n = idnum(v)
-%IDNUM  satID'yi sayiya cevirir. gnssconstellation surume gore sayisal PRN
-% ya da "G19" gibi metin dondurebilir; ikisini de kaldirir.
+%IDNUM  converts satID to a number. Depending on the release, gnssconstellation
+% returns a numeric PRN or text such as "G19"; both are handled.
 n = str2double(regexprep(string(v), '[^0-9]', ''));
 n(isnan(n)) = 0;
 n = n(:);

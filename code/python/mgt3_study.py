@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""m > 3 dogrulama testinin sentetik geometrilerde olculmesi (Tablo VIII).
+"""Validation test with m > 3 satellites on synthetic geometries (Table V).
 
-Uc uyduyla sabitle, kalan m-3 uyduyla dogrula. Sayim maliyeti degismiyor:
-ek uydular yalnizca uc uydulu aramanin urettigi adaylari puanliyor.
+Fix on three satellites, validate with the remaining m-3. The enumeration cost
+is unchanged: the extra satellites only score the candidates that the
+three-satellite search has already produced.
 
-Istatistik:  r_j = u_j^T B_hat / lam - dphi_j - round(...)
-             Sigma_r = sigma_phi^2 * Xi (x) (W W^T + I),  W satirlari u_j^T U3^-1
-             T_v ~ chi2(3(m-3))   dogru sabitlemede
+Statistic:  r_j = u_j^T B_hat / lam - dphi_j - round(...)
+            Sigma_r = sigma_phi^2 * Xi (x) (W W^T + I),  rows of W are u_j^T U3^-1
+            T_v ~ chi2(3(m-3))   under a correct fix
 
-Kosum: python3 mgt3_study.py
+Run: python3 mgt3_study.py
 """
 import numpy as np
 from scipy import stats
@@ -41,7 +42,7 @@ def run(m, sig_mm, n_ep, use_val, seed, dop_max=4.0):
     G = np.array(np.meshgrid(g, g, g, indexing='ij')).reshape(3, -1)
     Ps = Pf = Pu = 0
     for _ in range(n_ep):
-        while True:                                   # DOP_b sinirli geometri
+        while True:                                   # geometry with bounded DOP_b
             S = rng.normal(size=(max(m, 4), 3))
             S /= np.linalg.norm(S, axis=1, keepdims=True)
             U3 = S[:3]
@@ -60,7 +61,7 @@ def run(m, sig_mm, n_ep, use_val, seed, dop_max=4.0):
         n_true = np.round(y[:3] - dphi[:3])
         Sig = sig_m**2*np.kron(XI, P)
 
-        cn, cb = [], []                               # aday uretimi + uzunluk on-filtresi
+        cn, cb = [], []                               # candidate generation + length pre-filter
         for k in range(3):
             C = G + dphi[:3, k:k+1]
             ok = np.all(np.abs(C) <= L/LAM + 4*np.sqrt(2)*sig_phi, axis=0)
@@ -72,7 +73,7 @@ def run(m, sig_mm, n_ep, use_val, seed, dop_max=4.0):
         if min(c.shape[1] for c in cb) == 0:
             Pu += 1; continue
 
-        masks = {}                                    # cift budama (Onerme 1)
+        masks = {}                                    # pair pruning (Proposition 1)
         for a in range(3):
             for b in range(a+1, 3):
                 ix = [3*a, 3*a+1, 3*a+2, 3*b, 3*b+1, 3*b+2]
@@ -102,7 +103,7 @@ def run(m, sig_mm, n_ep, use_val, seed, dop_max=4.0):
                 T = gv @ np.linalg.solve(Qm, gv)
                 if T >= THR6:
                     continue
-                if use_val and m > 3:                 # --- dogrulama testi ---
+                if use_val and m > 3:                 # --- validation test ---
                     W = S[3:m] @ U3i
                     d = (S[3:m] @ Bc)/LAM - dphi[3:m]
                     r = (d - np.round(d)).reshape(-1, order='F')
@@ -125,12 +126,12 @@ def run(m, sig_mm, n_ep, use_val, seed, dop_max=4.0):
 
 
 if __name__ == "__main__":
-    print("Sentetik geometriler, DOP_b < 4, 300 epok\n")
-    print(f"{'sigma':>7s} {'m':>4s} {'dogrulama':>11s} {'P_s':>7s} {'P_f':>7s} {'P_u':>7s}")
+    print("Synthetic geometries, DOP_b < 4, 300 epochs\n")
+    print(f"{'sigma':>7s} {'m':>4s} {'validation':>11s} {'P_s':>7s} {'P_f':>7s} {'P_u':>7s}")
     for sig in (2.0, 3.0):
         for m, uv in ((3, False), (5, True), (6, True), (8, True), (14, True)):
             if sig == 2.0 and m in (5, 14):
                 continue
             ps, pf, pu = run(m, sig, 300, uv, 77)
-            print(f"{sig:6.0f}mm {m:4d} {'var' if uv else 'yok':>11s} "
+            print(f"{sig:6.0f}mm {m:4d} {'on' if uv else 'off':>11s} "
                   f"{ps:7.3f} {pf:7.3f} {pu:7.3f}")

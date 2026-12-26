@@ -584,8 +584,9 @@ the three per-baseline errors. The attitude error is obtained by projecting
 $\widehat{\mathbf{B}}/L$ onto the rotation group by singular value
 decomposition and taking
 $\theta=2\arcsin\bigl(\|\mathbf{R}-\widehat{\mathbf{R}}\|_F/(2\sqrt{2})\bigr)$,
-a form that remains well conditioned for small angles. The MATLAB scripts
-that generate each table are listed in the code repository.
+a form that remains well conditioned for small angles. The scripts that
+generate each table and figure are available in the code repository (see
+Code Availability).
 
 \subsection{Results on the ISS Geometry}
 
@@ -1275,6 +1276,11 @@ zero-baseline test is therefore proposed as a required step, and it has not yet
 been performed on hardware.}
 
 %% ===========================================================================
+\section*{Code Availability}
+The MATLAB and Python code, the stored noise sequences and the scenario file
+that reproduce every table and figure in this paper are available at
+\url{https://github.com/busratican/gnss-iar-attitude}.
+
 \section*{Acknowledgment}
 
 The authors acknowledge the use of generative artificial intelligence (AI)

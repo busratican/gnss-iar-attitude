@@ -1,14 +1,14 @@
 function [candN, candB] = make_cands(y, sm, geo, cfg)
-%MAKE_CANDS  Baz basina aday tamsayilar ve karsilik gelen baz vektorleri.
-%   (eq:interval) sinirini ve uzunluk on-filtresini uygular.
-%   y   : 3x3 tek farklar [cycle], satir = uydu, sutun = baz
-%   sm  : faz gurultusu olcegi [m]
-%   geo : .U (3x3 birim LOS, satir basina bir uydu), .Ngrid, .bound
+%MAKE_CANDS  Candidate integers per baseline and the corresponding baseline vectors.
+%   Applies the (eq:interval) bound and the length pre-filter.
+%   y   : 3x3 single differences [cycles], row = satellite, column = baseline
+%   sm  : phase noise scale [m]
+%   geo : .U (3x3 unit LOS, one satellite per row), .Ngrid, .bound
 %   cfg : .L, .lambda, .k_bound, .k_pre
 %
-%   NOT: gnss_sd_joint_ia.m ve gnss_comparisons.m hala kendi yerel
-%   kopyalarini kullaniyor. Mevcut yeniden uretim turu bitince ikisi de buna
-%   gecirilmeli; ayni formulun uc yerde durmasi istenmez.
+%   Shared by gnss_sd_joint_ia.m and gen_sweep.m so that the same formula
+%   is not duplicated.
+%
 candN = cell(1,3); candB = cell(1,3);
 for k = 1:3
     frac = y(:,k) - floor(y(:,k));            % delta-phi in [0,1)
