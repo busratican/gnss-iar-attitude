@@ -446,15 +446,13 @@ that MC-LAMBDA applies inside its search.
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
 
-This section serves two purposes. First, it defines the test case used in
-the rest of the paper: the orbit, the epoch, the three satellites, the
-antenna array and the attitude. Second, it applies the method to this test
-case once without measurement noise. If the method is correct, the exact
-phase measurements must lead to the exact integers and the exact baselines,
-and this is confirmed before noise is introduced in Section~\ref{sec:mc}.
-The International Space Station (ISS) is chosen as the platform because its
-altitude satisfies assumption (A2) and because both its orbit and the GPS
-constellation are available from public ephemerides.
+This section defines the test case used throughout the paper, namely the
+orbit, the epoch, the satellite triple, the antenna array and the attitude,
+and verifies the method on it in the absence of measurement noise, where
+the integers must be recovered exactly. The International Space Station
+(ISS) is chosen as the platform because its altitude satisfies assumption
+(A2) and because its orbit and the GPS constellation are both available from
+public ephemerides.
 
 The scenario is built from the ISS (Zarya) two-line element set (NORAD
 25544) with epoch 02:15:22 UTC on November 17, 2024, propagated with SGP4
