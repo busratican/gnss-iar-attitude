@@ -330,10 +330,11 @@ in Appendix~\ref{app:details}.
 \label{sec:enum}
 
 The $1331$ candidates per baseline would combine into about $2\times10^{9}$
-triples, far too many to test with the statistic of Section~\ref{sec:noise}.
-Three filters are therefore applied in sequence, in order of increasing
-cost, to remove the candidates that cannot satisfy~\eqref{eq:orth} before
-the triples are formed.
+triples, a number that cannot be tested exhaustively with the statistic of
+Section~\ref{sec:noise}. To reduce the computational cost, three filters
+are applied in sequence, the least expensive first, so that candidates that
+cannot satisfy~\eqref{eq:orth} are removed before the triples are formed and
+the statistic is evaluated only for the few that remain.
 
 The first filter tests length. A candidate whose length differs from $L$ by
 more than the phase noise can explain is discarded. The tolerance is derived

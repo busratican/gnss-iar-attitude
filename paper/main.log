@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  26 DEC 2026 16:56
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023/Debian) (preloaded format=pdflatex 2026.12.3)  26 DEC 2026 16:59
 entering extended mode
 **main.tex
 (./main.tex
@@ -591,11 +591,11 @@ dist/fonts/enc/dvips/base/8r.enc}
 
 ] [2] (./figures/geometry.tex) [3]
 LaTeX Font Info:    Trying to load font information for OT1+pcr on input line 4
-61.
+62.
 (/usr/share/texlive/texmf-dist/tex/latex/psnfss/ot1pcr.fd
 File: ot1pcr.fd 2001/06/04 font definitions for OT1/pcr.
 ) [4] [5]
-Underfull \hbox (badness 1668) in paragraph at lines 662--663
+Underfull \hbox (badness 1668) in paragraph at lines 663--664
 \OT1/ptm/m/n/10 tity: the er-ror is $\OML/cmm/m/it/10 ^^U\OT1/cmr/bx/n/10 U[]E$
 \OT1/ptm/m/n/10 , whose root mean square is
  []
@@ -603,49 +603,49 @@ Underfull \hbox (badness 1668) in paragraph at lines 662--663
 <figures/dop_error.png, id=42, 271.7352pt x 217.17136pt>
 File: figures/dop_error.png Graphic file (type png)
 <use figures/dop_error.png>
-Package pdftex.def Info: figures/dop_error.png  used on input line 711.
+Package pdftex.def Info: figures/dop_error.png  used on input line 712.
 (pdftex.def)             Requested size: 252.0pt x 201.3973pt.
 
-Underfull \hbox (badness 4291) in paragraph at lines 733--734
+Underfull \hbox (badness 4291) in paragraph at lines 734--735
 []\OT1/ptm/m/n/10 The first-order statis-tic $\OML/cmm/m/it/10 T$ \OT1/ptm/m/n/
 10 is valid only while the
  []
 
 
-Underfull \hbox (badness 1990) in paragraph at lines 733--734
+Underfull \hbox (badness 1990) in paragraph at lines 734--735
 \OT1/ptm/m/n/10 base-line per-tur-ba-tion is small against $\OML/cmm/m/it/10 L$
 \OT1/ptm/m/n/10 , that is while
  []
 
 [6 <./figures/dop_error.png>]
-Underfull \hbox (badness 10000) in paragraph at lines 894--894
-[]\OT1/ptm/m/n/8 Differential
- []
-
-
 Underfull \hbox (badness 10000) in paragraph at lines 895--895
 []\OT1/ptm/m/n/8 Differential
  []
 
 
-Underfull \hbox (badness 4217) in paragraph at lines 896--896
+Underfull \hbox (badness 10000) in paragraph at lines 896--896
+[]\OT1/ptm/m/n/8 Differential
+ []
+
+
+Underfull \hbox (badness 4217) in paragraph at lines 897--897
 []\OT1/ptm/m/n/8 Far-field ap-prox-i-ma-
  []
 
 
-Underfull \hbox (badness 1515) in paragraph at lines 896--897
+Underfull \hbox (badness 1515) in paragraph at lines 897--898
 []$\OT1/cmr/m/n/8 2\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 5 \OMS/cmsy/m/n/8 ^^B \OT1/c
 mr/m/n/8 10[]$ \OT1/ptm/m/n/8 mm
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 897--898
+Underfull \hbox (badness 10000) in paragraph at lines 898--899
 []$\OT1/cmr/m/n/8 0\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 04$ \OT1/ptm/m/n/8 / $\OT1/c
 mr/m/n/8 0\OML/cmm/m/it/8 :\OT1/cmr/m/n/8 37$ \OT1/ptm/m/n/8 /
  []
 
 
-Underfull \hbox (badness 10000) in paragraph at lines 899--900
+Underfull \hbox (badness 10000) in paragraph at lines 900--901
 []\OT1/ptm/m/n/8 calibrated,
  []
 
@@ -666,7 +666,7 @@ L3 programming layer <2024-01-22>
 Here is how much of TeX's memory you used:
  15158 strings out of 476106
  304655 string characters out of 5793933
- 1953975 words of memory out of 5000000
+ 1952975 words of memory out of 5000000
  36879 multiletter control sequences out of 15000+600000
  605659 words of font info for 128 fonts, out of 8000000 for 9000
  60 hyphenation exceptions out of 8191
@@ -695,7 +695,7 @@ r/ucrr8a.pfb></usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmb8a.pfb></
 usr/share/texlive/texmf-dist/fonts/type1/urw/times/utmbi8a.pfb></usr/share/texl
 ive/texmf-dist/fonts/type1/urw/times/utmr8a.pfb></usr/share/texlive/texmf-dist/
 fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (11 pages, 471751 bytes).
+Output written on main.pdf (11 pages, 471829 bytes).
 PDF statistics:
  178 PDF objects out of 1000 (max. 8388607)
  109 compressed objects within 2 object streams
