@@ -434,17 +434,14 @@ fix against a smaller probability of accepting a wrong one.
 Section~\ref{sec:mc} compares the realized distribution of $T$ with the
 assumed one.
 
-The statistic also explains why the pairwise filter of
-Section~\ref{sec:enum} is lossless. The pairwise statistic of a baseline pair
-is one component of $\mathbf{g}$ weighted by its own variance, and no such
-component can exceed the joint statistic $T$; a triple that passes the
-acceptance test therefore passes every pairwise test as well
-(Proposition~\ref{prop:pair}, Appendix~\ref{app:details}).
-
-The statistic has a further interpretation. Appendix~\ref{app:details}
-shows that $T$ is the first-order form of the constraint term in the
-MC-LAMBDA objective (Proposition~\ref{prop:mc}). Ranking candidates by $T$ is
-therefore, to first order, equivalent to ranking them by that objective.
+Two properties of $T$ are proved in Appendix~\ref{app:details}.
+Proposition~\ref{prop:pair} shows that no pairwise statistic can exceed $T$,
+which is why the pairwise filter of Section~\ref{sec:enum} discards no
+triple that the acceptance test would accept.
+Proposition~\ref{prop:mc} shows that, for small departures
+from~\eqref{eq:orth}, $T$ equals the constraint term of the MC-LAMBDA
+objective, so the acceptance test ranks candidates by the same criterion
+that MC-LAMBDA applies inside its search.
 
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
