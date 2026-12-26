@@ -266,11 +266,14 @@ limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
 \subsection{Observation Model and Candidate Set}
 \label{sec:sd}
 
-For satellite $j$, the phase measured at antenna $A_{k+1}$ is subtracted from
-the phase measured at $A_1$. This single difference removes the terms common
-to both antennas, namely the satellite clock, the receiver clock and the
-atmospheric delay, and leaves the projection of baseline $k$ onto the line of
-sight to satellite $j$, expressed in cycles. Three satellites provide three
+The three baselines are indexed by $k=1,2,3$: baseline $k$ runs from the
+reference antenna $A_1$ to antenna $A_{k+1}$, and the satellites by
+$j=1,2,3$. For satellite $j$ and baseline $k$, the phase measured at
+$A_{k+1}$ is subtracted from the phase measured at $A_1$. This single
+difference removes the terms common to both antennas, namely the satellite
+clock, the receiver clock and the atmospheric delay, and leaves the
+projection of baseline $k$ onto the line of sight to satellite $j$, expressed
+in cycles. Three satellites provide three
 such projections for each baseline, which is sufficient to recover it, but
 each projection is known only up to an integer number of cycles.
 
