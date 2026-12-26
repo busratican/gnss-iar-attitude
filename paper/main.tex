@@ -329,12 +329,10 @@ in Appendix~\ref{app:details}.
 \subsection{Reduction of the Candidate Set}
 \label{sec:enum}
 
-The $1331$ candidates per baseline would combine into about $2\times10^{9}$
-triples, a number that cannot be tested exhaustively with the statistic of
-Section~\ref{sec:noise}. To reduce the computational cost, three filters
-are applied in sequence, the least expensive first, so that candidates that
-cannot satisfy~\eqref{eq:orth} are removed before the triples are formed and
-the statistic is evaluated only for the few that remain.
+The $1331$ candidates of each baseline combine into about $2\times10^{9}$
+triples, too many to test one by one. Three filters, applied in order of
+cost, reduce this number before the statistic of Section~\ref{sec:noise}
+is evaluated.
 
 The first filter tests length. A candidate whose length differs from $L$ by
 more than the phase noise can explain is discarded. The tolerance is derived
