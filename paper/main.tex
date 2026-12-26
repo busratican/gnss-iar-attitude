@@ -439,22 +439,17 @@ shows that $T$ is the first-order form of the constraint term in the
 MC-LAMBDA objective (Proposition~\ref{prop:mc}). Ranking candidates by $T$ is
 therefore, to first order, equivalent to ranking them by that objective.
 
+\subsection{Receiver Channel Bias}
 \label{sec:bias}
 
-Each receiver channel introduces a fixed phase offset that originates in
-neither the satellite nor the atmosphere. In a single difference this offset
-survives as a constant per-baseline bias; only a double difference would
-remove it. Because the offset is constant, it can be calibrated: one antenna
-is connected to all four receiver inputs through a splitter, and the
-resulting residuals are recorded and subtracted thereafter. A calibration
-accurate to 0.001 cycle corresponds to about 0.19~mm at L1.
-
-Two limitations apply. The splitter test excludes the antenna cables and the
-low-noise amplifiers, whose delays must be calibrated separately, and the
-offsets drift with temperature, so the calibration must be repeated or
-modeled over the thermal cycle of the platform. Appendix~\ref{app:sens}
-reports the effect of an uncalibrated offset. The double-difference model is
-outside the scope of this paper.
+The single difference removes the errors common to two antennas but not a
+phase offset that differs between receiver channels. Such an offset is
+constant in time and would appear as a fixed bias on each baseline. The
+method assumes that it is zero, that is, that the channels have been
+calibrated beforehand; the double-difference model, which would remove the
+offset without calibration, is outside the scope of this paper. The
+consequence of an uncalibrated offset is examined by simulation in
+Appendix~\ref{app:sens}.
 
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
@@ -1275,7 +1270,6 @@ diagonal.
 
 \rev{A fixed offset in each receiver channel acts on the method in a way the white-noise model does not capture: it is deterministic, so it does not average away within an epoch.}
 
-\subsection{Receiver Channel Bias}
 \label{sec:biasmc}
 
 \rev{To test the calibration argument of Section~\ref{sec:bias}, a
