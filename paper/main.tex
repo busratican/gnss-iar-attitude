@@ -320,13 +320,17 @@ and $L/\lambda=5.26$ for $L=1$~m. Each integer $n_{jk}$ is therefore confined
 to an interval of width $2L/\lambda\approx10.5$ cycles, which contains at
 most eleven integers, and the three satellites yield at most $11^3=1331$
 candidate vectors $\mathbf{n}_k$ per baseline. A shorter wavelength or a
-longer baseline widens the interval in proportion to $L/\lambda$. The exact
-interval, widened to allow for noise, is given in Appendix~\ref{app:details}.
-Its position depends on the measured fractional phase, so a grid fixed in
-advance would miss the true integer whenever a baseline points within about
-$18^{\circ}$ of the direction opposite a line of sight. The implementation
-therefore allocates $15^3$ grid points per baseline and applies the bound as
-a test.
+longer baseline widens the interval in proportion to $L/\lambda$. The interval is not fixed. Written out, the bound reads
+$-L/\lambda-\delta\phi_{jk}\le n_{jk}\le L/\lambda-\delta\phi_{jk}$, so its
+position shifts with the measured fractional phase: for
+$\delta\phi_{jk}\approx0$ it contains the integers $-5,\ldots,5$, whereas for
+$\delta\phi_{jk}\approx0.9$ it contains $-6,\ldots,4$. A grid fixed at
+$-5,\ldots,5$ would therefore miss the true integer whenever
+$\mathbf{s}_j^{\top}\mathbf{b}_k/\lambda$ lies beyond $\pm5$, which occurs
+when the baseline points within $\arccos(5/5.26)\approx18^{\circ}$ of a line
+of sight or of its opposite. The implementation allocates $15$ integers per
+axis, $-7,\ldots,7$, and tests each against the measured bound, widened by a
+noise margin that is given in Appendix~\ref{app:details}.
 
 \subsection{Reduction of the Candidate Set}
 \label{sec:enum}
