@@ -314,10 +314,13 @@ resolving the ambiguities amounts to selecting the correct candidate.
 The known baseline length bounds the candidate set. Since $\mathbf{s}_j$ is
 a unit vector and $\|\mathbf{b}_k\|=L$, the Cauchy--Schwarz inequality gives
 $|\mathbf{s}_j^{\top}\mathbf{b}_k|\le L$, and hence
-$|n_{jk}+\delta\phi_{jk}|\le L/\lambda=5.26$. Each integer $n_{jk}$ is
-therefore confined to an interval of width $2L/\lambda\approx10.5$ cycles,
-which contains at most eleven integers, and the three satellites yield at
-most $11^3=1331$ candidate vectors $\mathbf{n}_k$ per baseline. The exact
+$|n_{jk}+\delta\phi_{jk}|\le L/\lambda$. All results in this paper are for
+the GPS L1 carrier, for which $\lambda=0.1903$~m (Section~\ref{sec:assumptions})
+and $L/\lambda=5.26$ for $L=1$~m. Each integer $n_{jk}$ is therefore confined
+to an interval of width $2L/\lambda\approx10.5$ cycles, which contains at
+most eleven integers, and the three satellites yield at most $11^3=1331$
+candidate vectors $\mathbf{n}_k$ per baseline. A shorter wavelength or a
+longer baseline widens the interval in proportion to $L/\lambda$. The exact
 interval, widened to allow for noise, is given in Appendix~\ref{app:details}.
 Its position depends on the measured fractional phase, so a grid fixed in
 advance would miss the true integer whenever a baseline points within about
