@@ -560,9 +560,12 @@ satellites and 300 Monte Carlo trials at each noise level.
 
 \subsection{Setup and Metrics}
 
-In each trial, independent zero-mean Gaussian noise of standard deviation
-$\sigma_m$ is added to each of the twelve satellite--antenna carrier phases,
-and the single differences are formed from the noisy phases. The differenced
+A trial is one repetition of the experiment with a new, independent noise
+realization; the geometry, the satellites and the attitude are the same in
+every trial, so that noise is the only source of variation. In each trial,
+independent zero-mean Gaussian noise of standard deviation $\sigma_m$ is
+added to each of the twelve satellite--antenna carrier phases, and the single
+differences are formed from the noisy phases. The differenced
 observations therefore have variance $2\sigma_m^{2}$ and are correlated
 across baselines through the shared antenna $A_1$, as in the covariance of
 Section~\ref{sec:noise}. The noise sequence is drawn once and stored, so
