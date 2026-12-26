@@ -261,6 +261,13 @@ limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
 \item[(A5)] The antenna phase centers are assumed ideal: the four antennas
   are taken to be identical, and their phase centers to coincide with the
   array geometry for every direction of arrival.
+\item[(A6)] Receiver channel biases are assumed calibrated. The single
+  difference removes the errors common to two antennas but not a phase
+  offset that differs between receiver channels; such an offset is constant
+  in time and would appear as a fixed bias on each baseline. It is taken to
+  be zero. The double-difference model, which would remove it without
+  calibration, is outside the scope of this paper, and the consequence of an
+  uncalibrated offset is examined by simulation in Appendix~\ref{app:sens}.
 \end{itemize}
 
 \subsection{Observation Model and Candidate Set}
@@ -438,18 +445,6 @@ The statistic has a further interpretation. Appendix~\ref{app:details}
 shows that $T$ is the first-order form of the constraint term in the
 MC-LAMBDA objective (Proposition~\ref{prop:mc}). Ranking candidates by $T$ is
 therefore, to first order, equivalent to ranking them by that objective.
-
-\subsection{Receiver Channel Bias}
-\label{sec:bias}
-
-The single difference removes the errors common to two antennas but not a
-phase offset that differs between receiver channels. Such an offset is
-constant in time and would appear as a fixed bias on each baseline. The
-method assumes that it is zero, that is, that the channels have been
-calibrated beforehand; the double-difference model, which would remove the
-offset without calibration, is outside the scope of this paper. The
-consequence of an uncalibrated offset is examined by simulation in
-Appendix~\ref{app:sens}.
 
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
@@ -1272,7 +1267,7 @@ diagonal.
 
 \label{sec:biasmc}
 
-\rev{To test the calibration argument of Section~\ref{sec:bias}, a
+\rev{To test assumption (A6), a
 per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
 is applied per channel, not per antenna: a common offset on all four channels
 cancels in the single difference and is therefore invisible to the method,
