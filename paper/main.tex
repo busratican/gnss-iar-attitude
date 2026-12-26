@@ -266,9 +266,21 @@ limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
 \subsection{Observation Model and Candidate Set}
 \label{sec:sd}
 
+\begin{figure}[!t]
+\centering
+\input{figures/geometry.tex}
+\caption{Antenna array and observation geometry (not to scale). The
+reference antenna $A_1$ and the three baselines $\mathbf{b}_k$ to antennas
+$A_{k+1}$, $k=1,2,3$, lie along the body axes $x_b$, $y_b$, $z_b$. The unit
+vectors $\mathbf{s}_j$ point from the array toward the three tracked
+satellites $S_j$, $j=1,2,3$; under (A3) they are the same at all four
+antennas.}
+\label{fig:geometry}
+\end{figure}
+
 The three baselines are indexed by $k=1,2,3$: baseline $k$ runs from the
 reference antenna $A_1$ to antenna $A_{k+1}$, and the satellites by
-$j=1,2,3$. For satellite $j$ and baseline $k$, the phase measured at
+$j=1,2,3$ (Fig.~\ref{fig:geometry}). For satellite $j$ and baseline $k$, the phase measured at
 $A_{k+1}$ is subtracted from the phase measured at $A_1$. This single
 difference removes the terms common to both antennas, namely the satellite
 clock, the receiver clock and the atmospheric delay, and leaves the
@@ -449,14 +461,6 @@ where $\mathbf{p}_0$} is the ISS reference center. The resulting matrix
 $\mathbf{U}$ is given in Table~\ref{tab:scn}, \rev{and
 Fig.~\ref{fig:geometry} sketches the geometry}.
 
-\begin{figure}[!t]
-\centering
-\input{figures/geometry.tex}
-\caption{Geometry of the three tracked GPS satellites ($S_1$, $S_2$, $S_3$)
-and the ISS Zarya baseline layout in the ECEF frame. The schematic is not to
-scale.}
-\label{fig:geometry}
-\end{figure}
 
 \rev{The sign of $\det\mathbf{U}$ reflects only the handedness of the chosen
 line-of-sight triple and carries no physical meaning here; it is unrelated to
