@@ -341,10 +341,11 @@ would pass the acceptance test of Section~\ref{sec:noise} also passes this
 filter. The filter therefore reduces the computation without changing the
 result; the proof is given in Appendix~\ref{app:details}.
 
-The second filter tests perpendicularity between pairs of baselines. Any two
-candidates that will later be judged together as part of a triple must
-already be nearly perpendicular; most incorrect combinations fail at this
-stage.
+The second filter tests perpendicularity between pairs of baselines. Two
+candidates that will later be judged together as part of a triple are
+retained only if their inner product is as close to zero as the phase noise
+allows, which means that they are nearly perpendicular; most incorrect
+combinations fail at this stage.
 
 \begin{proposition}[Lossless pruning]
 \label{prop:pair}
