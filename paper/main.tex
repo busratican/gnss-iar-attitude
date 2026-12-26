@@ -365,21 +365,56 @@ satisfies~\eqref{eq:orth} exactly. The permitted deviation must therefore be
 specified, and it is derived from the noise model rather than chosen
 empirically.
 
-Let $\mathbf{g}$ denote the vector of the six independent entries of
-$\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3$. Three entries measure the
-departure of each baseline from length $L$, and three measure the departure
-of each pair from perpendicularity. Propagating the phase noise to
-$\mathbf{g}$ and weighting by the resulting covariance reduces the deviation
-to a single scalar,
+Let $\mathbf{g}\in\mathbb{R}^{6}$ collect the six independent entries of
+$\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3$, evaluated at the candidate
+baselines $\widehat{\mathbf{b}}_k$:
+\begin{equation*}
+\mathbf{g}=\frac{1}{L^{2}}
+\begin{bmatrix}
+\widehat{\mathbf{b}}_1^{\top}\widehat{\mathbf{b}}_1-L^{2}\\
+\widehat{\mathbf{b}}_2^{\top}\widehat{\mathbf{b}}_2-L^{2}\\
+\widehat{\mathbf{b}}_3^{\top}\widehat{\mathbf{b}}_3-L^{2}\\
+\widehat{\mathbf{b}}_1^{\top}\widehat{\mathbf{b}}_2\\
+\widehat{\mathbf{b}}_1^{\top}\widehat{\mathbf{b}}_3\\
+\widehat{\mathbf{b}}_2^{\top}\widehat{\mathbf{b}}_3
+\end{bmatrix}.
+\end{equation*}
+The first three entries measure the departure of each baseline from length
+$L$, and the last three the departure of each pair from perpendicularity.
+Propagating the phase noise to $\mathbf{g}$ and weighting by the resulting
+covariance reduces the deviation to a single scalar,
 \begin{equation}
 T=\mathbf{g}^{\top}\bigl(\mathbf{J}\boldsymbol{\Sigma}_b
-\mathbf{J}^{\top}\bigr)^{-1}\mathbf{g},
+\mathbf{J}^{\top}\bigr)^{-1}\mathbf{g}.
 \label{eq:chi}
 \end{equation}
-where $\boldsymbol{\Sigma}_b$ is the covariance of the three baselines and
-$\mathbf{J}$ is the Jacobian of $\mathbf{g}$ with respect to them. Both are
-given in Appendix~\ref{app:details}, together with the threshold and the
-tolerance of the length filter.
+Here $\boldsymbol{\Sigma}_b\in\mathbb{R}^{9\times9}$ is the covariance of the
+stacked baselines
+$[\mathbf{b}_1;\mathbf{b}_2;\mathbf{b}_3]$. With $\sigma_m$ the phase noise
+in meters and $\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$,
+\begin{equation*}
+\boldsymbol{\Sigma}_b=\sigma_m^{2}
+\begin{bmatrix}2\mathbf{P}&\mathbf{P}&\mathbf{P}\\
+\mathbf{P}&2\mathbf{P}&\mathbf{P}\\
+\mathbf{P}&\mathbf{P}&2\mathbf{P}\end{bmatrix},
+\end{equation*}
+the off-diagonal blocks arising because all three baselines share the
+reference antenna $A_1$. The matrix $\mathbf{J}\in\mathbb{R}^{6\times9}$ is
+the Jacobian of $\mathbf{g}$ with respect to the stacked baselines,
+\begin{equation*}
+\mathbf{J}=\frac{1}{L^{2}}
+\begin{bmatrix}
+2\widehat{\mathbf{b}}_1^{\top}&\mathbf{0}^{\top}&\mathbf{0}^{\top}\\
+\mathbf{0}^{\top}&2\widehat{\mathbf{b}}_2^{\top}&\mathbf{0}^{\top}\\
+\mathbf{0}^{\top}&\mathbf{0}^{\top}&2\widehat{\mathbf{b}}_3^{\top}\\
+\widehat{\mathbf{b}}_2^{\top}&\widehat{\mathbf{b}}_1^{\top}&\mathbf{0}^{\top}\\
+\widehat{\mathbf{b}}_3^{\top}&\mathbf{0}^{\top}&\widehat{\mathbf{b}}_1^{\top}\\
+\mathbf{0}^{\top}&\widehat{\mathbf{b}}_3^{\top}&\widehat{\mathbf{b}}_2^{\top}
+\end{bmatrix},
+\end{equation*}
+each row being the derivative of the corresponding entry of $\mathbf{g}$.
+The derivation of $\boldsymbol{\Sigma}_b$, the threshold and the tolerance of
+the length filter are given in Appendix~\ref{app:details}.
 
 For the correct candidate, $T$ follows a chi-square distribution with six
 degrees of freedom to first order. The six degrees of freedom are the
