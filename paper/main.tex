@@ -349,16 +349,13 @@ combinations fail at this stage. Like the first filter, it is lossless: every
 triple that the acceptance test would accept survives it.
 
 The third filter forms triples from the surviving baselines and removes those
-with $\det\mathbf{B}\le0$, which are not proper rotations. For each remaining
-triple, the statistic defined in the next subsection measures how far the
-triple departs from~\eqref{eq:orth}, with the measurement noise taken into
-account; the correct triple departs only by the effect of noise and is
-therefore expected to give the smallest value. The triple with the smallest
-value is selected, and it is accepted only if that value is below the
-threshold set by the noise model. An epoch in which exactly one triple is
-acceptable is termed uniquely resolved; the rates reported in
-Section~\ref{sec:mc} refer to these two rules. The procedure neither iterates nor searches a continuous
-space: it is a finite enumeration from beginning to end.
+with $\det\mathbf{B}\le0$, which are not proper rotations. Each remaining
+triple is then tested against~\eqref{eq:orth} with the statistic of the next
+subsection. The triple that departs least from~\eqref{eq:orth} is selected,
+and it is accepted only if its departure is within the limit set by the
+measurement noise. An epoch in which exactly one triple is acceptable is
+termed uniquely resolved. The whole procedure is a finite enumeration; it
+neither iterates nor searches a continuous space.
 
 \subsection{Acceptance Test}
 \label{sec:noise}
