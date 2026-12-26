@@ -459,21 +459,29 @@ The scenario is built from the ISS (Zarya) two-line element set (NORAD
 to 07:15:22 UTC, five hours after the epoch. The ECEF position of the Zarya
 reference center at that time is
 $\mathbf{p}_0=(+2.7698,\,-6.1860,\,-0.4484)\times10^{6}$~m. Satellite
-positions are taken from the GPS almanac broadcast for day 322 of 2024, so
-the satellites are identified by their PRN numbers. With a $0^\circ$
-elevation mask, appropriate at an altitude of about 420~km, 14 satellites are
-visible.
+positions are taken from the GPS almanac broadcast for day 322 of 2024. Each
+GPS satellite transmits a distinct pseudo-random noise (PRN) code by which
+the receiver identifies it, and the almanac lists the satellites by their
+PRN numbers; the same numbers are used here. With a $0^\circ$ elevation
+mask, appropriate at an altitude of about 420~km, 14 satellites are visible.
 
 Three of them must be selected, because~\eqref{eq:cand} inverts a square
 $\mathbf{U}$, and the selection rule is fixed before any ambiguity is
 resolved. Triples whose minimum elevation falls below $10^\circ$ are
 discarded, because low-elevation signals suffer most from multipath off the
-station structure. Among the remaining triples, those within $1\%$ of the
-smallest baseline dilution of precision,
-$\mathrm{DOP}_b=\sqrt{\tr((\mathbf{U}^{\top}\mathbf{U})^{-1})}$, are
-retained, and the one with the smallest PRN sum is taken; the $1\%$ band
-makes the choice insensitive to the kilometer-level orbit error of the
-almanac. The rule selects PRN 5, 6 and 13, at elevations of $36.3^\circ$,
+station structure. The remaining triples are ranked by geometry. How strongly the phase noise
+is amplified in the recovered baseline depends on how well the three LOS
+directions are spread: if they are nearly coplanar, the inversion
+in~\eqref{eq:cand} magnifies the noise. This amplification is measured by the
+baseline dilution of precision,
+$\mathrm{DOP}_b=\sqrt{\tr((\mathbf{U}^{\top}\mathbf{U})^{-1})}$, which
+depends only on $\mathbf{U}$: the baseline error of a correct fix is
+$\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ (Section~\ref{sec:mc}), so a smaller
+value is better and $\mathrm{DOP}_b$ is the single parameter through which
+the satellite geometry affects the method. The triples within $1\%$ of the
+smallest $\mathrm{DOP}_b$ are retained, and the one with the smallest PRN
+sum is taken; the $1\%$ band makes the choice insensitive to the
+kilometer-level orbit error of the almanac. The rule selects PRN 5, 6 and 13, at elevations of $36.3^\circ$,
 $16.5^\circ$ and $63.1^\circ$, with $\mathrm{DOP}_b=1.770$ and
 $\operatorname{cond}(\mathbf{U})=1.29$. This is a well conditioned geometry;
 the dependence of the method on geometry is examined over a wide range of
