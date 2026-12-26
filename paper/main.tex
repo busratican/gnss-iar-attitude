@@ -555,8 +555,11 @@ procedure under measurement noise is the subject of the next section.
 
 This section measures how often the method resolves the integers correctly
 when the phase measurements are noisy, and how accurate the resulting
-baselines are. The ISS geometry of Section~\ref{sec:iss} is used with three
-satellites and 300 Monte Carlo trials at each noise level.
+baselines are. The test case is exactly that of Section~\ref{sec:iss}: the
+same orbit, epoch, satellite triple, antenna array and attitude, and
+therefore the same noise-free phases. The only change is that measurement
+noise is now added to those phases, and the procedure is repeated in 300
+Monte Carlo trials at each noise level.
 
 \subsection{Setup and Metrics}
 
