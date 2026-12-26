@@ -336,8 +336,10 @@ is evaluated.
 
 The first filter tests length. A candidate whose length differs from $L$ by
 more than the phase noise can explain is discarded. The tolerance is derived
-from the noise model and is set such that no candidate is discarded that the
-final test would have accepted (Appendix~\ref{app:details}).
+from the noise model and is chosen wide enough that every candidate which
+would pass the acceptance test of Section~\ref{sec:noise} also passes this
+filter. The filter therefore reduces the computation without changing the
+result; the proof is given in Appendix~\ref{app:details}.
 
 The second filter tests perpendicularity between pairs of baselines. Any two
 candidates that will later be judged together as part of a triple must
