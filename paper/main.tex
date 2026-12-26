@@ -446,46 +446,44 @@ that MC-LAMBDA applies inside its search.
 \section{Numerical Verification Using the International Space Station Trajectory}
 \label{sec:iss}
 
-To provide a realistic geometry, a kinematic scenario is built from the ISS
-(Zarya) two-line element set (NORAD 25544) with epoch 02:15:22 UTC on
-November 17, 2024, and propagated with SGP4 to \rev{07:15:22 UTC, five hours
-after the epoch}. \rev{The ECEF position of the Zarya reference center at that
-time is $\mathbf{p}_0=(+2.7698,\,-6.1860,\,-0.4484)\times10^{6}$~m.}
+The method is first applied to a single, noise-free epoch taken from a
+realistic orbit. The purpose of this section is to fix the scenario on which
+the Monte Carlo evaluation of Section~\ref{sec:mc} is run, and to verify that
+the ambiguities are resolved exactly when the measurements are exact. The
+International Space Station (ISS) is used because its altitude satisfies
+assumption (A2) and because its orbit and the GPS constellation are both
+available from public ephemerides.
 
-\rev{Satellite positions are taken from the GPS almanac broadcast for day 322
-of 2024 in YUMA format, so the tracked satellites are identified by their PRN
-numbers. Visibility was computed with the MATLAB \texttt{lookangles} function
-using a $0^\circ$ mask, which is appropriate at the ISS altitude of about
-420~km, where the Earth limb lies near $-20^\circ$ in the local frame;
-14 satellites are visible.
+The scenario is built from the ISS (Zarya) two-line element set (NORAD
+25544) with epoch 02:15:22 UTC on November 17, 2024, propagated with SGP4
+to 07:15:22 UTC, five hours after the epoch. The ECEF position of the Zarya
+reference center at that time is
+$\mathbf{p}_0=(+2.7698,\,-6.1860,\,-0.4484)\times10^{6}$~m. Satellite
+positions are taken from the GPS almanac broadcast for day 322 of 2024, so
+the satellites are identified by their PRN numbers. With a $0^\circ$
+elevation mask, appropriate at an altitude of about 420~km, 14 satellites are
+visible.
 
-Exactly three satellites must be selected, because \eqref{eq:cand} inverts a
-square $\mathbf{U}$. The selection rule is fixed a priori and does not depend
-on the resolution results reported below. Of the $\binom{14}{3}=364$ triples,
-363 are non-degenerate; their baseline dilution of precision
-$\mathrm{DOP}_b=\sqrt{\tr((\mathbf{U}^{\top}\mathbf{U})^{-1})}$ ranges from
-$1.75$ to $344.5$, with a median of $3.29$. Triples whose minimum elevation
-falls below $10^\circ$ are discarded, because at low elevation the multipath
-contributed by the station structure is largest and is not common to the two
-antennas of a 1~m baseline; 164
-triples remain. Among these, the triples within $1\%$ of the smallest
-baseline DOP ($\mathrm{DOP}_b$ in the tables) are retained and the one with the smallest PRN sum is taken.
-The $1\%$ band is used rather than a plain minimum because the two best
-triples differ by only $0.11\%$ in baseline DOP, so an argument-of-minimum
-rule would not be stable against the kilometer-level orbit error of the
-almanac.
+Three of them must be selected, because~\eqref{eq:cand} inverts a square
+$\mathbf{U}$, and the selection rule is fixed before any ambiguity is
+resolved. Triples whose minimum elevation falls below $10^\circ$ are
+discarded, because low-elevation signals suffer most from multipath off the
+station structure. Among the remaining triples, those within $1\%$ of the
+smallest baseline dilution of precision,
+$\mathrm{DOP}_b=\sqrt{\tr((\mathbf{U}^{\top}\mathbf{U})^{-1})}$, are
+retained, and the one with the smallest PRN sum is taken; the $1\%$ band
+makes the choice insensitive to the kilometer-level orbit error of the
+almanac. The rule selects PRN 5, 6 and 13, at elevations of $36.3^\circ$,
+$16.5^\circ$ and $63.1^\circ$, with $\mathrm{DOP}_b=1.770$ and
+$\operatorname{cond}(\mathbf{U})=1.29$. This is a well conditioned geometry;
+the dependence of the method on geometry is examined over a wide range of
+$\mathrm{DOP}_b$ in Section~\ref{sec:longrun}.
 
-The rule selects PRN 5, 6 and 13, whose elevations (geocentric vertical
-approximation) are $36.3^\circ$, $16.5^\circ$ and $63.1^\circ$, giving
-$\mathrm{DOP}_b=1.770$ and $\operatorname{cond}(\mathbf{U})=1.29$. \rev{This is a well conditioned geometry and therefore a favorable one; the
-geometry sensitivity of Section~\ref{sec:longrun} rather than a single second
-case is what bounds the method's dependence on it.} \rev{For reference, the
-median geometry of the same admissible set is} PRN 5, 17 and 22, with
-$\mathrm{DOP}_b=3.087$.} The body-frame antenna positions are
-$\mathbf{A}_{1,b}=[0,0,0]^{\top}$, $\mathbf{A}_{2,b}=[1,0,0]^{\top}$,
-$\mathbf{A}_{3,b}=[0,1,0]^{\top}$, and $\mathbf{A}_{4,b}=[0,0,1]^{\top}$
-(meters). \rev{The attitude used in the example is a yaw--pitch--roll ($3$--$2$--$1$)
-sequence of $5^\circ$, $7^\circ$ and $2^\circ$, giving
+The body-frame antenna positions are $\mathbf{A}_{1,b}=[0,0,0]^{\top}$,
+$\mathbf{A}_{2,b}=[1,0,0]^{\top}$, $\mathbf{A}_{3,b}=[0,1,0]^{\top}$ and
+$\mathbf{A}_{4,b}=[0,0,1]^{\top}$ in meters. The attitude of the example is a
+yaw--pitch--roll ($3$--$2$--$1$) sequence of $5^\circ$, $7^\circ$ and
+$2^\circ$, giving
 \begin{equation*}
 \mathbf{R}_{EB}=\begin{bmatrix}
  0.9888 & -0.0829 &  0.1244\\
@@ -493,34 +491,23 @@ sequence of $5^\circ$, $7^\circ$ and $2^\circ$, giving
 -0.1219 &  0.0346 &  0.9919
 \end{bmatrix},
 \end{equation*}
-with $\det\mathbf{R}_{EB}=+1$ to twelve digits.}
+with $\det\mathbf{R}_{EB}=+1$ to twelve digits.
 
-The unit LOS vectors are
-\rev{$\mathbf{s}_j=(\mathbf{r}_{s,j}-\mathbf{p}_0)/\|\mathbf{r}_{s,j}-\mathbf{p}_0\|$,
-where $\mathbf{p}_0$} is the ISS reference center. The resulting matrix
-$\mathbf{U}$ is given in Table~\ref{tab:scn}, \rev{and
-Fig.~\ref{fig:geometry} sketches the geometry}.
-
-
-\rev{The sign of $\det\mathbf{U}$ reflects only the handedness of the chosen
-line-of-sight triple and carries no physical meaning here; it is unrelated to
-the condition $\det\mathbf{B}>0$ in~\eqref{eq:orth}, which constrains the
-baseline matrix and rejects reflections.}
-
-For each satellite $j$ and antenna $i$, the total carrier phase in cycles is
-$\phi_{ij}=\|\mathbf{r}_{s,j}-\mathbf{A}_{i,e}\|/\lambda$. \rev{The single
-difference of baseline $k$ and satellite $j$ is
-$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ (Section~\ref{sec:sd}). Its values for the
-noise-free example, including the integer parts, are} reported in
-Table~\ref{tab:scn}. Only these single differences enter the attitude solution;
-absolute carrier counts do not.
+The LOS unit vectors are
+$\mathbf{s}_j=(\mathbf{r}_{s,j}-\mathbf{p}_0)/\|\mathbf{r}_{s,j}-\mathbf{p}_0\|$,
+with $\mathbf{r}_{s,j}$ the ECEF position of satellite $j$; they form the
+rows of $\mathbf{U}$ in Table~\ref{tab:scn}. For satellite $j$ and antenna
+$i$ the carrier phase in cycles is
+$\phi_{ij}=\|\mathbf{r}_{s,j}-\mathbf{A}_{i,e}\|/\lambda$, and the single
+differences $y_{jk}=\phi_{1j}-\phi_{k+1,j}$ of Section~\ref{sec:sd}, with
+their integer parts, are listed in the same table. Only these single
+differences enter the ambiguity resolution; absolute carrier counts do not.
 
 \begin{table*}[!t]
-\caption{\rev{The Single-Epoch Scenario. Line-of-Sight Unit Vectors Are the
-Rows of $\mathbf{U}$; Single Differences Are $y_{jk}=\phi_{1j}-\phi_{k+1,j}$ in
-Cycles. The Last Column Is $\lambda\|[y_{j1}\,y_{j2}\,y_{j3}]\|$, Which Equals
-$L=1$~m for Every Unit $\mathbf{s}_j$ When $\mathbf{B}$ Is a Scaled Rotation.
-Satellite ECEF Positions Follow From the Almanac and the PRN.}}
+\caption{\rev{The Noise-Free Single-Epoch Scenario: Selected Satellites, LOS
+Unit Vectors (Rows of $\mathbf{U}$), Single Differences
+$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ in Cycles, and the Consistency Check
+$\lambda\|\mathbf{y}_j\|=L$.}}
 \label{tab:scn}
 \centering
 \begin{tabular}{ccrrrrrrc}
@@ -538,27 +525,20 @@ Satellite ECEF Positions Follow From the Almanac and the PRN.}}
 \end{tabular}
 \end{table*}
 
-\rev{For each satellite, the last row gives
-$\lambda\,\|[y_{j1}\ y_{j2}\ y_{j3}]\|=\|\mathbf{B}^{\top}\mathbf{s}_j\|$, which
-equals $L$ for every unit vector $\mathbf{s}_j$ when
-$\mathbf{B}=L\,\mathbf{R}_{EB}$ is a scaled rotation. This is a necessary
-condition, not a sufficient one: three directions constrain only three of the
-six degrees of freedom of $\mathbf{B}\mathbf{B}^{\top}$, through
-$\mathbf{s}_j^{\top}(\mathbf{B}\mathbf{B}^{\top})\mathbf{s}_j=L^{2}$. The
-values confirm that the simulated single differences are consistent with a
-scaled rotation and with the far-field linear model, whose own error is
-$2.5\times10^{-8}$~m for this geometry.} The SDs in the table are used only for
-this consistency check; the Monte Carlo study in Section~\ref{sec:mc} is
-independent of them.
+The last column of Table~\ref{tab:scn} is a consistency check: for every
+satellite, $\lambda\|[y_{j1}\;y_{j2}\;y_{j3}]\|=\|\mathbf{B}^{\top}\mathbf{s}_j\|$
+equals $L$ exactly when $\mathbf{B}$ is a scaled rotation. The values confirm
+that the simulated single differences are consistent with the model and with
+the far-field approximation (A3), whose own error is $2.5\times10^{-8}$~m for
+this geometry.
 
-\rev{Each baseline is then recovered by enumerating integer candidates as in
-Section~\ref{sec:enum}. In this noise-free example the feasible grid holds
-1210 points per baseline, of which exactly one satisfies the length tolerance,
-so the three baselines combine into a single triple and no chi-square decision
-is needed. The recovered baseline matrix reproduces $L\mathbf{R}_{EB}$ to
-$2.5\times10^{-5}$~mm, which is the far-field linearization error rather than a
-numerical one. The per-stage counts for the noisy cases are reported in
-Section~\ref{sec:mc}.}
+The ambiguities are then resolved by the procedure of
+Section~\ref{sec:enum}. In this noise-free epoch exactly one candidate per
+baseline passes the length filter, so a single triple remains and the
+acceptance test is not needed. The recovered baseline matrix reproduces
+$L\mathbf{R}_{EB}$ to $2.5\times10^{-5}$~mm, the residual being the far-field
+linearization error rather than a numerical one. The behavior of the
+procedure under measurement noise is the subject of the next section.
 
 %% ===========================================================================
 \section{Monte Carlo Evaluation}
