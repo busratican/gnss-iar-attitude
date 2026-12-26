@@ -345,11 +345,9 @@ The second filter tests perpendicularity between pairs of baselines. Two
 candidates that will later be judged together as part of a triple are
 retained only if their inner product is as close to zero as the phase noise
 allows, which means that they are nearly perpendicular; most incorrect
-combinations fail at this stage. This filter is lossless in the same sense as
-the first: no pairwise
-statistic can exceed the joint statistic $T$ of~\eqref{eq:chi}, so every
-triple that the acceptance test would accept survives the pairwise filter
-(Proposition~\ref{prop:pair}, Appendix~\ref{app:details}).
+combinations fail at this stage. Like the first filter, it is lossless: every
+triple that the acceptance test would accept survives it. The reason is given
+in Section~\ref{sec:noise}, once the test statistic has been defined.
 
 The third filter forms triples from the surviving baselines and removes those
 with $\det\mathbf{B}\le0$, which correspond to reflections. Each remaining
@@ -395,7 +393,14 @@ fix against a smaller probability of accepting a wrong one.
 Section~\ref{sec:mc} compares the realized distribution of $T$ with the
 assumed one.
 
-The statistic also has a direct interpretation. Appendix~\ref{app:details}
+The statistic also explains why the pairwise filter of
+Section~\ref{sec:enum} is lossless. The pairwise statistic of a baseline pair
+is one component of $\mathbf{g}$ weighted by its own variance, and no such
+component can exceed the joint statistic $T$; a triple that passes the
+acceptance test therefore passes every pairwise test as well
+(Proposition~\ref{prop:pair}, Appendix~\ref{app:details}).
+
+The statistic has a further interpretation. Appendix~\ref{app:details}
 shows that $T$ is the first-order form of the constraint term in the
 MC-LAMBDA objective (Proposition~\ref{prop:mc}). Ranking candidates by $T$ is
 therefore, to first order, equivalent to ranking them by that objective.
