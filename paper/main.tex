@@ -311,11 +311,13 @@ inverting this relation:
 Each candidate integer vector therefore yields one candidate baseline, and
 resolving the ambiguities amounts to selecting the correct candidate.
 
-The candidate set is finite and small. A baseline of length $L$ projects onto
-any line of sight by at most $L$, so the corresponding integer cannot exceed
-$L/\lambda$ in magnitude. Each integer is thus confined to an interval about
-$2L/\lambda\approx10.5$ cycles wide, which contains at most eleven values,
-and three satellites yield at most $11^3=1331$ candidate baselines. The exact
+The known baseline length bounds the candidate set. Since $\mathbf{s}_j$ is
+a unit vector and $\|\mathbf{b}_k\|=L$, the Cauchy--Schwarz inequality gives
+$|\mathbf{s}_j^{\top}\mathbf{b}_k|\le L$, and hence
+$|n_{jk}+\delta\phi_{jk}|\le L/\lambda=5.26$. Each integer $n_{jk}$ is
+therefore confined to an interval of width $2L/\lambda\approx10.5$ cycles,
+which contains at most eleven integers, and the three satellites yield at
+most $11^3=1331$ candidate vectors $\mathbf{n}_k$ per baseline. The exact
 interval, widened to allow for noise, is given in Appendix~\ref{app:details}.
 Its position depends on the measured fractional phase, so a grid fixed in
 advance would miss the true integer whenever a baseline points within about
