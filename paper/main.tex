@@ -347,14 +347,10 @@ retained only if their inner product is as close to zero as the phase noise
 allows, which means that they are nearly perpendicular; most incorrect
 combinations fail at this stage.
 
-\begin{proposition}[Lossless pruning]
-\label{prop:pair}
-No pairwise statistic exceeds the joint statistic $T$ of~\eqref{eq:chi}.
-Every triple that the joint test would accept therefore survives the pairwise
-filter, and the triple finally selected is unchanged whenever at least one
-triple is acceptable.
-\end{proposition}
-\noindent The proof is given in Appendix~\ref{app:details}.
+This filter is lossless in the same sense as the first: no pairwise
+statistic can exceed the joint statistic $T$ of~\eqref{eq:chi}, so every
+triple that the acceptance test would accept survives the pairwise filter
+(Proposition~\ref{prop:pair}, Appendix~\ref{app:details}).
 
 The third filter forms triples from the surviving baselines and removes those
 with $\det\mathbf{B}\le0$, which correspond to reflections. Each remaining
@@ -1030,9 +1026,16 @@ outdoor static test is planned.
 \section{Proofs and Model Details}
 \label{app:details}
 
-\textit{Proof of Proposition~\ref{prop:pair}.}
+\begin{proposition}[Lossless pruning]
+\label{prop:pair}
+No pairwise statistic exceeds the joint statistic $T$ of~\eqref{eq:chi}.
+Every triple that the joint test would accept therefore survives the pairwise
+filter, and the triple finally selected is unchanged whenever at least one
+triple is acceptable.
+\end{proposition}
 \label{app:pair}
 
+\begin{IEEEproof}
 Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
 component of $\mathbf{g}$ belonging to the pair $(a,b)$. Then $g_r=r_{ab}$,
 and the $r$-th row of $\mathbf{J}$ equals $\mathbf{h}_{ab}^{\top}$ on the
@@ -1047,8 +1050,9 @@ so no pair statistic exceeds $T$. A triple with $T\le22.46$ therefore has all
 pair statistics below $23.93$ and is not removed. The pair test removes only
 triples with $T>23.93$, which never include the triple of smallest $T$ when
 that value does not exceed $T_{\text{thr}}$. The same inequality applied to a
-single component of $\mathbf{g}$ gives the lossless length tolerance of
-Appendix~\ref{app:details}.
+single component of $\mathbf{g}$ gives the lossless length tolerance used
+below.
+\end{IEEEproof}
 
 \textit{The noise model and the test statistic.}
 \label{app:noise}
