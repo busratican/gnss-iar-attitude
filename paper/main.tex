@@ -329,7 +329,11 @@ in Appendix~\ref{app:details}.
 \subsection{Reduction of the Candidate Set}
 \label{sec:enum}
 
-Three filters are applied in sequence, in order of increasing cost.
+The $1331$ candidates per baseline would combine into about $2\times10^{9}$
+triples, far too many to test with the statistic of Section~\ref{sec:noise}.
+Three filters are therefore applied in sequence, in order of increasing
+cost, to remove the candidates that cannot satisfy~\eqref{eq:orth} before
+the triples are formed.
 
 The first filter tests length. A candidate whose length differs from $L$ by
 more than the phase noise can explain is discarded. The tolerance is derived
