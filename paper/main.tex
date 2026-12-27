@@ -628,48 +628,76 @@ $\sigma_m$ (mm) & P95 err.\ (mm) & P95 att.\ (deg) & Mean cand.\ $[b_1\ b_2\ b_3
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:mc} gives the main result. The integers are resolved
-correctly in every trial at 1 and 2~mm, and in 99.0\% of trials at 3~mm. The
-true integer set was present in the candidate list in every trial. The mean
-value of $T$, 5.66 to 6.04, is close to the $\chi^2_6$ mean of six, which
-supports the noise-based threshold. At 1 and 2~mm every trial has exactly one
-admissible triple. At 3~mm two or more triples are admissible in 19.3\% of
-trials, so the unique rate falls to 80.7\%; those epochs are reported as
-unresolved. In the three trials at 3~mm in which the selected triple was
-wrong, the wrong triple was never the only admissible one, so no wrong
-integer set was returned as an answer. The absence of such a silent failure
-in 300 trials bounds its rate at 1.2\% with 95\% confidence; the rate is
-supported as small, not as zero.
+Table~\ref{tab:mc} gives the main result. At a per-antenna phase noise of
+$\sigma_m=1$~mm and $\sigma_m=2$~mm the correct integer set is selected in all
+300 trials; at $\sigma_m=3$~mm it is selected in 297 of 300 trials (99.0\%).
+In every trial at every noise level the true integer set was present in the
+candidate list. The candidate grid therefore never excludes the answer; the
+three failures at 3~mm come from the decision, not from the search.
 
-The accuracy columns are conditional on a correct fix, and the distinction
-matters only at 3~mm. A wrong fix is not a small error: the length filter
-obliges a wrong candidate to have length $L$ as well, so it returns a
-baseline of the right length pointing the wrong way, with an error of up to
-$2L$. The three wrong fixes at 3~mm carry errors of about 1.56~m and some
-$50^\circ$ in attitude, and pooling them with the correct fixes would give a
-meaningless figure of 157~mm.
+At $\sigma_m=1$ and 2~mm every trial ends with exactly one admissible triple.
+At $\sigma_m=3$~mm, two or more triples pass the acceptance test in 58 of the
+300 trials (19.3\%), so only 242 trials (80.7\%) end with a unique triple, and
+the other 58 are reported as unresolved. This is the intended behavior: when
+the noise is large enough that a wrong triple can imitate the true one, the
+method declines to answer rather than guessing. The three wrong selections at
+3~mm confirm this: in none of them was the wrong triple the only admissible
+one, so no wrong integer set was returned as an answer. Zero such silent
+failures in 300 trials bounds their rate at 1.2\% with 95\% confidence; the
+data show the rate to be small, not zero.
 
-Conditional on a correct fix, the observed RMS error matches the closed-form
-prediction $\sqrt{2}\,\sigma_m\mathrm{DOP}_b$ to within 2\% at all three
-noise levels. This agreement should not be read as a confirmation of the
-noise model: for a correct fix the error is the algebraic identity
-$\widehat{\mathbf{B}}-\mathbf{B}=\lambda\mathbf{U}^{-1}\mathbf{E}$, and the
-simulation draws $\mathbf{E}$ from the distribution the prediction assumes.
-What it confirms is that the procedure is implemented correctly and that
-conditioning on a correct fix introduces no selection bias. Whether real
-phase noise is white and of equal variance can only be tested on hardware
-data, which this work does not have. For the ISS geometry, with
-$\mathrm{DOP}_b=1.770$, the prediction at 1~mm is 2.50~mm, consistent with
-the 2.28~mm median and the 3.50~mm 95th percentile of Table~\ref{tab:p95}.
+The fourth column gives the mean of the acceptance statistic $T$ over the
+selected triples: 5.96, 5.66 and 6.04 at $\sigma_m=1$, 2 and 3~mm. The
+theoretical mean of a $\chi^2_6$ variable is 6, so the statistic follows the
+distribution assumed in deriving the threshold; the threshold of 22.46 is
+therefore a calibrated quantity and not a tuned one.
 
-The filters behave as designed. The true triple survives the grid bound and
-the length filter in every trial, as required by the lossless setting of
-Appendix~\ref{app:details}. The length filter reduces the roughly 1331
-candidates per baseline to about 26 at 1~mm (Table~\ref{tab:p95}); of the
-triples formed from these, about half are then rejected by the determinant
-test, which confirms that the test is needed alongside the statistic. The
-true triple passes the acceptance test in every trial at 1 and 2~mm and in
-99.7\% at 3~mm, against the nominal 99.9\%.
+The accuracy columns are conditional on a correct fix. The distinction matters
+because a wrong fix is not a small error: the length filter obliges a wrong
+candidate to have length $L$ as well, so it returns a baseline of the right
+length pointing the wrong way, with an error of up to $2L=1.56$~m. The three
+wrong fixes at $\sigma_m=3$~mm carry errors of about that size, and averaging
+them with the correct fixes would describe neither. Conditional on a correct
+fix, the observed RMS baseline error is 2.456, 4.976 and 7.434~mm at
+$\sigma_m=1$, 2 and 3~mm, against predicted values of 2.503, 5.006 and
+7.509~mm from $\sqrt{2}\,\sigma_m\mathrm{DOP}_b$; the two agree to within 2\%
+at every noise level. This agreement is a check on the implementation rather
+than on the noise model. Let $\boldsymbol{\epsilon}_k$ be the $3\times1$ vector
+of single-difference phase noise on baseline $k$, in cycles, one entry per
+satellite. For a correct fix the integers in~\eqref{eq:cand} are exact, so the
+baseline error is simply
+$\widehat{\mathbf{b}}_k-\mathbf{b}_k=\lambda\mathbf{U}^{-1}\boldsymbol{\epsilon}_k$,
+a linear image of the noise, and the simulation draws
+$\boldsymbol{\epsilon}_k$ from the distribution the prediction assumes. What
+the agreement establishes is that the procedure is implemented correctly and
+that conditioning on a correct fix introduces no bias. Whether real phase
+noise is white and of equal variance can only be tested on hardware data,
+which this work does not have.
+
+Table~\ref{tab:p95} describes the tail of the error distribution and the size
+of the search. For the ISS geometry, with $\mathrm{DOP}_b=1.770$, a phase
+noise of $\sigma_m=1$~mm gives a predicted RMS baseline error of
+$\sqrt{2}\times1\times1.770=2.50$~mm. The observed median baseline error of
+2.28~mm and 95th percentile of 3.50~mm are where a Gaussian error of that RMS
+places them, so the error distribution has no heavy tail. The length filter
+reduces the roughly 1331 grid candidates per baseline to a mean of about 26
+candidates at $\sigma_m=1$~mm and about 76 at $\sigma_m=3$~mm; the search grows
+with the noise, as the shifting interval of Appendix~\ref{app:details}
+predicts, but remains small.
+
+The last question is whether any filter ever removes the correct answer.
+None does. The true integer set lay inside the candidate grid in every trial,
+and the length filter kept it in every trial; this is the lossless property
+stated in Appendix~\ref{app:details}, now observed. The determinant test
+rejects about half of the triples that reach it. These rejected triples are
+mirror images: their baselines have the right lengths and are mutually
+perpendicular, so the statistic $T$ cannot tell them from the true triple, and
+only the sign of the determinant does. The test is therefore not optional.
+Finally, the true triple passes the acceptance test $T\le22.46$ in all 300
+trials at $\sigma_m=1$ and 2~mm and in 299 of 300 trials at $\sigma_m=3$~mm.
+A threshold set at $\alpha=0.001$ is expected to reject the true triple in
+0.1\% of trials, that is, in about 0.3 of 300; one rejection is consistent
+with that expectation.
 
 \subsection{Geometry Sensitivity}
 \label{sec:longrun}

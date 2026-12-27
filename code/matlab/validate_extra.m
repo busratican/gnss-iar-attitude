@@ -48,13 +48,13 @@ mex  = size(Uex, 1);
 dofv = 3*mex;
 if mex == 0, Tv = 0; r = zeros(0,3); return; end
 
-sig_phi = sm / cfg.lambda;                      % anten basina faz gurultusu [cevrim]
+sig_phi = sm / cfg.lambda;                      % per-antenna phase noise [cycles]
 W = Uex * cfg.U3inv;                            % (m-3) x 3
-d = (Uex * Bc) / cfg.lambda - dphi_ex;          % ongoru - gozlenen kesir
+d = (Uex * Bc) / cfg.lambda - dphi_ex;          % predicted minus observed fraction
 r = d - round(d);                               % [-0.5, 0.5)
 
 M  = W*W' + eye(mex);
-rv = r(:);                                      % sutun yiginimi: baz baz
+rv = r(:);                                      % column stacking, baseline by baseline
 Si = kron(inv(cfg.Pm), inv(M)) / sig_phi^2;
 Tv = rv' * Si * rv;
 end

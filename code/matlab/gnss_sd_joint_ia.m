@@ -243,9 +243,9 @@ n_truth_in = 0; n_correct = 0; n_failed = 0; n_unique = 0;
 n_uniq_wrong = 0;          % a single admissible triple exists but is WRONG (silent failure)
 corr_all = false(0);        % per epoch: was the fix correct
 T_truth    = [];
-T_second   = [];           % secilenin en yakin rakibinin T'si (ayirt edicilik)
+T_second   = [];           % T of the closest competitor of the selected triple (separability)
 err_mm_all = [];
-ang_deg_all = [];          % tutum hatasi, derece
+ang_deg_all = [];          % attitude error, degrees
 cand_count = zeros(cfg.N_mc, 3);
 % Filter audit counters (do not change the random stream)
 grid_count = zeros(cfg.N_mc, 3);   % feasible grid points per baseline
