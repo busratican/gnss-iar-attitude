@@ -1,0 +1,69 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Sensitivity to Receiver Channel Bias}
+\label{app:sens}
+
+A fixed offset in each receiver channel acts on the method in a way the
+white-noise model does not capture: it is deterministic, so it does not
+average away within an epoch. To test assumption (A6), a
+per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
+is applied per channel, not per antenna: a common offset on all four channels
+cancels in the single difference and is therefore invisible to the method,
+while a channel-dependent offset does not cancel. The uncalibrated rows use
+the deterministic vector $[1,-2,1.5]\beta$ cycles, so the largest component is
+$2\beta$ and the spread between channels is $3.5\beta$; the calibrated rows
+draw the bias uniformly on $[0,1)$ cycles, remove it, and leave a zero-mean
+Gaussian residual of the stated $1\sigma$. The two are not the same condition
+at the same nominal magnitude, which is why a deterministic $0.01$~cycle bias
+is more damaging than a $1\sigma=0.01$~cycle residual.
+Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
+cases.
+
+\begin{table}[!t]
+\caption{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
+$P_s$, $P_f$ and $P_u$ Are Defined as in Table~\ref{tab:mgt3}.
+Uncalibrated Rows Apply the
+Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
+$2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
+$1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
+Set Is Never Enumerated.}
+\label{tab:bias}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Case & $P_s$ & $P_f$ & $P_u$ & Median & $\bar{T}$\\
+ & & & & (mm) & \\
+\midrule
+Ideal, no bias & 1.000 & 0.000 & 0.000 & 2.28 & 6.0\\
+Uncal., $\beta=10^{-3}$ & 0.997 & 0.000 & 0.003 & 2.31 & 6.7\\
+Uncal., $\beta=10^{-2}$ & 0.000 & 0.000 & 1.000 & 5.29 & 79.1\\
+Uncal., $\beta=10^{-1}$ & 0.000 & 0.000 & 1.000 & -- & --\\
+Uncal., $\beta\sim\mathcal{U}[0,1)$ & 0.000 & 0.000 & 1.000 & -- & 44.9\\
+Cal., $1\sigma=10^{-2}$ & 0.590 & 0.000 & 0.410 & 3.61 & 23.3\\
+Cal., $1\sigma=10^{-3}$ & 1.000 & 0.000 & 0.000 & 2.31 & 6.2\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The decisive column is $P_f$, the rate of silent wrong fixes. It is
+zero in every row, including the two largest uncalibrated biases, where the
+offset moves the true integer set outside the length tolerance so that the
+true set is never enumerated at all. In those rows no trial produced a single
+admissible triple, so no attitude was returned; the epochs are reported as
+unresolved. With 0 silent failures in 300 trials per row the upper 95\%
+confidence bound on $P_f$ is 1.2\%.
+
+The informative result is not the error growth but the uniqueness column.
+A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
+3.8~mm) drives the mean statistic of the selected triple to 79.1, three and a
+half times the threshold of 22.46, and leaves no trial with a single admissible
+triple, so $P_u=1$: no epoch returns an attitude at all. Availability drops to
+zero, which is a loss of service and not a loss of integrity. The same holds for the
+$1\sigma=0.01$~cycle calibrated residual, where 41\% of trials are
+non-unique. The method does not tolerate an uncalibrated inter-channel bias at
+this level; it declines to fix. This guarantee holds only if the implementation
+reports the number of admissible triples and does not simply return the best
+one, which is stated as a requirement in Section~\ref{sec:disc}. Calibration
+to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
+zero-baseline test is therefore proposed as a required step, and it has not yet
+been performed on hardware.

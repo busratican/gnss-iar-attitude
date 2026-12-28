@@ -1,0 +1,394 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Monte Carlo Evaluation}
+\label{sec:mc}
+
+This section measures how often the method resolves the integers correctly
+when the phase measurements are noisy, and how accurate the resulting
+baselines are. The test case is exactly that of Section~\ref{sec:iss}: the
+same orbit, epoch, satellite triple, antenna array and attitude, and
+therefore the same noise-free phases. The only change is that measurement
+noise is now added to those phases, and the procedure is repeated in 300
+Monte Carlo trials at each noise level.
+
+\subsection{Setup and Metrics}
+
+A trial is one repetition of the experiment with a new, independent noise
+realization; the geometry, the satellites and the attitude are the same in
+every trial, so that noise is the only source of variation. In each trial,
+independent zero-mean Gaussian noise of standard deviation $\sigma_m$ is
+added to each of the twelve satellite--antenna carrier phases, and the single
+differences are formed from the noisy phases. The differenced
+observations therefore have variance $2\sigma_m^{2}$ and are correlated
+across baselines through the shared antenna $A_1$, as in the covariance of
+Section~\ref{sec:noise}. The noise sequence is drawn once and stored, so
+every reported count is reproducible. The full procedure of
+Section~\ref{sec:enum} is then run on each trial.
+
+Three outcomes are distinguished for each trial: the selected triple is
+correct and unique (a correct fix), the selected triple is wrong and unique
+(a wrong fix), or more than one triple is admissible, in which case the
+epoch is reported as unresolved. The baseline error is
+$e=\|\widehat{\mathbf{B}}-\mathbf{B}\|_F/\sqrt{3}$, the root mean square of
+the three per-baseline errors. The attitude error is obtained by projecting
+$\widehat{\mathbf{B}}/L$ onto the rotation group by singular value
+decomposition and taking
+$\theta=2\arcsin\bigl(\|\mathbf{R}-\widehat{\mathbf{R}}\|_F/(2\sqrt{2})\bigr)$,
+a form that remains well conditioned for small angles. The scripts that
+generate each table and figure are available in the code repository (see
+Code Availability).
+
+\subsection{Results on the ISS Geometry}
+
+\begin{table}[!t]
+\caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
+$\alpha=0.001$). RMSE Is Conditional on a Correct Fix (300, 300, 300 and
+297 Trials) and Is Compared With the Closed-Form Prediction of
+Section~\ref{sec:noise}.}
+\label{tab:mc}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{ccccccc}
+\toprule
+$\sigma_m$ & Correct & Unique & $\bar{T}$ & RMSE & $\sqrt{2}\sigma_m\mathrm{DOP}_b$ & Median\\
+(mm) & & & (dof 6) & (mm) & (mm) & att.\ (deg)\\
+\midrule
+0 & 1.000 & 1.000 & -- & $\approx0$ & 0 & 0.001\\
+1 & 1.000 & 1.000 & 5.96 & 2.456 & 2.503 & 0.085\\
+2 & 1.000 & 1.000 & 5.66 & 4.976 & 5.006 & 0.187\\
+3 & 0.990 & 0.807 & 6.04 & 7.434 & 7.509 & 0.265\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\caption{95th Percentile Baseline and Attitude Error, and Mean Candidate
+Count per Baseline After the Length Pre-Filter with
+$\kappa_{p}=\sqrt{T_{\text{thr}}}=4.739$ ($\sigma_m=1$, 2, 3~mm)}
+\label{tab:p95}
+\centering
+\begin{tabular}{cccc}
+\toprule
+$\sigma_m$ (mm) & P95 err.\ (mm) & P95 att.\ (deg) & Mean cand.\ $[b_1\ b_2\ b_3]$\\
+\midrule
+1 & 3.50 & 0.155 & 31.4 / 24.0 / 24.1\\
+2 & 7.41 & 0.337 & 58.7 / 47.2 / 44.8\\
+3 & 10.99 & 0.513 & 80.3 / 79.6 / 69.3\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mc} gives the main result. At a per-antenna phase noise of
+$\sigma_m=1$~mm and $\sigma_m=2$~mm the correct integer set is selected in all
+300 trials; at $\sigma_m=3$~mm it is selected in 297 of 300 trials (99.0\%).
+In every trial at every noise level the true integer set was present in the
+candidate list. The candidate grid therefore never excludes the answer; the
+three failures at 3~mm come from the decision, not from the search.
+
+At $\sigma_m=1$ and 2~mm every trial ends with exactly one admissible triple.
+At $\sigma_m=3$~mm, two or more triples pass the acceptance test in 58 of the
+300 trials (19.3\%), so only 242 trials (80.7\%) end with a unique triple, and
+the other 58 are reported as unresolved. This is the intended behavior: when
+the noise is large enough that a wrong triple can imitate the true one, the
+method declines to answer rather than guessing. The three wrong selections at
+3~mm confirm this: in none of them was the wrong triple the only admissible
+one, so no wrong integer set was returned as an answer. Zero such silent
+failures in 300 trials bounds their rate at 1.2\% with 95\% confidence; the
+data show the rate to be small, not zero.
+
+The fourth column gives the mean of the acceptance statistic $T$ over the
+selected triples: 5.96, 5.66 and 6.04 at $\sigma_m=1$, 2 and 3~mm. The
+theoretical mean of a $\chi^2_6$ variable is 6, so the statistic follows the
+distribution assumed in deriving the threshold; the threshold of 22.46 is
+therefore a calibrated quantity and not a tuned one.
+
+The accuracy columns are conditional on a correct fix. The distinction matters
+because a wrong fix is not a small error: the length filter obliges a wrong
+candidate to have length $L$ as well, so it returns a baseline of the right
+length pointing the wrong way, with an error of up to $2L=1.56$~m. The three
+wrong fixes at $\sigma_m=3$~mm carry errors of about that size, and averaging
+them with the correct fixes would describe neither. Conditional on a correct
+fix, the observed RMS baseline error is 2.456, 4.976 and 7.434~mm at
+$\sigma_m=1$, 2 and 3~mm, against predicted values of 2.503, 5.006 and
+7.509~mm from $\sqrt{2}\,\sigma_m\mathrm{DOP}_b$; the two agree to within 2\%
+at every noise level. This agreement is a check on the implementation rather
+than on the noise model. Let $\boldsymbol{\epsilon}_k$ be the $3\times1$ vector
+of single-difference phase noise on baseline $k$, in cycles, one entry per
+satellite. For a correct fix the integers in~\eqref{eq:cand} are exact, so the
+baseline error is simply
+$\widehat{\mathbf{b}}_k-\mathbf{b}_k=\lambda\mathbf{U}^{-1}\boldsymbol{\epsilon}_k$,
+a linear image of the noise, and the simulation draws
+$\boldsymbol{\epsilon}_k$ from the distribution the prediction assumes. What
+the agreement establishes is that the procedure is implemented correctly and
+that conditioning on a correct fix introduces no bias. Whether real phase
+noise is white and of equal variance can only be tested on hardware data,
+which this work does not have.
+
+Table~\ref{tab:p95} describes the tail of the error distribution and the size
+of the search. For the ISS geometry, with $\mathrm{DOP}_b=1.770$, a phase
+noise of $\sigma_m=1$~mm gives a predicted RMS baseline error of
+$\sqrt{2}\times1\times1.770=2.50$~mm. The observed median baseline error of
+2.28~mm and 95th percentile of 3.50~mm are where a Gaussian error of that RMS
+places them, so the error distribution has no heavy tail. The length filter
+reduces the roughly 1331 grid candidates per baseline to a mean of about 26
+candidates at $\sigma_m=1$~mm and about 76 at $\sigma_m=3$~mm; the search grows
+with the noise, as the shifting interval of Appendix~\ref{app:details}
+predicts, but remains small.
+
+The last question is whether any filter ever removes the correct answer.
+None does. The true integer set lay inside the candidate grid in every trial,
+and the length filter kept it in every trial; this is the lossless property
+stated in Appendix~\ref{app:details}, now observed. The determinant test
+rejects about half of the triples that reach it. These rejected triples are
+mirror images: their baselines have the right lengths and are mutually
+perpendicular, so the statistic $T$ cannot tell them from the true triple, and
+only the sign of the determinant does. The test is therefore not optional.
+Finally, the true triple passes the acceptance test $T\le22.46$ in all 300
+trials at $\sigma_m=1$ and 2~mm and in 299 of 300 trials at $\sigma_m=3$~mm.
+A threshold set at $\alpha=0.001$ is expected to reject the true triple in
+0.1\% of trials, that is, in about 0.3 of 300; one rejection is consistent
+with that expectation.
+
+\subsection{Geometry Sensitivity}
+\label{sec:longrun}
+
+The ISS geometry is one well conditioned case. A result on one geometry does
+not show how the method behaves on a poor one. To measure that, 60 synthetic
+geometries were generated. Each geometry has three LOS unit vectors drawn at
+random above an elevation mask, $0^\circ$ for 30 geometries and $10^\circ$ for
+the other 30, and a random rotation of the array. Each was simulated at
+$\sigma_m=2$~mm for 100 epochs. These geometries are not derived from GPS
+ephemerides. Their purpose is to cover a wide range of $\mathrm{DOP}_b$, from
+1.86 to 218, whereas the ISS case gives the single value 1.770.
+Table~\ref{tab:geom} groups the geometries into four $\mathrm{DOP}_b$ bands,
+Fig.~\ref{fig:doperr} plots every geometry, and Fig.~\ref{fig:sky} shows four
+of them on the sky.
+
+\begin{table}[!t]
+\caption{Synthetic Geometry Study at $\sigma_m=2$~mm, Grouped by
+$\mathrm{DOP}_b$ (60 Geometries, 100 Epochs Each). The Last Column Is the
+Closed-Form RMS Prediction at the Band's Median $\mathrm{DOP}_b$.}
+\label{tab:geom}
+\centering
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccccc}
+\toprule
+$\mathrm{DOP}_b$ & $n$ & Median & Correct &
+Unique & Median & $\sqrt{2}\sigma_m\mathrm{DOP}_b$\\
+band & & $\mathrm{DOP}_b$ & $=1$ & min &
+err.\ (mm) & (mm)\\
+\midrule
+$<3$ & 20 & 2.54 & 20/20 & 0.84 & 6.5 & 7.2\\
+3--5 & 9 & 3.89 & 9/9 & 0.91 & 9.8 & 11.0\\
+5--10 & 15 & 6.51 & 15/15 & 0.88 & 15.7 & 18.4\\
+$>10$ & 16 & 17.32 & 11/16 & 0.06 & 39.3 & 49.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dop_error.png}
+\caption{Median baseline error against $\mathrm{DOP}_b$ for 60 synthetic
+geometries at $\sigma_m=2$~mm, 100 single epochs each. The line is the
+closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
+Points lie slightly below it because a median is below the RMS of the same
+error distribution. Open markers denote the five geometries that did not fix the
+integers correctly in every one of their 100 epochs; a wrong fix displaces the
+baseline by a wavelength-scale amount and places the point above the line.}
+\label{fig:doperr}
+\end{figure}
+
+The success rate depends on geometry. The integers are resolved in all 100
+epochs in every one of the 44 geometries with $\mathrm{DOP}_b<10$. Above 10,
+this holds for 11 of the 16 geometries. The five geometries that fail all have
+$\mathrm{DOP}_b>20$. The worst, at $\mathrm{DOP}_b=218$, fixes correctly in
+only 15 of 100 epochs. The noise is 2~mm in every case, so the difference comes
+from geometry alone. A large $\mathrm{DOP}_b$ means that $\mathbf{U}^{-1}$
+in~\eqref{eq:cand} amplifies the phase noise. When the amplification is large
+enough, a wrong integer set produces baselines that pass the length and
+orthonormality tests as easily as the true set does.
+
+The accuracy also depends on geometry, and in a predictable way. Over the 60
+geometries, the rank correlation between $\mathrm{DOP}_b$ and the median
+baseline error is 0.995. For the 55 geometries that fix correctly in every
+epoch, the median error divided by the prediction
+$\sqrt{2}\sigma_m\mathrm{DOP}_b$ is 0.87. For a three-dimensional Gaussian
+error the median is 0.89 times the RMS, so this is the expected ratio. The
+baseline error can therefore be predicted from $\mathrm{DOP}_b$ alone, before
+any measurement is processed. Fig.~\ref{fig:doperr} shows this: the line is
+the prediction, not a fit, and the points follow it over two orders of
+magnitude in $\mathrm{DOP}_b$.
+
+The acceptance test is valid only within a range. The statistic $T$
+of~\eqref{eq:chi} is a linearization. It holds while the baseline error is
+small compared with $L$, that is, while $\sqrt{2}\sigma_m\mathrm{DOP}_b/L\ll1$.
+For the ISS geometry at $\sigma_m=2$~mm this ratio is
+$\sqrt{2}\times0.002\times1.770/1=0.0050$, and the $\chi^2_6$ calibration of
+Section~\ref{sec:mc} holds. At large $\mathrm{DOP}_b$ it does not. In a
+separate check at $\sigma_m=2$~mm, the rate at which the test rejects the true
+triple is the nominal 0.001 at $\mathrm{DOP}_b\approx5$, rises to 0.017 at
+$\mathrm{DOP}_b\approx16$, and reaches 0.75 at $\mathrm{DOP}_b\approx90$. At
+that point the test rejects the correct answer three times out of four. The
+$\mathrm{DOP}_b>10$ row of Table~\ref{tab:geom} therefore lies partly outside
+the range in which the threshold has its intended meaning. The method should
+be used only where $\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$. At $\sigma_m=2$~mm
+and $L=1$~m this means $\mathrm{DOP}_b<7$.
+
+The two elevation masks show why the satellite triple must be chosen by
+$\mathrm{DOP}_b$, as in Section~\ref{sec:iss}, and not by elevation alone. The
+$10^\circ$ mask halves the median $\mathrm{DOP}_b$ of its 30 geometries, from
+7.49 to 3.81. Its worst case, however, is poorer than that of the $0^\circ$
+mask: 218 against 153. The reason is that three satellites can all clear a
+mask and still lie close together in the sky. A mask limits which satellites
+may be used; it does not guarantee that the three chosen are well spread.
+Only $\mathrm{DOP}_b$ measures that. Fig.~\ref{fig:sky} makes this visible.
+As $\mathrm{DOP}_b$ grows from 1.86 to 218, the three LOS directions change
+from a wide triangle on the sky, to three nearly coplanar directions, and
+finally to two satellites almost on top of each other. In every case all
+three satellites are well above the horizon.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/sky_geometries.png}
+\caption{Sky plots of four of the 60 synthetic geometries, chosen by
+$\mathrm{DOP}_b$: the smallest, one near 4, one near 16, and the largest. The
+zenith is at the center and the horizon at the rim; the dots are the three LOS
+directions and the triangle joins them. Each title gives $\mathrm{DOP}_b$ and
+the number of the 100 epochs at $\sigma_m=2$~mm in which the integers were
+fixed correctly. In (c) the three directions are nearly coplanar and in (d)
+two satellites almost coincide; both are poor geometries although every
+satellite is above $14^\circ$ elevation.}
+\label{fig:sky}
+\end{figure}
+
+\subsection{Using the Remaining Satellites for Validation}
+\label{sec:mgt3}
+
+The procedure uses exactly three satellites, because~\eqref{eq:cand} inverts
+a square $\mathbf{U}$. A receiver normally tracks more. Let $m$ be the number
+of satellites tracked; in the scenario of Section~\ref{sec:iss}, $m=14$. The
+other $m-3$ satellites cannot take part in the search, because their integers
+are unknown. They can, however,
+act as a check on its result.
+
+The check works as follows. Suppose the search has produced a candidate
+$\widehat{\mathbf{B}}$. If the candidate is correct, the single-difference
+phase of any other satellite $j$ can be predicted from it: it is
+$\mathbf{s}_j^{\top}\widehat{\mathbf{B}}/\lambda$ cycles, one value per
+baseline. The receiver has measured the fractional part of that phase,
+$\boldsymbol{\delta\phi}_j$. The difference
+$\mathbf{d}_j=\mathbf{s}_j^{\top}\widehat{\mathbf{B}}/\lambda-\boldsymbol{\delta\phi}_j$
+should then be an integer, since the integer part is the only thing the
+measurement does not supply. The residual
+$\mathbf{r}_j=\mathbf{d}_j-\mathrm{round}(\mathbf{d}_j)$ is the distance of
+$\mathbf{d}_j$ from the nearest integer. It always lies in $[-0.5,0.5)$
+cycles; this interval is fixed by the rounding and does not depend on the
+noise. The noise sets how far from zero the residual falls. For a correct
+candidate the residual is pure noise, about 0.01 cycle at $\sigma_m=2$~mm,
+far from the ends of the interval. A wrong candidate is displaced from the
+true baselines by a wavelength-scale amount. That displacement is consistent
+with the three satellites used in the search, but not with the others, so
+their residuals are large. One residual alone is not a reliable measure, since
+a displacement of more than half a cycle folds back into the interval. The
+test therefore combines the residuals of all $m-3$ satellites, weighted by
+their covariance, into one statistic $T_v$. Its form is given in
+Appendix~\ref{app:details}. For a correct candidate $T_v$ follows
+$\chi^2_{3(m-3)}$.
+
+Two properties of the test were checked by simulation at $\sigma_m=2$~mm.
+First, how often it rejects a correct candidate: over 4000 trials, at a
+nominal rate of 0.001, the observed rate was between 0.0008 and 0.0013 for
+every $m$ from 4 to 14. The test is therefore calibrated. Second, how often it
+catches a wrong candidate displaced by one integer: 79.4\% at $m=4$, 97.2\% at
+$m=5$, 99.75\% at $m=6$, and 100\% at $m\ge8$. Each added satellite brings
+three more degrees of freedom. From eight tracked satellites on, no wrong
+candidate of this kind passes.
+
+\begin{table}[!t]
+\caption{Effect of the Validation Test, $N=300$ Epochs per Row.
+Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. $P_s$ Is
+the Fraction of Epochs With Exactly One Admissible Triple That Is Correct,
+$P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None
+or More Than One (Unresolved); $P_s+P_f+P_u=1$. The ISS Rows Use the 14
+Satellites Visible in the Scenario of Section~\ref{sec:iss}; the Synthetic
+Rows Use Geometries With $\mathrm{DOP}_b<4$.}
+\label{tab:mgt3}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcrrrrrr}
+\toprule
+& & \multicolumn{3}{c}{$\sigma_m=2$~mm} & \multicolumn{3}{c}{$\sigma_m=3$~mm}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Geometry & $m$ & $P_s$ & $P_f$ & $P_u$ &
+$P_s$ & $P_f$ & $P_u$\\
+\midrule
+ISS & 3 & 0.997 & 0.000 & 0.003 & 0.807 & 0.003 & 0.190\\
+ISS & 6 & 0.997 & 0.000 & 0.003 & 0.997 & 0.000 & 0.003\\
+ISS & 14 & 0.997 & 0.000 & 0.003 & 0.997 & 0.000 & 0.003\\
+\midrule
+Synthetic & 3 & 0.985 & 0.000 & 0.015 & 0.847 & 0.000 & 0.153\\
+Synthetic & 6 & 0.998 & 0.000 & 0.003 & 0.997 & 0.000 & 0.003\\
+Synthetic & 8 & 1.000 & 0.000 & 0.000 & 1.000 & 0.000 & 0.000\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mgt3} shows what the test changes. Every epoch ends in one
+of three ways. Either exactly one triple is admissible and it is correct
+($P_s$); or exactly one is admissible and it is wrong ($P_f$, a silent
+failure); or none or several are admissible ($P_u$, unresolved). The rows use
+a noise realization different from that of Table~\ref{tab:mc}. This is why
+the ISS row at $m=3$ and $\sigma_m=2$~mm reads 0.997 rather than 1.000.
+
+The test improves availability, not correctness, which was already high. On
+the ISS geometry at $\sigma_m=3$~mm, 19.0\% of epochs are unresolved with
+three satellites. With six, 0.3\% are. Tracking all 14 changes nothing
+further. On the synthetic geometries the unresolved fraction falls from
+15.3\% to 0.3\% at $m=6$, and to zero at $m=8$. The reason is simple: the
+validation test removes wrong candidates that had passed the acceptance test,
+so the correct triple is more often the only one left. The cost of the search
+does not change. The extra satellites only score candidates that the
+three-satellite search has already produced.
+
+The $m=3$ row at $\sigma_m=3$~mm also holds the only silent wrong fix seen in
+this work. In one epoch of 300, a single admissible triple was returned and it
+was wrong, $P_f=0.003$. This is consistent with the 1.2\% bound of
+Section~\ref{sec:mc}. The validation test removed that epoch. The remaining
+satellites thus supply the redundancy that a three-satellite single epoch
+lacks, and they do so without enlarging the search.
+
+\subsection{Relation to Constrained ILS Methods}
+\label{sec:mclambda}
+
+The closest prior methods are
+MC-LAMBDA~\cite{giorgi2012instantaneous,teunissen2012affine} and the
+attitude-prior methods of Sun et al.~\cite{sun2017mc,sun2025baseline} and
+Wu et al.~\cite{wu2019attitude}. All of them work on a single epoch, and all
+of them use the fact that the baseline matrix is a scaled rotation. They
+differ in what must be available before the search can start. MC-LAMBDA
+needs a float ambiguity solution, which it obtains from double-difference
+code and phase observations. In the phase-only single-epoch model of this
+paper no float solution exists. The quantities that MC-LAMBDA uses to
+describe its search, such as the float covariance and the success-rate bounds
+derived from it, are therefore undefined here, and the two methods cannot be
+compared through them. What can be compared is the decision rule, and
+Proposition~\ref{prop:mc} in Appendix~\ref{app:details} does so: the
+statistic $T$ is the first-order form of the constraint term in the
+MC-LAMBDA objective. The methods of Sun et al. and Wu et al. need an a priori
+attitude, from which particles are drawn or around which the search is
+carried out. The present method needs neither a float solution nor a prior.
+That is its only claimed advantage. No claim is made about runtime or success
+rate relative to these methods.
+
+\subsection{Computational Cost}
+\label{sec:timing}
+
+The cost of the method is set by the number of triples that reach the
+acceptance test, and the pairwise filter of Section~\ref{sec:enum} is what
+keeps that number small. The count is reported instead of a wall-clock time
+because it does not depend on the machine or on the implementation. At
+$\sigma_m=1$, 2 and 3~mm the mean number of candidates per baseline after the
+length filter is 26.5, 50.2 and 76.4 (Table~\ref{tab:p95}). After the
+pairwise filter, the mean number of triples that reach the acceptance test is
+of the order of one. A wall-clock comparison with other methods would need a
+tuned implementation of each and is not attempted.

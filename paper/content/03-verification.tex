@@ -1,0 +1,107 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Numerical Verification Using the International Space Station Trajectory}
+\label{sec:iss}
+
+This section defines the test case used throughout the paper, namely the
+orbit, the epoch, the satellite triple, the antenna array and the attitude,
+and verifies the method on it in the absence of measurement noise, where
+the integers must be recovered exactly. The International Space Station
+(ISS) is chosen as the platform because its altitude satisfies assumption
+(A2) and because its orbit and the GPS constellation are both available from
+public ephemerides.
+
+The scenario is built from the ISS (Zarya) two-line element set (NORAD
+25544) with epoch 02:15:22 UTC on November 17, 2024, propagated with SGP4
+to 07:15:22 UTC, five hours after the epoch. The ECEF position of the Zarya
+reference center at that time is
+$\mathbf{p}_0=(+2.7698,\,-6.1860,\,-0.4484)\times10^{6}$~m. Satellite
+positions are taken from the GPS almanac broadcast for day 322 of 2024. Each
+GPS satellite transmits a distinct pseudo-random noise (PRN) code by which
+the receiver identifies it, and the almanac lists the satellites by their
+PRN numbers; the same numbers are used here. With a $0^\circ$ elevation
+mask, appropriate at an altitude of about 420~km, 14 satellites are visible.
+
+Three of them must be selected, because~\eqref{eq:cand} inverts a square
+$\mathbf{U}$, and the selection rule is fixed before any ambiguity is
+resolved. Triples whose minimum elevation falls below $10^\circ$ are
+discarded, because low-elevation signals suffer most from multipath off the
+station structure. The remaining triples are ranked by geometry. How strongly the phase noise
+is amplified in the recovered baseline depends on how well the three LOS
+directions are spread: if they are nearly coplanar, the inversion
+in~\eqref{eq:cand} magnifies the noise. This amplification is measured by the
+baseline dilution of precision,
+$\mathrm{DOP}_b=\sqrt{\tr((\mathbf{U}^{\top}\mathbf{U})^{-1})}$, which
+depends only on $\mathbf{U}$: the baseline error of a correct fix is
+$\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ (Section~\ref{sec:mc}), so a smaller
+value is better and $\mathrm{DOP}_b$ is the single parameter through which
+the satellite geometry affects the method. The triples within $1\%$ of the
+smallest $\mathrm{DOP}_b$ are retained, and the one with the smallest PRN
+sum is taken; the $1\%$ band makes the choice insensitive to the
+kilometer-level orbit error of the almanac. The rule selects PRN 5, 6 and 13, at elevations of $36.3^\circ$,
+$16.5^\circ$ and $63.1^\circ$, with $\mathrm{DOP}_b=1.770$ and
+$\operatorname{cond}(\mathbf{U})=1.29$. This is a well conditioned geometry;
+the dependence of the method on geometry is examined over a wide range of
+$\mathrm{DOP}_b$ in Section~\ref{sec:longrun}.
+
+The body-frame antenna positions are $\mathbf{A}_{1,b}=[0,0,0]^{\top}$,
+$\mathbf{A}_{2,b}=[1,0,0]^{\top}$, $\mathbf{A}_{3,b}=[0,1,0]^{\top}$ and
+$\mathbf{A}_{4,b}=[0,0,1]^{\top}$ in meters. The attitude of the example is a
+yaw--pitch--roll ($3$--$2$--$1$) sequence of $5^\circ$, $7^\circ$ and
+$2^\circ$, giving
+\begin{equation*}
+\mathbf{R}_{EB}=\begin{bmatrix}
+ 0.9888 & -0.0829 &  0.1244\\
+ 0.0865 &  0.9960 & -0.0242\\
+-0.1219 &  0.0346 &  0.9919
+\end{bmatrix},
+\end{equation*}
+with $\det\mathbf{R}_{EB}=+1$ to twelve digits.
+
+The LOS unit vectors are
+$\mathbf{s}_j=(\mathbf{r}_{s,j}-\mathbf{p}_0)/\|\mathbf{r}_{s,j}-\mathbf{p}_0\|$,
+with $\mathbf{r}_{s,j}$ the ECEF position of satellite $j$; they form the
+rows of $\mathbf{U}$ in Table~\ref{tab:scn}. For satellite $j$ and antenna
+$i$ the carrier phase in cycles is
+$\phi_{ij}=\|\mathbf{r}_{s,j}-\mathbf{A}_{i,e}\|/\lambda$, and the single
+differences $y_{jk}=\phi_{1j}-\phi_{k+1,j}$ of Section~\ref{sec:sd}, with
+their integer parts, are listed in the same table. Only these single
+differences enter the ambiguity resolution; absolute carrier counts do not.
+
+\begin{table*}[!t]
+\caption{The Noise-Free Single-Epoch Scenario: Selected Satellites, LOS
+Unit Vectors (Rows of $\mathbf{U}$), Single Differences
+$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ in Cycles, and the Consistency Check
+$\lambda\|\mathbf{y}_j\|=L$.}
+\label{tab:scn}
+\centering
+\begin{tabular}{ccrrrrrrc}
+\toprule
+Satellite & Elev. & \multicolumn{3}{c}{LOS unit vector $\mathbf{s}_j$} &
+\multicolumn{3}{c}{Single differences (cycles)} & $\lambda\|\mathbf{y}_j\|$\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+(PRN) & (deg) & $x$ & $y$ & $z$ &
+$A_2$ & $A_3$ & $A_4$ & (m)\\
+\midrule
+5 & 36.3 & $-0.298322$ & $-0.818945$ & $+0.490238$ & $-2.2363$ & $-4.0670$ & $+2.4644$ & 1.0000\\
+6 & 16.5 & $+0.792710$ & $-0.001832$ & $+0.609597$ & $+3.7277$ & $-0.2438$ & $+3.6960$ & 1.0000\\
+13 & 63.1 & $+0.425397$ & $-0.751916$ & $-0.503646$ & $+2.1911$ & $-4.2123$ & $-2.2519$ & 1.0000\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+The last column of Table~\ref{tab:scn} is a consistency check: for every
+satellite, $\lambda\|[y_{j1}\;y_{j2}\;y_{j3}]\|=\|\mathbf{B}^{\top}\mathbf{s}_j\|$
+equals $L$ exactly when $\mathbf{B}$ is a scaled rotation. The values confirm
+that the simulated single differences are consistent with the model and with
+the far-field approximation (A3), whose own error is $2.5\times10^{-8}$~m for
+this geometry.
+
+The ambiguities are then resolved by the procedure of
+Section~\ref{sec:enum}. In this noise-free epoch exactly one candidate per
+baseline passes the length filter, so a single triple remains and the
+acceptance test is not needed. The recovered baseline matrix reproduces
+$L\mathbf{R}_{EB}$ to $2.5\times10^{-5}$~mm. This residual is exactly the
+error of the far-field approximation (A3) for this geometry; it originates in
+the model, not in the computation. The behavior of the
+procedure under measurement noise is the subject of the next section.
+

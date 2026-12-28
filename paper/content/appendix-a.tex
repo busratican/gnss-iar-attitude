@@ -1,0 +1,209 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Proofs and Model Details}
+\label{app:details}
+
+\begin{proposition}[Lossless pruning]
+\label{prop:pair}
+No pairwise statistic exceeds the joint statistic $T$ of~\eqref{eq:chi}.
+Every triple that the joint test would accept therefore survives the pairwise
+filter, and the triple finally selected is unchanged whenever at least one
+triple is acceptable.
+\end{proposition}
+
+\begin{proof}
+Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
+component of $\mathbf{g}$ belonging to the pair $(a,b)$. Then $g_r=r_{ab}$,
+and the $r$-th row of $\mathbf{J}$ equals $\mathbf{h}_{ab}^{\top}$ on the
+blocks of $\mathbf{b}_a$ and $\mathbf{b}_b$ and is zero elsewhere, so
+$Q_{rr}=\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab}$. By the
+Cauchy--Schwarz inequality,
+\begin{equation*}
+g_r^2=(\mathbf{e}_r^{\top}\mathbf{g})^2\le(\mathbf{e}_r^{\top}Q\,\mathbf{e}_r)
+(\mathbf{g}^{\top}Q^{-1}\mathbf{g})=Q_{rr}\,T,
+\end{equation*}
+so no pair statistic exceeds $T$. A triple with $T\le22.46$ therefore has all
+pair statistics below $23.93$ and is not removed. The pair test removes only
+triples with $T>23.93$, which never include the triple of smallest $T$ when
+that value does not exceed $T_{\text{thr}}$. The same inequality applied to a
+single component of $\mathbf{g}$ gives the lossless length tolerance used
+below.
+\end{proof}
+
+\textit{Observation model and integer bounds.}
+
+Let $\mathbf{s}_j$ be the unit LOS vector from the array center to
+satellite $j$ and let $\mathbf{U}$ have rows $\mathbf{s}_j^{\top}$, as in
+Section~\ref{sec:enum}. For one baseline the single-difference observations
+in cycles satisfy
+$\mathbf{y}_k=\mathbf{U}\mathbf{b}_k/\lambda+\boldsymbol{\epsilon}_k$, with
+$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ and $y_{jk}=n_{jk}+\delta\phi_{jk}$,
+$\delta\phi_{jk}\in[0,1)$, where $\boldsymbol{\epsilon}_k$ is the
+single-difference phase noise of baseline $k$. Inverting gives~\eqref{eq:cand}. By
+Cauchy--Schwarz, $|\mathbf{s}_j^{\top}\mathbf{b}_k|\le L$, so
+\begin{multline}
+n_{jk}\in\biggl\{\biggl\lceil-\frac{L}{\lambda}-\delta\phi_{jk}
+-\kappa_g\sigma_y\biggr\rceil,\ldots,\\
+\biggl\lfloor\frac{L}{\lambda}-\delta\phi_{jk}
++\kappa_g\sigma_y\biggr\rfloor\biggr\},
+\label{eq:interval}
+\end{multline}
+where $\sigma_y=\sqrt{2}\,\sigma_m/\lambda$ is the differenced noise in cycles
+and $\kappa_g=4$ is the grid margin. The margin need only be wide enough that
+the true integer is enumerated; it is not what decides acceptance.
+
+\textit{Baseline covariance.}
+
+With $\sigma_m$ the per-antenna phase noise in meters and
+$\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$, the three baselines are
+correlated because they share antenna $A_1$:
+\begin{equation}
+\boldsymbol{\Sigma}_b=\sigma_m^2\left(
+\begin{bmatrix}2&1&1\\1&2&1\\1&1&2\end{bmatrix}\otimes\mathbf{P}\right),
+\label{eq:sigma}
+\end{equation}
+which follows from
+$\Cov(\mathbf{b}_k,\mathbf{b}_l)=\sigma_m^2(1+\delta_{kl})\mathbf{P}$.
+
+\textit{Residual, Jacobian and threshold.}
+
+The orthonormality residual is
+$\mathbf{g}(\mathbf{B})=\vech(\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3)
+\in\mathbb{R}^6$. Linearizing about the true $\mathbf{B}$ gives
+$\mathbf{g}\approx\mathbf{J}\,\delta\mathbf{b}$, where the row of the
+$6\times9$ matrix $\mathbf{J}$ belonging to element $(k,l)$ of
+$\mathbf{B}^{\top}\mathbf{B}/L^{2}$ holds $\mathbf{b}_l^{\top}/L^{2}$ in the
+columns of $\mathbf{b}_k$ and $\mathbf{b}_k^{\top}/L^{2}$ in the columns of
+$\mathbf{b}_l$ for $k\ne l$, and $2\mathbf{b}_k^{\top}/L^{2}$ in the columns
+of $\mathbf{b}_k$ for $k=l$. In practice $\mathbf{J}$ is evaluated at the
+candidate. These are the quantities entering~\eqref{eq:chi}. At significance
+$\alpha=0.001$ the threshold is the corresponding quantile of $\chi^2_6$,
+\begin{equation}
+T_{\text{thr}}=2\,\mathrm{gammaincinv}(1-\alpha,\,3)=22.46 .
+\label{eq:thr}
+\end{equation}
+A candidate is skipped if $\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$
+is numerically singular, with reciprocal condition number below $10^{-10}$.
+
+\textit{Length tolerance and pairwise statistic.}
+
+The length filter uses the marginal standard deviation of the baseline norm,
+$s_n=\sqrt{2}\,\sigma_m\|\mathbf{U}^{-\top}\widehat{\mathbf{b}}\|/
+\|\widehat{\mathbf{b}}\|$, with a floor of $10^{-6}$~m, and discards a
+candidate when $\bigl|\|\widehat{\mathbf{b}}\|-L\bigr|>\kappa_p s_n$. Setting
+$\kappa_p=\sqrt{T_{\text{thr}}}=4.739$ makes it lossless with respect to the
+chi-square rule, by the inequality above: a candidate it
+discards already has a component statistic above $T_{\text{thr}}$ and could
+not have been accepted. The false-rejection rate of the decision is therefore
+$\alpha$ and not $\alpha$ plus a filter term. At $\kappa_p=4$ the filter would
+not be lossless; it would discard $5.7\times10^{-4}$ of true candidates per
+epoch that the chi-square rule would have kept.
+
+For the pairwise step, let
+$r_{ab}=\widehat{\mathbf{b}}_a^{\top}\widehat{\mathbf{b}}_b/L^{2}$, let
+$\mathbf{S}_{ab}$ be the $6\times6$ block of $\boldsymbol{\Sigma}_b$ belonging
+to $[\mathbf{b}_a;\mathbf{b}_b]$, and let
+$\mathbf{h}_{ab}=[\widehat{\mathbf{b}}_b;\widehat{\mathbf{b}}_a]/L^{2}$. The
+statistic $r_{ab}^{2}/(\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab})$
+is $\chi^2_1$ to first order for the true pair, and a triple proceeds only if
+all three lie below the $1-10^{-6}$ quantile, $23.93$.
+
+\textit{Validation statistic for the remaining satellites
+(Section~\ref{sec:mgt3}).}
+
+Let $\mathbf{U}_3$ be the $3\times3$ LOS matrix of the three satellites used
+in the search and let $\mathbf{W}$ be the $(m-3)\times3$ matrix whose rows
+are $\mathbf{s}_j^{\top}\mathbf{U}_3^{-1}$ for the remaining satellites $j$.
+For a correct fix the residual of baseline $k$ is
+$\mathbf{r}(:,k)=\mathbf{W}\boldsymbol{\epsilon}_k-\boldsymbol{\epsilon}_k'$,
+where $\boldsymbol{\epsilon}_k$ is the single-difference noise of the three
+search satellites and $\boldsymbol{\epsilon}_k'$ that of the remaining ones.
+Stacking the three baselines into the $3(m-3)$ vector $\mathbf{r}$ and
+writing $\sigma_\phi=\sigma_m/\lambda$ for the per-antenna phase noise in
+cycles and $\boldsymbol{\Xi}$ for the $3\times3$ matrix with 2 on the
+diagonal and 1 elsewhere, which accounts for the shared antenna $A_1$ as
+in~\eqref{eq:sigma},
+\begin{equation}
+\boldsymbol{\Sigma}_r=\sigma_\phi^2\,\boldsymbol{\Xi}\otimes
+(\mathbf{W}\mathbf{W}^{\top}+\mathbf{I}),\qquad
+T_v=\mathbf{r}^{\top}\boldsymbol{\Sigma}_r^{-1}\mathbf{r},
+\label{eq:valstat}
+\end{equation}
+and $T_v\sim\chi^2_{3(m-3)}$ for a correct fix.
+
+\textit{Relation to the MC-LAMBDA objective.}
+
+In the orthonormality-constrained attitude model solved by MC-LAMBDA the
+observations are linear in the ambiguities and in the baseline matrix, and
+that matrix satisfies $\mathbf{B}^{\top}\mathbf{B}=\mathbf{C}$, here
+$\mathbf{C}=L^{2}\mathbf{I}_3$ by~\eqref{eq:orth}. The integer solution
+minimizes
+\begin{multline}
+H(\mathbf{N})=\bigl\|\mathrm{vec}(\widehat{\mathbf{N}}-\mathbf{N})\bigr\|^2_{\mathbf{Q}_{\widehat{N}}}\\
++\bigl\|\mathrm{vec}\bigl(\widehat{\mathbf{B}}(\mathbf{N})-\check{\mathbf{B}}(\mathbf{N})\bigr)\bigr\|^2_{\mathbf{Q}_{\widehat{B}(N)}},
+\label{eq:mcobj}
+\end{multline}
+with $\|\mathbf{x}\|^2_{\mathbf{Q}}=\mathbf{x}^{\top}\mathbf{Q}^{-1}\mathbf{x}$,
+$\widehat{\mathbf{N}}$ the float ambiguity solution,
+$\widehat{\mathbf{B}}(\mathbf{N})$ the baseline solution conditioned on
+$\mathbf{N}$, and $\check{\mathbf{B}}(\mathbf{N})$ the minimizer of the second
+term over all $\mathbf{B}$ satisfying the
+constraint~\cite{teunissen2012affine}. The second term measures how far the
+conditional solution lies from the constraint set; it is the source of the
+higher success rate and also what makes the search region non-ellipsoidal.
+
+The present method replaces the first term and approximates the second. The
+first needs $\widehat{\mathbf{N}}$, which does not exist in a phase-only
+single-epoch model, and is replaced by the bounded enumeration of
+Section~\ref{sec:enum}. In the second, $\widehat{\mathbf{B}}(\mathbf{N})$ is
+the candidate of~\eqref{eq:cand} with covariance~\eqref{eq:sigma}.
+
+\begin{proposition}
+\label{prop:mc}
+Let $\mathbf{g}$ and $\mathbf{J}$ be evaluated at a candidate
+$\widehat{\mathbf{B}}$. The minimum of
+$(\mathbf{b}-\widehat{\mathbf{b}})^{\top}\boldsymbol{\Sigma}_b^{-1}
+(\mathbf{b}-\widehat{\mathbf{b}})$ over all $\mathbf{b}$ satisfying the
+linearized constraint
+$\mathbf{g}+\mathbf{J}(\mathbf{b}-\widehat{\mathbf{b}})=\mathbf{0}$ equals $T$
+in~\eqref{eq:chi}.
+\end{proposition}
+
+\begin{proof}
+With a Lagrange multiplier for the linearized constraint the minimizer is
+$\mathbf{b}-\widehat{\mathbf{b}}=-\boldsymbol{\Sigma}_b\mathbf{J}^{\top}
+(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}\mathbf{g}$.
+Substituting it into the objective gives
+$\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}
+\mathbf{g}=T$.
+\end{proof}
+
+\noindent Without the float term, ranking candidates by $T$ is therefore a
+first-order version of ranking them by the MC-LAMBDA objective. The constraint
+set also contains reflections, which the determinant test of
+Section~\ref{sec:enum} removes. Section~\ref{sec:mclambda} discusses what
+this relation does and does not allow one to compare.
+
+\textit{Attitude covariance for a downstream estimator.}
+
+A downstream estimator that consumes the fixed baselines as an attitude
+measurement needs the covariance of an attitude correction, not of the
+baselines. For a multiplicative error
+$\widehat{\mathbf{R}}=(\mathbf{I}+[\delta\boldsymbol{\theta}\times])\mathbf{R}$
+the baseline perturbation is
+$\delta\mathbf{b}_k=-L[\mathbf{r}_k\times]\delta\boldsymbol{\theta}$, with
+$\mathbf{r}_k$ the $k$-th column of $\mathbf{R}$. Stacking the three baselines
+into $\mathbf{G}$ and weighting by~\eqref{eq:sigma},
+\begin{equation}
+\mathbf{R}_{\theta}=\bigl(\mathbf{G}^{\top}\boldsymbol{\Sigma}_b^{-1}
+\mathbf{G}\bigr)^{-1},\qquad
+\mathbf{G}=\begin{bmatrix}-L[\mathbf{r}_1\times]\\-L[\mathbf{r}_2\times]\\
+-L[\mathbf{r}_3\times]\end{bmatrix}.
+\label{eq:rmekf}
+\end{equation}
+For the geometry of Section~\ref{sec:iss} at $\sigma_m=1$~mm the per-axis
+standard deviations are $0.047^\circ$, $0.050^\circ$ and $0.048^\circ$ ($167$,
+$178$ and $171$ arcseconds), and $\sqrt{\tr\mathbf{R}_{\theta}}=0.083^\circ$,
+consistent with the median attitude errors of Section~\ref{sec:mc}. The
+off-diagonal correlations run from $-0.12$ to $-0.16$ because the three
+baselines share antenna $A_1$; $\mathbf{R}_{\theta}$ must not be treated as
+diagonal.

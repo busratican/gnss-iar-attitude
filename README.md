@@ -13,7 +13,7 @@ Manuscript: `paper/main.pdf` (submitted to *Electrica*).
 
 | Path | Contents |
 |---|---|
-| `paper/` | IEEEtran LaTeX source, bibliography and figures |
+| `paper/` | LaTeX source, bibliography and figures (see *Paper layout* below) |
 | `code/matlab/` | MATLAB scripts and functions (R2026a; tested with Octave 8.4 for the shared functions) |
 | `code/python/` | Independent Python implementation of the validation study and the figure script |
 | `code/data/` | Scenario file `sat.mat`, stored noise sequences, ISS TLE |
@@ -46,3 +46,29 @@ satellites PRN 5, 6, 13; baseline DOP 1.770.
 MATLAB with the Aerospace and Navigation toolboxes (`tleread`, `propagateOrbit`,
 `gnssconstellation`, `lookangles`), or Octave for the shared functions.
 Python 3 with `numpy`, `scipy`, `matplotlib`.
+
+## Paper layout
+
+The manuscript text is kept separate from the journal layout so that it can
+be moved to another template without touching the content.
+
+| Path | Role |
+|---|---|
+| `paper/content/*.tex` | The text: abstract, keywords, highlight lists, Sections I--V, conclusion, both appendices, back matter. Template-independent. |
+| `paper/macros.tex` | Math operators and the `\rev` marker used by the content. |
+| `paper/main.tex` | IEEEtran driver: class, packages, author block, `\input` of the content files. **This is the submitted layout.** |
+| `paper/main-article.tex` | Generic `article`-class driver with the same content; a starting point for any other template. |
+
+Build either driver with `latexmk -pdf <driver>.tex`. To adopt a new journal
+template, copy `main-article.tex`, replace its preamble and front matter with
+the template's, and keep the `\input` lines. The content relies on only a few
+layout commands, each defined (or stubbed) in the driver: a `proposition`
+theorem environment, a `proof` environment, `\appendices`, `\IEEEPARstart`,
+`\bstctlcite` and `\columnwidth` for figure widths.
+
+A Word version can be produced from the article driver with pandoc
+(`pandoc main-article.tex --citeproc --bibliography refs.bib -o paper.docx`),
+but pandoc cannot convert all of the matrix equations to Word's equation
+format and leaves those as LaTeX source; a Word submission therefore needs
+the equations checked by hand or inserted as images.
+

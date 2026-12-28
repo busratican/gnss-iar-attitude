@@ -1,0 +1,22 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+GNSS attitude determination requires the integer number of carrier wavelengths
+on each signal path to be resolved before carrier-phase precision can be
+exploited. Conventional methods obtain them from a least-squares float
+solution, which requires code measurements, multiple epochs, or an a priori
+attitude estimate. None is available when an attitude filter must be
+initialized without prior information. This paper presents a single-epoch
+method that uses carrier phase alone, for four antennas rigidly mounted at a
+known spacing. The spacing bounds each integer to a finite interval, and the
+candidate set is enumerated directly. Each candidate determines three baseline
+vectors, retained only if their lengths match the spacing and they are
+mutually orthogonal, as the columns of a rotation matrix require. A chi-square
+statistic tests this condition, with a threshold derived from the assumed
+measurement noise rather than from a tuned constant. The method was evaluated
+on a satellite triple from the International Space Station trajectory. The
+correct integers were recovered in all 300 trials at 1~mm and 2~mm phase noise
+and in 99.0\% at 3~mm. At 3~mm, 80.7\% of epochs produced a unique admissible
+solution; the rest were reported as unresolved rather than fixed incorrectly.
+An uncalibrated receiver channel bias of 0.01~cycle left no epoch with a
+unique solution, so the method reported failure rather than a wrong attitude.
+It is intended to initialize or update an attitude filter, not to replace one.
+The results assume white measurement noise and a single epoch.

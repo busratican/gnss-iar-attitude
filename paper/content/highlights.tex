@@ -1,0 +1,28 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section*{What Is Already Known on This Topic?}
+\begin{itemize}
+\item Carrier-phase integer ambiguities for GNSS attitude determination are
+  normally resolved by integer least squares. The search starts from a float
+  solution, which requires code observations or more than one epoch.
+\item Geometric constraints are already part of that search. C-LAMBDA uses
+  the known baseline length, and MC-LAMBDA additionally requires the baseline
+  matrix to be orthonormal. Both apply the constraint around a float solution,
+  and so inherit its requirements.
+\end{itemize}
+
+\section*{What Does This Study Add on This Topic?}
+\begin{itemize}
+\item A single-epoch method that resolves the integers from carrier phase
+  alone, with no float solution and no prior attitude. For a rigid array of
+  known baseline length, each integer is confined to a short interval that is
+  written in closed form, and the resulting finite set is enumerated directly.
+\item A noise-based acceptance rule. Each candidate is reconstructed into
+  three baseline vectors, and a chi-square statistic measures how far they
+  depart from the length and orthogonality a rotation matrix requires. The
+  threshold follows from the assumed measurement noise, so no constant is
+  tuned, and the accuracy of an accepted fix is predicted in closed form.
+\item Integrity under receiver error. An uncalibrated channel bias leaves no
+  candidate acceptable, so the method reports the epoch as unresolved rather
+  than returning a wrong attitude.
+\end{itemize}
+

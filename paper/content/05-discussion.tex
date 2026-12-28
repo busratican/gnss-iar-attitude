@@ -1,0 +1,86 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Discussion}
+\label{sec:disc}
+
+\begin{table}[!t]
+\caption{Error Budget for a 1~m Baseline at GPS L1 ($\lambda=0.1903$~m).
+SD Denotes the Between-Antenna Single Difference.}
+\label{tab:budget}
+\centering
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.5cm}cp{2.2cm}}
+\toprule
+Term & Cancels in SD & Baseline error\\
+\midrule
+Receiver and satellite clock & yes & $0$ (A1)\\
+Differential troposphere & yes & $0$ (A2)\\
+Differential ionosphere & yes & $<10^{-6}$~m (A2)\\
+Far-field approximation & no & $2.5\times10^{-5}$~mm (A3)\\
+Array position error, 1 / 10 / 100~km & no & $0.04$ / $0.37$ / $3.7$~mm\\
+Satellite position error, 1 / 100~m & no & $7\times10^{-5}$ / $7\times10^{-3}$~mm\\
+Inter-channel bias & partly & calibrated, Table~\ref{tab:bias}\\
+\midrule
+Structural multipath & no & $5$--$20$~mm at low elevation, \emph{not modeled} (A4)\\
+Phase noise $\sigma_m$ & no & $\sqrt{2}\,\mathrm{DOP}_b\,\sigma_m$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The method evaluates every integer candidate on a bounded grid, keeps those
+whose baselines have the known length, and accepts a triple only if its three
+baselines pass a noise-based orthonormality test. On the ISS geometry it
+resolves the integers in every trial at 1 and 2~mm noise and in 99.0\% of
+trials at 3~mm. Across 60 synthetic geometries it resolves them in every epoch
+whenever $\mathrm{DOP}_b<10$. The test statistic is calibrated: its mean over
+300 trials is 5.66 to 6.04 against the $\chi^2_6$ mean of 6. The following
+paragraphs state what these results do and do not establish.
+
+\textit{Range of validity.} All results are for a single epoch, white Gaussian
+phase noise, and a three-satellite subset. The main tables use one ISS
+geometry; the geometry study uses synthetic geometries that are not derived
+from GPS ephemerides. Performance depends on geometry as strongly as on
+noise: at 2~mm the integers are resolved in every epoch for all 44 geometries
+with $\mathrm{DOP}_b<10$ but for only 11 of the 16 above it, and the
+acceptance test itself is calibrated only where
+$\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$. The method therefore requires a
+$\mathrm{DOP}_b$ screen on the satellite triple, not merely an elevation
+mask. The median baseline error, 2.3~mm at 1~mm noise, is about twice the
+noise level, so the method is not a sub-millimeter baseline solution.
+
+\textit{Integrity.} The guarantee that a wrong fix is flagged rather than
+returned rests entirely on the number of admissible triples. An
+implementation that returns only the best-scoring triple discards that
+information and loses the guarantee. Reporting the count, and treating any
+epoch with more than one admissible triple as unresolved, is part of the
+method and not an implementation detail. With one silent wrong fix observed
+in 600 trials at 3~mm (Sections~\ref{sec:mc} and~\ref{sec:mgt3}), the data
+show the silent-failure rate to be small but do not show it to be zero, and
+a three-satellite single epoch carries no redundancy with which to detect
+one. Section~\ref{sec:mgt3} shows that the remaining tracked satellites
+supply that redundancy at no enumeration cost, rejecting 99.75\% of wrong
+fixes at $m=6$ and removing the one silent failure observed. A wrong fix is
+also far outside the method's own error distribution, by three orders of
+magnitude in the attitude covariance of Appendix~\ref{app:details}, so any
+downstream estimator that gates its residuals rejects such an epoch. The
+method is therefore intended as an input to such an estimator, not as a
+standalone source.
+
+\textit{Unmodeled errors.} The largest unmodeled term is structural
+multipath (A4). Table~\ref{tab:budget} places it above the error budget of
+the method, and it is not removed by the zero-baseline calibration, which
+removes only the direction-independent channel bias. Channel biases are
+assumed constant between calibrations; temperature-dependent drift, which can
+be large on an orbiting platform, is not modeled. Only the single-difference
+model is studied; double differencing, which cancels channel bias, is left
+for future work. All of these must be characterized on hardware.
+
+\textit{What is not measured.} No wall-clock timing is reported, so
+real-time suitability on embedded hardware is not established; the candidate
+counts of Section~\ref{sec:timing} bound the work per epoch but say nothing
+about throughput. The comparison with MC-LAMBDA is analytical
+(Proposition~\ref{prop:mc}) and covers the decision rule only; search-space
+size, runtime and success rate relative to MC-LAMBDA and to the
+attitude-prior methods are not measured. All rates are estimated from 300
+trials per case, which resolves nothing below about $10^{-2}$; the $10^{-5}$
+to $10^{-6}$ failure rates that a spacecraft application would require need a
+rare-event method and are left for future work.

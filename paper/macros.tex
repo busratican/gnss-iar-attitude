@@ -1,0 +1,15 @@
+%% macros.tex: template-independent definitions used by content/*.tex.
+%% A driver must provide, before \input{macros.tex}:
+%%   amsmath, amssymb, graphicx, booktabs, url, xcolor, tikz (+ arrows.meta,calc)
+%%   a 'proposition' theorem environment and a 'proof' environment
+%%   (IEEEtran: \newtheorem{proposition}{Proposition}, proof = IEEEproof;
+%%    article:  amsthm gives both).
+\DeclareMathOperator{\vech}{vech}
+\DeclareMathOperator{\tr}{tr}
+\DeclareMathOperator{\Cov}{Cov}
+% Revision highlighting: \showrevtrue marks revised text in blue.
+\newif\ifshowrev
+\showrevfalse
+\definecolor{revblue}{RGB}{0,70,180}
+\newcommand{\rev}[1]{\ifshowrev{\color{revblue}#1}\else#1\fi}
+\hyphenation{LAMBDA}

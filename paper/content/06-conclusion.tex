@@ -1,0 +1,53 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Conclusion}
+\label{sec:concl}
+
+A single-epoch integer ambiguity resolution method for a rigid
+four-antenna GNSS array was formulated and evaluated. The method uses carrier
+phase only and requires neither a float solution nor an a priori attitude:
+candidate integers are enumerated on a bounded grid, screened by the known
+baseline length, and accepted only if the reconstructed baselines form an
+orthonormal rotation matrix, which is tested by a chi-square statistic whose
+threshold follows from the assumed phase noise. Two properties of the
+construction were proved: the pairwise pre-filter is lossless with respect to
+the joint test, and the statistic is the first-order approximation of the
+MC-LAMBDA constraint term.
+
+For the minimum-$\mathrm{DOP}_b$ satellite triple taken from the
+International Space Station trajectory, the correct integer set was recovered
+in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at 3~mm. The
+baseline error conditional on a correct fix agreed with the closed-form
+prediction $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at every noise
+level. That agreement checks the implementation rather than the noise model,
+since for a correct fix the baseline error is an exact linear image of the
+simulated phase noise; validating the noise model itself requires hardware
+data. An uncalibrated inter-channel bias of 0.01~cycle left no trial with a
+unique admissible triple, so the method declined to fix rather than returning
+a wrong integer set, provided the implementation reports the number of
+admissible triples. Accuracy is governed by geometry as strongly as by noise,
+and the geometry used here was selected in post-processing and is a favorable
+case.
+
+The results are limited to a single epoch, white Gaussian noise, and a
+three-satellite subset, and the largest unmodeled error term, structural
+multipath, is above the error budget of the method. The method is therefore
+presented as an input to a downstream estimator that gates its residuals,
+not as a standalone source, and hardware characterization remains
+necessary.
+
+Future work includes a double-difference formulation, a multi-epoch
+extension, and a comparison of search-space size and runtime with C-LAMBDA
+and MC-LAMBDA~\cite{teunissen2010compass,giorgi2012instantaneous},
+which requires a float solution and therefore code observations or multiple
+epochs. All results here are for the GPS L1 wavelength. A study of the
+method at other carrier wavelengths is planned, both for the other GPS
+signals, L2 ($\lambda_2\approx0.244$~m, $L/\lambda_2\approx4.09$) and L5
+($\lambda_5\approx0.255$~m, $L/\lambda_5\approx3.92$), and for the signals of
+other constellations. The method does not require $L$ to be a multiple of the
+wavelength, so the array design does not preclude this. A longer wavelength
+shrinks the integer grid and therefore the search; a second frequency gives
+each baseline a second integer set, and a candidate must then be consistent
+on both. The L1--L5 wide-lane combination ($\lambda_{WL}\approx0.75$~m,
+$L/\lambda_{WL}\approx1.33$) is the extreme case, with at most three integers
+per satellite. Hardware validation with a four-antenna zero-baseline and an
+outdoor static test is planned.

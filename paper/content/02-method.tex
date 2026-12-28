@@ -1,0 +1,237 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Method}
+\label{sec:model}
+
+\subsection{Antenna Array and Assumptions}
+\label{sec:assumptions}
+
+The array consists of four antennas mounted rigidly on the vehicle. Antenna
+$A_1$ serves as the phase reference, and the other three lie on the body axes
+at the same distance $L$ from it. The three vectors from $A_1$ to the other
+antennas, written as the columns of a matrix $\mathbf{B}$, equal the rotation
+matrix from body axes to Earth-fixed axes multiplied by $L$. This structure is
+what the method uses to resolve the ambiguities. The orientation of the
+vehicle is unknown, but two properties of $\mathbf{B}$ hold for every
+orientation: each column has length $L$, and the three columns are mutually
+perpendicular. In matrix form,
+\begin{equation}
+\mathbf{B}^{\top}\mathbf{B}=L^{2}\mathbf{I}_3,
+\qquad \det\mathbf{B}>0,
+\label{eq:orth}
+\end{equation}
+where the determinant condition restricts $\mathbf{B}$ to proper rotations. The same constraint is
+enforced by MC-LAMBDA inside its integer
+search~\cite{giorgi2012instantaneous,teunissen2012affine}; here it is applied
+after enumeration, as a test on each candidate. Note that a baseline of
+$L=1$~m is not one wavelength long. The GPS L1 wavelength is
+$\lambda=c/f=299\,792\,458/(1575.42\times10^{6})=0.1903$~m, so the baseline
+spans $L/\lambda=1/0.1903=5.26$ cycles.
+
+The model rests on five assumptions. Each is examined, or recorded as a
+limitation, in Sections~\ref{sec:mc} and~\ref{sec:disc}.
+
+\begin{itemize}
+\item[(A1)] All four antennas are connected to one receiver with a common
+  oscillator, so that receiver and satellite clock errors cancel in the
+  differences.
+\item[(A2)] Differential atmospheric delay is negligible. At an altitude of
+  about $420$~km the receiver is above the neutral atmosphere, so no signal
+  path crosses the troposphere, and the ionospheric delay difference between
+  two antennas $1$~m apart is below $10^{-6}$~m. For a ground array the same
+  cancellation follows from the short baseline.
+\item[(A3)] Satellite positions are known, and the lines of sight are treated
+  as parallel at all four antennas. A GPS satellite is about
+  $2\times10^{4}$~km from the receiver, so the lines of sight from two
+  antennas $1$~m apart differ in direction by about
+  $1/(2\times10^{7})=5\times10^{-8}$~rad. The resulting error in the
+  projection of a $1$~m baseline is below $5\times10^{-8}$~m, five orders of
+  magnitude smaller than the phase noise. A single line-of-sight matrix
+  $\mathbf{U}$ therefore serves all three baselines.
+\item[(A4)] Multipath and thermal noise are modeled as zero-mean white
+  Gaussian phase noise. This is the weakest assumption. Multipath is
+  correlated over the minutes of a pass rather than white, so within a
+  single epoch it acts as a bias that no snapshot estimator can average out.
+\item[(A5)] The antenna phase centers are assumed ideal: the four antennas
+  are taken to be identical, and their phase centers to coincide with the
+  array geometry for every direction of arrival.
+\item[(A6)] Receiver channel biases are assumed calibrated. The single
+  difference removes the errors common to two antennas but not a phase
+  offset that differs between receiver channels; such an offset is constant
+  in time and would appear as a fixed bias on each baseline. It is taken to
+  be zero. The double-difference model, which would remove it without
+  calibration, is outside the scope of this paper, and the consequence of an
+  uncalibrated offset is examined by simulation in Appendix~\ref{app:sens}.
+\end{itemize}
+
+\subsection{Observation Model and Candidate Set}
+\label{sec:sd}
+
+\begin{figure}[!t]
+\centering
+\input{figures/geometry.tex}
+\caption{Antenna array and observation geometry (not to scale). The
+reference antenna $A_1$ and the three baselines $\mathbf{b}_k$ to antennas
+$A_{k+1}$, $k=1,2,3$, lie along the body axes $x_b$, $y_b$, $z_b$. The unit
+vectors $\mathbf{s}_j$ point from the array toward the three tracked
+satellites $S_j$, $j=1,2,3$; under (A3) they are the same at all four
+antennas.}
+\label{fig:geometry}
+\end{figure}
+
+The three baselines are indexed by $k=1,2,3$: baseline $k$ runs from the
+reference antenna $A_1$ to antenna $A_{k+1}$, and the satellites by
+$j=1,2,3$ (Fig.~\ref{fig:geometry}). For satellite $j$ and baseline $k$, the phase measured at
+$A_{k+1}$ is subtracted from the phase measured at $A_1$. This single
+difference removes the terms common to both antennas, namely the satellite
+clock, the receiver clock and the atmospheric delay, and leaves the
+projection of baseline $k$ onto the line of sight to satellite $j$, expressed
+in cycles. Three satellites provide three
+such projections for each baseline, which is sufficient to recover it, but
+each projection is known only up to an integer number of cycles.
+
+In symbols, let $\mathbf{s}_j\in\mathbb{R}^{3}$ be the line-of-sight (LOS)
+vector, the unit vector pointing from the array toward satellite $j$, and $\mathbf{b}_k\in\mathbb{R}^{3}$ the baseline
+vector in meters. The single difference for the pair $(j,k)$ is the scalar
+$y_{jk}=\mathbf{s}_j^{\top}\mathbf{b}_k/\lambda$ in cycles, where
+$\lambda$ is the carrier wavelength, and the receiver observes only its
+fractional part: $y_{jk}=n_{jk}+\delta\phi_{jk}$, with $n_{jk}$ an unknown
+integer and $\delta\phi_{jk}\in[0,1)$ measured. Stacking the three satellites
+gives, for baseline $k$,
+$\mathbf{U}=[\mathbf{s}_1\;\mathbf{s}_2\;\mathbf{s}_3]^{\top}\in\mathbb{R}^{3\times3}$,
+$\mathbf{n}_k=[n_{1k}\;n_{2k}\;n_{3k}]^{\top}$ and
+$\boldsymbol{\delta\phi}_k=[\delta\phi_{1k}\;\delta\phi_{2k}\;\delta\phi_{3k}]^{\top}$,
+so that $\mathbf{U}\mathbf{b}_k/\lambda=\mathbf{n}_k+\boldsymbol{\delta\phi}_k$.
+If the integers $\mathbf{n}_k$ were known, the baseline would follow by
+inverting this relation:
+\begin{equation}
+\widehat{\mathbf{b}}_k(\mathbf{n}_k)=\lambda\,\mathbf{U}^{-1}
+\bigl(\mathbf{n}_k+\boldsymbol{\delta\phi}_k\bigr).
+\label{eq:cand}
+\end{equation}
+Each candidate integer vector therefore yields one candidate baseline, and
+resolving the ambiguities amounts to selecting the correct candidate.
+
+The known baseline length bounds the candidate set. Since $\mathbf{s}_j$ is
+a unit vector and $\|\mathbf{b}_k\|=L$, the Cauchy--Schwarz inequality gives
+$|\mathbf{s}_j^{\top}\mathbf{b}_k|\le L$, and hence
+$|n_{jk}+\delta\phi_{jk}|\le L/\lambda$. All results in this paper are for
+the GPS L1 carrier, for which $\lambda=0.1903$~m (Section~\ref{sec:assumptions})
+and $L/\lambda=5.26$ for $L=1$~m. Each integer $n_{jk}$ is therefore confined
+to an interval of width $2L/\lambda\approx10.5$ cycles, which contains at
+most eleven integers, and the three satellites yield at most $11^3=1331$
+candidate vectors $\mathbf{n}_k$ per baseline. A shorter wavelength or a
+longer baseline widens the interval in proportion to $L/\lambda$. The interval is not fixed. Written out, the bound reads
+$-L/\lambda-\delta\phi_{jk}\le n_{jk}\le L/\lambda-\delta\phi_{jk}$, so its
+position shifts with the measured fractional phase. The interval used in the
+implementation, including the margin added for measurement noise, is given
+in Appendix~\ref{app:details}.
+
+\subsection{Reduction of the Candidate Set}
+\label{sec:enum}
+
+The $1331$ candidates of each baseline combine into about $2\times10^{9}$
+triples, too many to test one by one. Three filters, applied in order of
+cost, reduce this number before the statistic of Section~\ref{sec:noise}
+is evaluated.
+
+The first filter tests length. A candidate whose length differs from $L$ by
+more than the phase noise can explain is discarded. The tolerance is derived
+from the noise model and is chosen wide enough that every candidate which
+would pass the acceptance test of Section~\ref{sec:noise} also passes this
+filter. The filter therefore reduces the computation without changing the
+result; the proof is given in Appendix~\ref{app:details}.
+
+The second filter tests perpendicularity between pairs of baselines. Two
+candidates that will later be judged together as part of a triple are
+retained only if their inner product is as close to zero as the phase noise
+allows, which means that they are nearly perpendicular; most incorrect
+combinations fail at this stage. Like the first filter, it is lossless: every
+triple that the acceptance test would accept survives it.
+
+The third filter forms triples from the surviving baselines and removes those
+with $\det\mathbf{B}\le0$, which are not proper rotations. Each remaining
+triple is then tested against~\eqref{eq:orth} with the statistic of the next
+subsection. The triple that departs least from~\eqref{eq:orth} is selected,
+and it is accepted only if its departure is within the limit set by the
+measurement noise. An epoch in which exactly one triple is acceptable is
+termed uniquely resolved. The whole procedure is a direct evaluation of all
+candidates; it neither iterates nor searches a continuous space.
+
+\subsection{Acceptance Test}
+\label{sec:noise}
+
+Because the phase measurements are noisy, no candidate triple
+satisfies~\eqref{eq:orth} exactly. The permitted deviation must therefore be
+specified, and it is derived from the noise model rather than chosen
+empirically.
+
+Let $\mathbf{g}\in\mathbb{R}^{6}$ collect the six independent entries of
+$\mathbf{B}^{\top}\mathbf{B}/L^{2}-\mathbf{I}_3$, evaluated at the candidate
+baselines $\widehat{\mathbf{b}}_k$:
+\begin{equation*}
+\mathbf{g}=\frac{1}{L^{2}}
+\begin{bmatrix}
+\widehat{\mathbf{b}}_1^{\top}\widehat{\mathbf{b}}_1-L^{2}\\
+\widehat{\mathbf{b}}_2^{\top}\widehat{\mathbf{b}}_2-L^{2}\\
+\widehat{\mathbf{b}}_3^{\top}\widehat{\mathbf{b}}_3-L^{2}\\
+\widehat{\mathbf{b}}_1^{\top}\widehat{\mathbf{b}}_2\\
+\widehat{\mathbf{b}}_1^{\top}\widehat{\mathbf{b}}_3\\
+\widehat{\mathbf{b}}_2^{\top}\widehat{\mathbf{b}}_3
+\end{bmatrix}.
+\end{equation*}
+The first three entries measure the departure of each baseline from length
+$L$, and the last three the departure of each pair from perpendicularity.
+Propagating the phase noise to $\mathbf{g}$ and weighting by the resulting
+covariance reduces the deviation to a single scalar,
+\begin{equation}
+T=\mathbf{g}^{\top}\bigl(\mathbf{J}\boldsymbol{\Sigma}_b
+\mathbf{J}^{\top}\bigr)^{-1}\mathbf{g}.
+\label{eq:chi}
+\end{equation}
+Here $\boldsymbol{\Sigma}_b\in\mathbb{R}^{9\times9}$ is the covariance of the
+stacked baselines
+$[\mathbf{b}_1;\mathbf{b}_2;\mathbf{b}_3]$. With $\sigma_m$ the phase noise
+in meters and $\mathbf{P}=\mathbf{U}^{-1}\mathbf{U}^{-\top}$,
+\begin{equation*}
+\boldsymbol{\Sigma}_b=\sigma_m^{2}
+\begin{bmatrix}2\mathbf{P}&\mathbf{P}&\mathbf{P}\\
+\mathbf{P}&2\mathbf{P}&\mathbf{P}\\
+\mathbf{P}&\mathbf{P}&2\mathbf{P}\end{bmatrix},
+\end{equation*}
+the off-diagonal blocks arising because all three baselines share the
+reference antenna $A_1$. The matrix $\mathbf{J}\in\mathbb{R}^{6\times9}$ is
+the Jacobian of $\mathbf{g}$ with respect to the stacked baselines,
+\begin{equation*}
+\mathbf{J}=\frac{1}{L^{2}}
+\begin{bmatrix}
+2\widehat{\mathbf{b}}_1^{\top}&\mathbf{0}^{\top}&\mathbf{0}^{\top}\\
+\mathbf{0}^{\top}&2\widehat{\mathbf{b}}_2^{\top}&\mathbf{0}^{\top}\\
+\mathbf{0}^{\top}&\mathbf{0}^{\top}&2\widehat{\mathbf{b}}_3^{\top}\\
+\widehat{\mathbf{b}}_2^{\top}&\widehat{\mathbf{b}}_1^{\top}&\mathbf{0}^{\top}\\
+\widehat{\mathbf{b}}_3^{\top}&\mathbf{0}^{\top}&\widehat{\mathbf{b}}_1^{\top}\\
+\mathbf{0}^{\top}&\widehat{\mathbf{b}}_3^{\top}&\widehat{\mathbf{b}}_2^{\top}
+\end{bmatrix},
+\end{equation*}
+each row being the derivative of the corresponding entry of $\mathbf{g}$.
+The derivation of $\boldsymbol{\Sigma}_b$, the threshold and the tolerance of
+the length filter are given in Appendix~\ref{app:details}.
+
+For the correct candidate, $T$ follows a chi-square distribution with six
+degrees of freedom to first order. The six degrees of freedom are the
+redundancy that remains once the integers are fixed: nine differenced
+measurements determine the three parameters of a rotation. The acceptance
+threshold is taken directly from this distribution; at a false-alarm rate of
+0.001 it equals 22.46, and no parameter is tuned. The false-alarm rate itself
+is a design choice that balances a small probability of rejecting a correct
+fix against a smaller probability of accepting a wrong one.
+Section~\ref{sec:mc} compares the realized distribution of $T$ with the
+assumed one.
+
+Two properties of $T$ are proved in Appendix~\ref{app:details}.
+Proposition~\ref{prop:pair} shows that no pairwise statistic can exceed $T$,
+which is why the pairwise filter of Section~\ref{sec:enum} discards no
+triple that the acceptance test would accept.
+Proposition~\ref{prop:mc} shows that, for small departures
+from~\eqref{eq:orth}, $T$ equals the constraint term of the MC-LAMBDA
+objective, so the acceptance test ranks candidates by the same criterion
+that MC-LAMBDA applies inside its search.

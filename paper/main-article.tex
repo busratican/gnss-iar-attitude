@@ -1,0 +1,57 @@
+%% ============================================================================
+%% Generic single-column driver (standard 'article' class). Same content as
+%% main.tex; only the layout differs. Use this as the starting point for a
+%% journal that supplies its own class or wants a Word file (see README).
+%% Build: latexmk -pdf main-article.tex
+%% ============================================================================
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\newtheorem{proposition}{Proposition}
+\input{macros.tex}
+
+% Layout glue for IEEEtran-specific commands used by the content.
+\newcommand{\appendices}{\appendix}
+\newcommand{\bstctlcite}[1]{}
+\newcommand{\IEEEPARstart}[2]{#1#2}
+% In a one-column layout the content's \columnwidth is the text width.
+\AtBeginDocument{\setlength{\columnwidth}{\textwidth}}
+
+\title{Direct Geometry-Driven Integer Ambiguity Resolution for GNSS-Based
+Attitude Determination Using Unit Baseline and DCM Constraints}
+\author{First Author \and Second Author}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\input{content/abstract.tex}
+\end{abstract}
+
+\noindent\textbf{Keywords:} \input{content/keywords.tex}
+
+\input{content/highlights.tex}
+\input{content/01-introduction.tex}
+\input{content/02-method.tex}
+\input{content/03-verification.tex}
+\input{content/04-montecarlo.tex}
+\input{content/05-discussion.tex}
+\input{content/06-conclusion.tex}
+
+\appendices
+\input{content/appendix-a.tex}
+\input{content/appendix-b.tex}
+
+\input{content/backmatter.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

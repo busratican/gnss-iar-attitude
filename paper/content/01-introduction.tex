@@ -1,0 +1,102 @@
+%% Content file: template-independent. Include from a driver (main.tex).
+\section{Introduction}
+\label{sec:intro}
+
+\IEEEPARstart{A}{} GNSS receiver measures the carrier phase of a satellite
+signal to a fraction of a millimeter. This is about two orders of magnitude
+more precise than the ranging code~\cite{giorgi2013low}. Each phase
+measurement, however, contains an unknown integer number of wavelengths.
+These integers must be resolved before the precision of the phase can be
+used. Their resolution is therefore the central problem of every precise
+carrier-phase application, from relative positioning to attitude
+determination~\cite{teunissen2012affine}.
+
+The method used to resolve the integers determines when a solution is
+available. The LAMBDA family~\cite{teunissen1995lambda,chang2005mlambda},
+including its constrained forms
+C-LAMBDA~\cite{teunissen2010compass,teunissen2011testing} and
+MC-LAMBDA~\cite{giorgi2012instantaneous}, starts from a float solution. That
+solution is computed from code observations or from phase measurements
+accumulated over several epochs. In the multi-epoch case every signal must be
+tracked without interruption, and a cycle slip or a loss of lock restarts the
+process. Methods that search in the attitude domain~\cite{wu2019attitude} or
+otherwise rely on a prior attitude estimate~\cite{sun2017mc,sun2025baseline}
+cannot operate when no such estimate exists, which is the case at power-up,
+after an attitude filter has diverged, and while the vehicle is tumbling. A
+method that resolves the integers from a single epoch of phase alone needs
+neither measurement history nor a prior estimate. It therefore operates in
+these situations and can re-initialize the other methods. This paper presents
+such a method.
+
+The established approach to resolving the integers is integer least squares, as
+implemented by the LAMBDA method~\cite{teunissen1995lambda,chang2005mlambda}.
+When the distance between two antennas is fixed and known, that length
+constrains the search; this is the basis of
+C-LAMBDA~\cite{teunissen2010compass,teunissen2012affine,wang2009constrained,teunissen2011testing}.
+The constraint renders the search region non-ellipsoidal, so a dedicated
+search strategy is required. MC-LAMBDA~\cite{giorgi2012instantaneous} extends
+this by requiring the three baselines to form an orthonormal matrix and
+enforces that condition within the search. The known baseline length has also been used as a constraint outside the
+LAMBDA framework. Park and Teunissen~\cite{park2003new} apply it in a
+carrier-phase ambiguity estimator for attitude systems, and Povalyaev et
+al.~\cite{povalyaev2006ambiguity} use it to resolve the ambiguities under a
+known base-vector length. Gong et al.~\cite{gong2015baseline} combine it
+with a baseline vector constraint in a single-frequency, single-epoch
+attitude method, which is the closest of these in aim to the present work.
+
+Each of these methods starts from a float solution, the real-valued
+least-squares estimate of the ambiguities, and organizes the integer search
+around it~\cite{teunissen2012affine}. With carrier phase alone and a single
+epoch, that estimate cannot be computed. Three baselines observed on $m$
+satellites give $3m$ phase measurements, but the unknowns are $3m$
+ambiguities plus nine baseline components, so there are fewer equations than
+unknowns for every $m$. A float solution therefore has to be supported by
+code measurements, by phase from several epochs, or by a prior attitude
+estimate~\cite{sun2017mc,sun2025baseline,wu2019attitude}. Later work has
+reduced the cost of the constrained search by strengthening the float
+solution with affine constraints~\cite{giorgi2013low} or by searching in the
+attitude domain~\cite{wu2019attitude}, and Nadarajah et
+al.~\cite{nadarajah2013instantaneous} have studied single-epoch fixing with
+single-frequency receivers and few satellites. In every case the float
+solution, and with it one of those three inputs, is still required.
+
+The geometric constraints themselves are not new; C-LAMBDA and MC-LAMBDA
+already use the baseline length and the orthonormality of the baseline
+matrix. The difference lies in how they are used. In those methods a float
+solution is computed first, and the constraints then help to select the
+integers in its neighborhood. In this paper no float solution is computed.
+The constraints alone decide which integers are possible and which candidate
+is correct. Because the baseline vectors depend linearly on the measured
+phases, a known baseline length confines each ambiguity to a short interval
+that can be written in closed form. The candidates within that interval are
+enumerated directly, without a float solution and without a prior attitude. Each
+candidate is then reconstructed into three baseline vectors, and only those
+that have the expected length and are mutually perpendicular are retained.
+Whether a candidate satisfies this condition closely enough is decided by a
+chi-square test whose threshold is derived from the assumed measurement noise
+rather than from a constant chosen by trial.
+
+The paper makes three contributions. The first is the candidate set.
+Section~\ref{sec:model} writes the observation model in cycles and shows
+that the known baseline length limits each ambiguity to a short interval, so
+that the candidates can be listed in advance. The second is the acceptance
+test. Section~\ref{sec:noise} derives a chi-square statistic for the length
+and orthogonality conditions, with a threshold that follows from the
+measurement noise. Two propositions support it: one shows that the test is
+the first-order form of the MC-LAMBDA constraint term, the other that the
+pre-screening steps never discard the correct candidate. The third is the
+evaluation. Sections~\ref{sec:iss} and~\ref{sec:mc} measure the correct-fix
+rate and the baseline accuracy on a realistic orbit scenario and describe
+the receiver calibration the method would need in practice.
+
+MC-LAMBDA and the present method are compared on two points only. The first
+is whether a float solution is needed before the search. The second is the
+score each method assigns to a candidate: both measure how far its baselines
+depart from a rotation matrix, and Proposition~\ref{prop:mc} shows that the
+chi-square statistic used here is the linearized form of the MC-LAMBDA
+score. Success rate and computing time are
+not compared, because the standard success-rate measures require a float
+solution and the search cost depends on the data
+(Section~\ref{sec:mclambda}). All results assume white measurement noise and
+a single epoch.
+

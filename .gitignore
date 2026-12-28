@@ -10,3 +10,5 @@ paper/p-*.jpg
 # scratch
 *.asv
 __pycache__/
+paper/main-article.pdf
+paper/main-article.bbl
