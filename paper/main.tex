@@ -702,14 +702,16 @@ with that expectation.
 \subsection{Geometry Sensitivity}
 \label{sec:longrun}
 
-The ISS geometry is a single, well conditioned case. To test the dependence
-on geometry, 60 synthetic geometries were generated, each consisting of three
-LOS unit vectors drawn above an elevation mask of $0^\circ$ (30 geometries)
-or $10^\circ$ (30 geometries) and a random body-frame rotation, and each was
-simulated at 2~mm with 100 epochs. These geometries are not derived from GPS
-ephemerides; they serve only to span a wide range of $\mathrm{DOP}_b$, from
-1.86 to 218. Table~\ref{tab:geom} groups them by $\mathrm{DOP}_b$ and
-Fig.~\ref{fig:doperr} plots every geometry.
+The ISS geometry is a single, well conditioned case, and a result obtained
+on one geometry says nothing about how the method degrades on a poor one. To
+measure that dependence, 60 synthetic geometries were generated. Each consists
+of three LOS unit vectors drawn at random above an elevation mask of $0^\circ$
+(30 geometries) or $10^\circ$ (30 geometries), together with a random rotation
+of the array, and each was simulated at $\sigma_m=2$~mm for 100 epochs. These
+geometries are not derived from GPS ephemerides; their purpose is to span a
+wide range of $\mathrm{DOP}_b$, from 1.86 to 218, where the ISS case provides
+only the single value 1.770. Table~\ref{tab:geom} groups the geometries into
+four $\mathrm{DOP}_b$ bands and Fig.~\ref{fig:doperr} plots every geometry.
 
 \begin{table}[!t]
 \caption{\rev{Synthetic Geometry Study at $\sigma_m=2$~mm, Grouped by
@@ -742,41 +744,72 @@ closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
 Points lie slightly below it because a median is below the RMS of the same
 error distribution. Open markers denote the five geometries that did not fix the
 integers correctly in every one of their 100 epochs; a wrong fix displaces the
-baseline by about one wavelength and places the point above the line.}}
+baseline by a wavelength-scale amount and places the point above the line.}}
 \label{fig:doperr}
 \end{figure}
 
-Geometry governs both the success rate and the accuracy. The integers are
-resolved in all 100 epochs in every one of the 44 geometries with
-$\mathrm{DOP}_b<10$, and in 11 of the 16 above it; the five failures all lie
-above $\mathrm{DOP}_b=20$, and the worst, at $\mathrm{DOP}_b=218$, fixes
-correctly in 15 of 100 epochs. The accuracy follows the closed-form
-prediction over the whole range: the rank correlation between
-$\mathrm{DOP}_b$ and the median error is 0.995, and for the 55 geometries
-that fix correctly in every epoch the ratio of median error to
-$\sqrt{2}\sigma_m\mathrm{DOP}_b$ is 0.87, the deficit being the difference
-between a median and an RMS. The effect of geometry is therefore captured by
-a quantity, $\mathrm{DOP}_b$, that is known before any measurement is
-processed.
+Geometry governs the success rate. The integers are resolved in all 100
+epochs in every one of the 44 geometries with $\mathrm{DOP}_b<10$, and in 11
+of the 16 geometries above it. The five geometries that fail all have
+$\mathrm{DOP}_b>20$, and the worst, at $\mathrm{DOP}_b=218$, fixes correctly
+in only 15 of 100 epochs. The noise is the same 2~mm in every case, so the
+difference is entirely geometric: a large $\mathrm{DOP}_b$ means that
+$\mathbf{U}^{-1}$ in~\eqref{eq:cand} amplifies the phase noise, until a wrong
+integer set produces baselines that pass the length and orthonormality tests
+as readily as the true one does.
 
-The acceptance test has a range of validity. The statistic $T$ is a
-first-order quantity, valid while the baseline perturbation is small against
-$L$, that is while $\sqrt{2}\sigma_m\mathrm{DOP}_b/L\ll1$. For the ISS
-geometry this ratio is 0.0035 at 2~mm and the $\chi^2_6$ calibration holds.
-At large $\mathrm{DOP}_b$ it does not: in a separate check at 2~mm the
-false-rejection rate of the true triple rises from the nominal 0.001 at
-$\mathrm{DOP}_b\approx5$ to 0.017 at $\mathrm{DOP}_b\approx16$ and 0.75 at
-$\mathrm{DOP}_b\approx90$. The $\mathrm{DOP}_b>10$ row of
-Table~\ref{tab:geom} therefore lies partly outside the calibrated regime.
-The method should be used where $\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$,
-which at 2~mm noise means $\mathrm{DOP}_b<7$.
+Geometry also governs the accuracy, and it does so predictably. Across the 60
+geometries the rank correlation between $\mathrm{DOP}_b$ and the median
+baseline error is 0.995. For the 55 geometries that fix correctly in every
+epoch, the ratio of the median error to the prediction
+$\sqrt{2}\sigma_m\mathrm{DOP}_b$ is 0.87, close to the value 0.89 expected between the median and the RMS
+of a three-dimensional Gaussian error. The baseline
+error of the method can therefore be predicted from $\mathrm{DOP}_b$ alone,
+before any measurement is processed, and this is what Fig.~\ref{fig:doperr}
+shows: the line is the prediction, not a fit, and the points follow it over two
+orders of magnitude in $\mathrm{DOP}_b$.
 
-The two elevation masks support the selection rule of
-Section~\ref{sec:iss}. The $10^\circ$ mask halves the median
-$\mathrm{DOP}_b$, from 7.49 to 3.81, but its worst case is poorer (218
-against 153), because three satellites that clear a mask can still be
-clustered. A mask alone does not guarantee geometry; the triple must be
-chosen by $\mathrm{DOP}_b$, with the mask only restricting the pool.
+The acceptance test, however, has a range of validity. The statistic $T$
+of~\eqref{eq:chi} is a linearization, valid while the baseline error is small
+compared with $L$, that is, while $\sqrt{2}\sigma_m\mathrm{DOP}_b/L\ll1$. For
+the ISS geometry at $\sigma_m=2$~mm this ratio is $\sqrt{2}\times0.002\times1.770/1=0.0050$, and the
+$\chi^2_6$ calibration of Section~\ref{sec:mc} holds. At large
+$\mathrm{DOP}_b$ it does not. In a separate check at $\sigma_m=2$~mm, the rate
+at which the test rejects the true triple rises from the nominal 0.001 at
+$\mathrm{DOP}_b\approx5$ to 0.017 at $\mathrm{DOP}_b\approx16$ and to 0.75 at
+$\mathrm{DOP}_b\approx90$; that is, at $\mathrm{DOP}_b\approx90$ the test
+rejects the correct answer three times out of four. The $\mathrm{DOP}_b>10$
+row of Table~\ref{tab:geom} therefore lies partly outside the regime in which
+the threshold means what it was designed to mean. The method should be used
+only where $\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$, which at $\sigma_m=2$~mm
+and $L=1$~m means $\mathrm{DOP}_b<7$.
+
+The two elevation masks show why the satellite triple must be chosen by
+$\mathrm{DOP}_b$, as in Section~\ref{sec:iss}, and not by elevation alone. The
+$10^\circ$ mask halves the median $\mathrm{DOP}_b$ of the 30 geometries drawn
+under it, from 7.49 to 3.81, but its worst case is poorer than that of the
+$0^\circ$ mask (218 against 153), because three satellites that all clear a
+mask can still lie close together in the sky. A mask restricts the pool of
+satellites; it does not guarantee that the three chosen from the pool are well
+spread, and only $\mathrm{DOP}_b$ measures that. Fig.~\ref{fig:sky} makes this
+visible for four of the 60 geometries: as $\mathrm{DOP}_b$ grows from 1.86 to
+218 the three LOS directions move from a wide triangle on the sky to three
+nearly coplanar directions, and finally to two satellites almost on top of each
+other, all of them well above the horizon.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/sky_geometries.png}
+\caption{Sky plots of four of the 60 synthetic geometries, chosen by
+$\mathrm{DOP}_b$: the smallest, one near 4, one near 16, and the largest. The
+zenith is at the center and the horizon at the rim; the dots are the three LOS
+directions and the triangle joins them. Each title gives $\mathrm{DOP}_b$ and
+the number of the 100 epochs at $\sigma_m=2$~mm in which the integers were
+fixed correctly. In (c) the three directions are nearly coplanar and in (d)
+two satellites almost coincide; both are poor geometries although every
+satellite is above $14^\circ$ elevation.}
+\label{fig:sky}
+\end{figure}
 
 \subsection{\rev{Using the Remaining Satellites for Validation}}
 \label{sec:mgt3}

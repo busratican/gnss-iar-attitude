@@ -25,8 +25,9 @@ Manuscript: `paper/main.pdf` (submitted to *Electrica*).
 |---|---|---|
 | Table I (scenario) | `code/matlab/gen_scenario_ephemeris.m` | writes `code/data/sat.mat`; needs the YUMA almanac for day 322 of 2024 |
 | Tables II, III and Appendix B | `code/matlab/gnss_sd_joint_ia.m` | stored noise, `seed = 1` |
-| Table IV and Fig. 2 data | `code/matlab/gen_sweep.m` | `cfg.run_tail = false` |
+| Table IV, Fig. 2 and Fig. 3 data | `code/matlab/gen_sweep.m` | `cfg.run_tail = false` |
 | Fig. 2 | `code/python/make_fig_dop_error.py` | reads `code/output/sweep_results.mat` |
+| Fig. 3 (sky plots) | `code/python/make_fig_sky.py` | reads `code/output/sweep_results.mat` |
 | Table V (validation with m > 3) | `code/python/mgt3_study.py` | independent implementation |
 
 The Python implementation was cross-checked against the MATLAB pipeline:
