@@ -702,16 +702,17 @@ with that expectation.
 \subsection{Geometry Sensitivity}
 \label{sec:longrun}
 
-The ISS geometry is a single, well conditioned case, and a result obtained
-on one geometry says nothing about how the method degrades on a poor one. To
-measure that dependence, 60 synthetic geometries were generated. Each consists
-of three LOS unit vectors drawn at random above an elevation mask of $0^\circ$
-(30 geometries) or $10^\circ$ (30 geometries), together with a random rotation
-of the array, and each was simulated at $\sigma_m=2$~mm for 100 epochs. These
-geometries are not derived from GPS ephemerides; their purpose is to span a
-wide range of $\mathrm{DOP}_b$, from 1.86 to 218, where the ISS case provides
-only the single value 1.770. Table~\ref{tab:geom} groups the geometries into
-four $\mathrm{DOP}_b$ bands and Fig.~\ref{fig:doperr} plots every geometry.
+The ISS geometry is one well conditioned case. A result on one geometry does
+not show how the method behaves on a poor one. To measure that, 60 synthetic
+geometries were generated. Each geometry has three LOS unit vectors drawn at
+random above an elevation mask, $0^\circ$ for 30 geometries and $10^\circ$ for
+the other 30, and a random rotation of the array. Each was simulated at
+$\sigma_m=2$~mm for 100 epochs. These geometries are not derived from GPS
+ephemerides. Their purpose is to cover a wide range of $\mathrm{DOP}_b$, from
+1.86 to 218, whereas the ISS case gives the single value 1.770.
+Table~\ref{tab:geom} groups the geometries into four $\mathrm{DOP}_b$ bands,
+Fig.~\ref{fig:doperr} plots every geometry, and Fig.~\ref{fig:sky} shows four
+of them on the sky.
 
 \begin{table}[!t]
 \caption{\rev{Synthetic Geometry Study at $\sigma_m=2$~mm, Grouped by
@@ -748,54 +749,54 @@ baseline by a wavelength-scale amount and places the point above the line.}}
 \label{fig:doperr}
 \end{figure}
 
-Geometry governs the success rate. The integers are resolved in all 100
-epochs in every one of the 44 geometries with $\mathrm{DOP}_b<10$, and in 11
-of the 16 geometries above it. The five geometries that fail all have
-$\mathrm{DOP}_b>20$, and the worst, at $\mathrm{DOP}_b=218$, fixes correctly
-in only 15 of 100 epochs. The noise is the same 2~mm in every case, so the
-difference is entirely geometric: a large $\mathrm{DOP}_b$ means that
-$\mathbf{U}^{-1}$ in~\eqref{eq:cand} amplifies the phase noise, until a wrong
-integer set produces baselines that pass the length and orthonormality tests
-as readily as the true one does.
+The success rate depends on geometry. The integers are resolved in all 100
+epochs in every one of the 44 geometries with $\mathrm{DOP}_b<10$. Above 10,
+this holds for 11 of the 16 geometries. The five geometries that fail all have
+$\mathrm{DOP}_b>20$. The worst, at $\mathrm{DOP}_b=218$, fixes correctly in
+only 15 of 100 epochs. The noise is 2~mm in every case, so the difference comes
+from geometry alone. A large $\mathrm{DOP}_b$ means that $\mathbf{U}^{-1}$
+in~\eqref{eq:cand} amplifies the phase noise. When the amplification is large
+enough, a wrong integer set produces baselines that pass the length and
+orthonormality tests as easily as the true set does.
 
-Geometry also governs the accuracy, and it does so predictably. Across the 60
-geometries the rank correlation between $\mathrm{DOP}_b$ and the median
+The accuracy also depends on geometry, and in a predictable way. Over the 60
+geometries, the rank correlation between $\mathrm{DOP}_b$ and the median
 baseline error is 0.995. For the 55 geometries that fix correctly in every
-epoch, the ratio of the median error to the prediction
-$\sqrt{2}\sigma_m\mathrm{DOP}_b$ is 0.87, close to the value 0.89 expected between the median and the RMS
-of a three-dimensional Gaussian error. The baseline
-error of the method can therefore be predicted from $\mathrm{DOP}_b$ alone,
-before any measurement is processed, and this is what Fig.~\ref{fig:doperr}
-shows: the line is the prediction, not a fit, and the points follow it over two
-orders of magnitude in $\mathrm{DOP}_b$.
+epoch, the median error divided by the prediction
+$\sqrt{2}\sigma_m\mathrm{DOP}_b$ is 0.87. For a three-dimensional Gaussian
+error the median is 0.89 times the RMS, so this is the expected ratio. The
+baseline error can therefore be predicted from $\mathrm{DOP}_b$ alone, before
+any measurement is processed. Fig.~\ref{fig:doperr} shows this: the line is
+the prediction, not a fit, and the points follow it over two orders of
+magnitude in $\mathrm{DOP}_b$.
 
-The acceptance test, however, has a range of validity. The statistic $T$
-of~\eqref{eq:chi} is a linearization, valid while the baseline error is small
-compared with $L$, that is, while $\sqrt{2}\sigma_m\mathrm{DOP}_b/L\ll1$. For
-the ISS geometry at $\sigma_m=2$~mm this ratio is $\sqrt{2}\times0.002\times1.770/1=0.0050$, and the
-$\chi^2_6$ calibration of Section~\ref{sec:mc} holds. At large
-$\mathrm{DOP}_b$ it does not. In a separate check at $\sigma_m=2$~mm, the rate
-at which the test rejects the true triple rises from the nominal 0.001 at
-$\mathrm{DOP}_b\approx5$ to 0.017 at $\mathrm{DOP}_b\approx16$ and to 0.75 at
-$\mathrm{DOP}_b\approx90$; that is, at $\mathrm{DOP}_b\approx90$ the test
-rejects the correct answer three times out of four. The $\mathrm{DOP}_b>10$
-row of Table~\ref{tab:geom} therefore lies partly outside the regime in which
-the threshold means what it was designed to mean. The method should be used
-only where $\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$, which at $\sigma_m=2$~mm
-and $L=1$~m means $\mathrm{DOP}_b<7$.
+The acceptance test is valid only within a range. The statistic $T$
+of~\eqref{eq:chi} is a linearization. It holds while the baseline error is
+small compared with $L$, that is, while $\sqrt{2}\sigma_m\mathrm{DOP}_b/L\ll1$.
+For the ISS geometry at $\sigma_m=2$~mm this ratio is
+$\sqrt{2}\times0.002\times1.770/1=0.0050$, and the $\chi^2_6$ calibration of
+Section~\ref{sec:mc} holds. At large $\mathrm{DOP}_b$ it does not. In a
+separate check at $\sigma_m=2$~mm, the rate at which the test rejects the true
+triple is the nominal 0.001 at $\mathrm{DOP}_b\approx5$, rises to 0.017 at
+$\mathrm{DOP}_b\approx16$, and reaches 0.75 at $\mathrm{DOP}_b\approx90$. At
+that point the test rejects the correct answer three times out of four. The
+$\mathrm{DOP}_b>10$ row of Table~\ref{tab:geom} therefore lies partly outside
+the range in which the threshold has its intended meaning. The method should
+be used only where $\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$. At $\sigma_m=2$~mm
+and $L=1$~m this means $\mathrm{DOP}_b<7$.
 
 The two elevation masks show why the satellite triple must be chosen by
 $\mathrm{DOP}_b$, as in Section~\ref{sec:iss}, and not by elevation alone. The
-$10^\circ$ mask halves the median $\mathrm{DOP}_b$ of the 30 geometries drawn
-under it, from 7.49 to 3.81, but its worst case is poorer than that of the
-$0^\circ$ mask (218 against 153), because three satellites that all clear a
-mask can still lie close together in the sky. A mask restricts the pool of
-satellites; it does not guarantee that the three chosen from the pool are well
-spread, and only $\mathrm{DOP}_b$ measures that. Fig.~\ref{fig:sky} makes this
-visible for four of the 60 geometries: as $\mathrm{DOP}_b$ grows from 1.86 to
-218 the three LOS directions move from a wide triangle on the sky to three
-nearly coplanar directions, and finally to two satellites almost on top of each
-other, all of them well above the horizon.
+$10^\circ$ mask halves the median $\mathrm{DOP}_b$ of its 30 geometries, from
+7.49 to 3.81. Its worst case, however, is poorer than that of the $0^\circ$
+mask: 218 against 153. The reason is that three satellites can all clear a
+mask and still lie close together in the sky. A mask limits which satellites
+may be used; it does not guarantee that the three chosen are well spread.
+Only $\mathrm{DOP}_b$ measures that. Fig.~\ref{fig:sky} makes this visible.
+As $\mathrm{DOP}_b$ grows from 1.86 to 218, the three LOS directions change
+from a wide triangle on the sky, to three nearly coplanar directions, and
+finally to two satellites almost on top of each other. In every case all
+three satellites are well above the horizon.
 
 \begin{figure}[!t]
 \centering
