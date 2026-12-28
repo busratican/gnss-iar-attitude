@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Fig. 3: sky plots of four synthetic satellite geometries.
 
+Usage: python3 make_fig_sky.py [sweep_results.mat] [output.png] [--no-letters]
+
 Input : code/output/sweep_results.mat  (output of gen_sweep.m, Part B)
 Output: paper/figures/sky_geometries.png
 
@@ -16,8 +18,10 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = pathlib.Path(__file__).resolve().parent
-MAT  = sys.argv[1] if len(sys.argv) > 1 else HERE/".."/"output"/"sweep_results.mat"
-OUT  = sys.argv[2] if len(sys.argv) > 2 else HERE/".."/".."/"paper"/"figures"/"sky_geometries.png"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+MAT  = ARGS[0] if len(ARGS) > 0 else HERE/".."/"output"/"sweep_results.mat"
+OUT  = ARGS[1] if len(ARGS) > 1 else HERE/".."/".."/"paper"/"figures"/"sky_geometries.png"
+LETTERS = "--no-letters" not in sys.argv   # Electrica forbids (a), (b) panel labels
 
 S = sio.loadmat(str(MAT), squeeze_me=True, struct_as_record=False)
 G = np.atleast_1d(S["geomRes"])
@@ -43,7 +47,8 @@ for ax, i, let in zip(axs.ravel(), pick, "abcd"):
     ax.plot(np.r_[az, az[0]], np.r_[r, r[0]], "-", color="#6B6B6B", lw=0.7, zorder=2)
     ax.plot(az, r, "o", color="#1f4e9c", ms=5, zorder=3)
     ax.set_title("$\\mathrm{DOP}_b=%.3g$\n%d/100 correct" % (rows[i, 0], round(100 * rows[i, 1])), fontsize=8, pad=6)
-    ax.text(-0.18, 1.12, let, transform=ax.transAxes, fontsize=10, fontweight="bold")
+    if LETTERS:
+        ax.text(-0.18, 1.12, let, transform=ax.transAxes, fontsize=10, fontweight="bold")
     print(f"({let}) geometry {i}: DOP_b={rows[i,0]:.3f} correct={rows[i,1]:.2f} "
           f"elev={np.round(el,1)} az={np.round(np.degrees(az)%360,1)}")
 fig.subplots_adjust(hspace=0.7, wspace=0.6, top=0.9, bottom=0.05)

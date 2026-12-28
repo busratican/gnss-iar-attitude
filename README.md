@@ -27,7 +27,7 @@ Manuscript: `paper/main.pdf` (submitted to *Electrica*).
 | Tables II, III and Appendix B | `code/matlab/gnss_sd_joint_ia.m` | stored noise, `seed = 1` |
 | Table IV, Fig. 2 and Fig. 3 data | `code/matlab/gen_sweep.m` | `cfg.run_tail = false` |
 | Fig. 2 | `code/python/make_fig_dop_error.py` | reads `code/output/sweep_results.mat` |
-| Fig. 3 (sky plots) | `code/python/make_fig_sky.py` | reads `code/output/sweep_results.mat` |
+| Fig. 3 (sky plots) | `code/python/make_fig_sky.py` | reads `code/output/sweep_results.mat`; `--no-letters` makes the Electrica version |
 | Table V (validation with m > 3) | `code/python/mgt3_study.py` | independent implementation |
 
 The Python implementation was cross-checked against the MATLAB pipeline:
@@ -58,8 +58,10 @@ be moved to another template without touching the content.
 | `paper/macros.tex` | Math operators and the `\rev` marker used by the content. |
 | `paper/main.tex` | IEEEtran driver: class, packages, author block, `\input` of the content files. **This is the submitted layout.** |
 | `paper/main-article.tex` | Generic `article`-class driver with the same content; a starting point for any other template. |
+| `paper/main-electrica.tex` | Electrica submission driver: anonymized single-column manuscript, tables after the references, figures without panel letters, declarations section. |
+| `paper/titlepage-electrica.tex` | Electrica's separate title page (authors, ORCID, corresponding author, funding, AI declaration). |
 
-Build either driver with `latexmk -pdf <driver>.tex`. To adopt a new journal
+Build any driver with `latexmk -pdf <driver>.tex`. To adopt a new journal
 template, copy `main-article.tex`, replace its preamble and front matter with
 the template's, and keep the `\input` lines. The content relies on only a few
 layout commands, each defined (or stubbed) in the driver: a `proposition`

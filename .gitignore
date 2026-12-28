@@ -12,3 +12,6 @@ paper/p-*.jpg
 __pycache__/
 paper/main-article.pdf
 paper/main-article.bbl
+paper/main-electrica.pdf
+paper/main-electrica.bbl
+paper/titlepage-electrica.pdf

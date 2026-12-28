@@ -1,0 +1,92 @@
+%% ============================================================================
+%% Electrica submission driver (anonymized manuscript).
+%%
+%% Electrica (AVES) typesets accepted papers itself; what it asks for at
+%% submission is a manuscript in the form of its Word template:
+%%   - no author information (double-anonymized review; the title page is a
+%%     separate file: titlepage-electrica.tex)
+%%   - abstract <= 250 words, unstructured; 3-6 keywords after it
+%%   - "What is already known" / "What this study adds" lists (1-3 points)
+%%   - Introduction ... Conclusion; limitations inside the Discussion
+%%   - equations numbered (n) at the right; vectors and matrices bold
+%%   - IEEE reference style
+%%   - tables AFTER the reference list, title above each table
+%%   - figures embedded (>= 300 dpi) or as separate files; NO (a),(b) panel
+%%     labels; figure legends listed at the end of the document
+%%   - AI/LLM use declared in the manuscript with tool, version and producer
+%% Same content files as main.tex; only the layout differs.
+%% Build: latexmk -pdf main-electrica.tex
+%% ============================================================================
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}\onehalfspacing
+\usepackage{amsmath,amssymb,amsfonts,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\usepackage{lineno}\linenumbers            % helps reviewers; remove if the editor objects
+\newtheorem{proposition}{Proposition}
+\input{macros.tex}
+\renewcommand{\figSky}{figures/sky_geometries_nolabel.png}   % no panel letters
+
+% Tables after the references, then the figures with their legends.
+\usepackage[nomarkers,nolists,tablesfirst]{endfloat}
+
+% Layout glue for the IEEEtran commands used in the content.
+\newcommand{\appendices}{\appendix}
+\newcommand{\bstctlcite}[1]{}
+\newcommand{\IEEEPARstart}[2]{#1#2}
+\AtBeginDocument{\setlength{\columnwidth}{\textwidth}}
+
+\begin{document}
+
+\begin{center}
+{\large\bfseries Direct Geometry-Driven Integer Ambiguity Resolution for
+GNSS-Based Attitude Determination Using Unit Baseline and DCM Constraints}
+\end{center}
+
+\section*{Abstract}
+\input{content/abstract.tex}
+
+\noindent\textbf{Keywords:} \input{content/keywords.tex}
+
+\input{content/highlights.tex}
+\input{content/01-introduction.tex}
+\input{content/02-method.tex}
+\input{content/03-verification.tex}
+\input{content/04-montecarlo.tex}
+\input{content/05-discussion.tex}
+\input{content/06-conclusion.tex}
+
+\appendices
+\input{content/appendix-a.tex}
+\input{content/appendix-b.tex}
+
+\input{content/backmatter.tex}
+
+\section*{Declarations}
+\noindent\textbf{Use of artificial intelligence.} AI and/or LLM
+[Claude -- version -- Anthropic] was used in this study for language and
+structure editing, consistency checks of quoted numerical values against the
+stored simulation results, translation of code comments, and the plotting
+script of Fig.~\ref{fig:sky}, as detailed in the Acknowledgment. The authors
+reviewed and verified all output.
+
+\noindent\textbf{Funding.} [State the funding source and grant number, and
+the funder's role; or: The authors declared that this study received no
+financial support.]
+
+\noindent\textbf{Conflict of interest.} [The authors have no conflicts of
+interest to declare.]
+
+\noindent\textbf{Data availability.} The code, stored noise sequences and
+scenario files are available at the repository given under Code
+Availability.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

@@ -1,0 +1,40 @@
+\begin{figure}[!t]
+\centering
+\input{figures/geometry.tex}
+\caption{Antenna array and observation geometry (not to scale). The
+reference antenna $A_1$ and the three baselines $\mathbf{b}_k$ to antennas
+$A_{k+1}$, $k=1,2,3$, lie along the body axes $x_b$, $y_b$, $z_b$. The unit
+vectors $\mathbf{s}_j$ point from the array toward the three tracked
+satellites $S_j$, $j=1,2,3$; under (A3) they are the same at all four
+antennas.}
+\label{fig:geometry}
+\end{figure}
+\efloatseparator
+ 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/dop_error.png}
+\caption{Median baseline error against $\mathrm{DOP}_b$ for 60 synthetic
+geometries at $\sigma_m=2$~mm, 100 single epochs each. The line is the
+closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
+Points lie slightly below it because a median is below the RMS of the same
+error distribution. Open markers denote the five geometries that did not fix the
+integers correctly in every one of their 100 epochs; a wrong fix displaces the
+baseline by a wavelength-scale amount and places the point above the line.}
+\label{fig:doperr}
+\end{figure}
+\efloatseparator
+ 
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{\figSky}
+\caption{Sky plots of four of the 60 synthetic geometries, chosen by
+$\mathrm{DOP}_b$: the smallest, one near 4, one near 16, and the largest. The
+zenith is at the center and the horizon at the rim; the dots are the three LOS
+directions and the triangle joins them. Each title gives $\mathrm{DOP}_b$ and
+the number of the 100 epochs at $\sigma_m=2$~mm in which the integers were
+fixed correctly. At $\mathrm{DOP}_b=16.2$ the three directions are nearly
+coplanar, and at $\mathrm{DOP}_b=218$ two satellites almost coincide; both
+are poor geometries although every satellite is above $14^\circ$ elevation.}
+\label{fig:sky}
+\end{figure}
