@@ -913,33 +913,36 @@ lacks, and they do so without enlarging the search.
 
 The closest prior methods are
 MC-LAMBDA~\cite{giorgi2012instantaneous,teunissen2012affine} and the
-attitude-prior approaches of Sun et al.~\cite{sun2017mc,sun2025baseline} and
-Wu et al.~\cite{wu2019attitude}. All are single-epoch methods and all
-exploit the orthonormality of the baseline matrix; they differ in what each
-requires before the search can begin. MC-LAMBDA requires a float ambiguity
-solution, which it obtains from double-difference code and phase
-observations. In the phase-only single-epoch model of this paper no float
-solution exists, and with it the float covariance, the ADOP and the
-bootstrapped success-rate bound are undefined, so the two methods cannot be
-compared through those quantities. The decision rules can be compared, and
-Proposition~\ref{prop:mc} does so analytically. The methods of Sun et al. and
-Wu et al. require an a priori attitude, from which particles are drawn or in
-whose domain the search is carried out. The present method requires neither
-a float solution nor a prior; that is its only claimed advantage, and no
-claim is made about runtime or success rate relative to these methods.
+attitude-prior methods of Sun et al.~\cite{sun2017mc,sun2025baseline} and
+Wu et al.~\cite{wu2019attitude}. All of them work on a single epoch, and all
+of them use the fact that the baseline matrix is a scaled rotation. They
+differ in what must be available before the search can start. MC-LAMBDA
+needs a float ambiguity solution, which it obtains from double-difference
+code and phase observations. In the phase-only single-epoch model of this
+paper no float solution exists. The quantities that MC-LAMBDA uses to
+describe its search, such as the float covariance and the success-rate bounds
+derived from it, are therefore undefined here, and the two methods cannot be
+compared through them. What can be compared is the decision rule, and
+Proposition~\ref{prop:mc} in Appendix~\ref{app:details} does so: the
+statistic $T$ is the first-order form of the constraint term in the
+MC-LAMBDA objective. The methods of Sun et al. and Wu et al. need an a priori
+attitude, from which particles are drawn or around which the search is
+carried out. The present method needs neither a float solution nor a prior.
+That is its only claimed advantage. No claim is made about runtime or success
+rate relative to these methods.
 
 \subsection{\rev{Computational Cost}}
 \label{sec:timing}
 
-The cost of the method is governed by the number of triples that reach the
+The cost of the method is set by the number of triples that reach the
 acceptance test, and the pairwise filter of Section~\ref{sec:enum} is what
-keeps that number small. The count is reported rather than a wall-clock time
-because it is independent of machine and implementation. At 1, 2 and 3~mm
-the mean number of candidates per baseline after the length filter is 26.5,
-50.2 and 76.4 (Table~\ref{tab:p95}), and after the pairwise filter the mean
-number of triples reaching the acceptance test is of the order of one. A
-wall-clock comparison with other methods would require a tuned
-implementation of each and is not attempted.
+keeps that number small. The count is reported instead of a wall-clock time
+because it does not depend on the machine or on the implementation. At
+$\sigma_m=1$, 2 and 3~mm the mean number of candidates per baseline after the
+length filter is 26.5, 50.2 and 76.4 (Table~\ref{tab:p95}). After the
+pairwise filter, the mean number of triples that reach the acceptance test is
+of the order of one. A wall-clock comparison with other methods would need a
+tuned implementation of each and is not attempted.
 
 %% ===========================================================================
 \section{Discussion}
@@ -969,73 +972,64 @@ SD Denotes the Between-Antenna Single Difference.}}
 \end{tabular}
 \end{table}
 
-The method enumerates a bounded integer grid, applies a known-length constraint
-and a noise-based orthonormality test, and selects a joint triple. For the ISS
-geometry it resolves the correct set with high probability at 1--2~mm noise,
-\rev{and across 60 synthetic geometries it resolves the integers in every
-epoch whenever $\mathrm{DOP}_b<10$.}
-\rev{Its orthonormality statistic is calibrated: the mean of $T$ over 300
-trials is 5.66 to 6.04 against the $\chi^2_6$ mean of 6.}
-The following limitations apply to all reported results:
-\begin{itemize}
-\item Single epoch and white Gaussian noise only. The main tables use one ISS
-  geometry; the sensitivity study uses 60 synthetic geometries that are not
-  derived from GPS ephemerides.
-\item \rev{The largest unmodeled term is structural multipath (A4).
-  Table~\ref{tab:budget} places it above the error budget of the method, and
-  it is not captured by the zero-baseline calibration, which removes only the
-  direction-independent channel bias. It must be characterized on hardware.}
-\item The median baseline error (\rev{2.3}~mm at 1~mm noise) is several times
-  the noise level. The method is therefore not a sub-millimeter attitude
-  solution.
-\item \rev{No wall-clock timing is reported, so real-time suitability on
-  embedded hardware is not established. The candidate counts of
-  Section~\ref{sec:timing} bound the work per epoch but say nothing about
-  achievable throughput.}
-\item \rev{The guarantee that a biased or otherwise wrong fix is flagged
-  rather than returned rests entirely on the number of admissible triples. An
-  implementation that returns only the best-scoring triple discards that
-  information and loses the guarantee. Reporting the count, and treating any
-  epoch with more than one admissible triple as unresolved, is a requirement
-  of the method and not an implementation detail.}
-\item \rev{A wrong fix is far outside the method's own error distribution and
-  is therefore detectable downstream. Using $\mathbf{R}_{\theta}$
-  of~\eqref{eq:rmekf}, a $50^\circ$ attitude error is about $1.1\times10^3$
-  standard deviations, a squared Mahalanobis distance of $1.2\times10^6$
-  against a $\chi^2_3$ gate of 16.3 at $\alpha=10^{-3}$; even a $0.5^\circ$
-  error is $11\sigma$. Any filter that gates its residuals rejects such an
-  epoch. The silent-failure bound below therefore constrains the method as a
-  standalone attitude source, not as a gated filter input, and the method
-  should only be used in the latter role.}
-\item \rev{With no silent wrong fix observed in 300 trials at
-  3~mm, the upper 95\% confidence bound on the silent-failure rate
-  is 1.2\%. At a 1~Hz update rate that bound permits up to 44 silent failures
-  per hour, which is why the gating argument above, and not the bound itself,
-  is what makes the method usable. The data do not support a claim of zero
-  silent failures, and a three-satellite single epoch carries no redundancy
-  with which to detect one. \rev{Section~\ref{sec:mgt3} shows that the
-  remaining tracked satellites supply that redundancy at no enumeration cost,
-  rejecting 99.8\% of wrong fixes at $m=6$ and removing the one silent failure
-  observed on the ISS geometry.}}
-\item Only the single-difference model is studied. Double differencing, which
-  cancels channel bias, is left for future work.
-\item \rev{Channel biases are assumed constant between calibrations;
-  temperature-dependent drift, which can be large on an orbiting platform, is
-  not modeled.}
-\item \rev{All rates are estimated from 300 trials per case, which
-  resolves nothing below about $10^{-2}$. Establishing the $10^{-5}$ to
-  $10^{-6}$ failure rates that a spacecraft application would require is beyond
-  plain Monte Carlo sampling at any practical $N$ and needs a rare-event
-  method; it is left for future work.}
-\item \rev{The comparison with MC-LAMBDA is analytical
-  (Proposition~\ref{prop:mc}) and covers the decision rule only. Search-space
-  size, runtime and success rate relative to MC-LAMBDA and to the
-  attitude-prior methods are not measured.}
-\item \rev{Performance is geometry dependent: at 2~mm the integers
-  are resolved in every epoch for all 44 sampled geometries with
-  $\mathrm{DOP}_b<10$, but for only 11 of the 16 above it. The method requires
-  a baseline DOP screen, not merely an elevation mask.}
-\end{itemize}
+The method evaluates every integer candidate on a bounded grid, keeps those
+whose baselines have the known length, and accepts a triple only if its three
+baselines pass a noise-based orthonormality test. On the ISS geometry it
+resolves the integers in every trial at 1 and 2~mm noise and in 99.0\% of
+trials at 3~mm. Across 60 synthetic geometries it resolves them in every epoch
+whenever $\mathrm{DOP}_b<10$. The test statistic is calibrated: its mean over
+300 trials is 5.66 to 6.04 against the $\chi^2_6$ mean of 6. The following
+paragraphs state what these results do and do not establish.
+
+\textit{Range of validity.} All results are for a single epoch, white Gaussian
+phase noise, and a three-satellite subset. The main tables use one ISS
+geometry; the geometry study uses synthetic geometries that are not derived
+from GPS ephemerides. Performance depends on geometry as strongly as on
+noise: at 2~mm the integers are resolved in every epoch for all 44 geometries
+with $\mathrm{DOP}_b<10$ but for only 11 of the 16 above it, and the
+acceptance test itself is calibrated only where
+$\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$. The method therefore requires a
+$\mathrm{DOP}_b$ screen on the satellite triple, not merely an elevation
+mask. The median baseline error, 2.3~mm at 1~mm noise, is about twice the
+noise level, so the method is not a sub-millimeter baseline solution.
+
+\textit{Integrity.} The guarantee that a wrong fix is flagged rather than
+returned rests entirely on the number of admissible triples. An
+implementation that returns only the best-scoring triple discards that
+information and loses the guarantee. Reporting the count, and treating any
+epoch with more than one admissible triple as unresolved, is part of the
+method and not an implementation detail. With one silent wrong fix observed
+in 600 trials at 3~mm (Sections~\ref{sec:mc} and~\ref{sec:mgt3}), the data
+show the silent-failure rate to be small but do not show it to be zero, and
+a three-satellite single epoch carries no redundancy with which to detect
+one. Section~\ref{sec:mgt3} shows that the remaining tracked satellites
+supply that redundancy at no enumeration cost, rejecting 99.75\% of wrong
+fixes at $m=6$ and removing the one silent failure observed. A wrong fix is
+also far outside the method's own error distribution, by three orders of
+magnitude in the attitude covariance of Appendix~\ref{app:details}, so any
+downstream estimator that gates its residuals rejects such an epoch. The
+method is therefore intended as an input to such an estimator, not as a
+standalone source.
+
+\textit{Unmodeled errors.} The largest unmodeled term is structural
+multipath (A4). Table~\ref{tab:budget} places it above the error budget of
+the method, and it is not removed by the zero-baseline calibration, which
+removes only the direction-independent channel bias. Channel biases are
+assumed constant between calibrations; temperature-dependent drift, which can
+be large on an orbiting platform, is not modeled. Only the single-difference
+model is studied; double differencing, which cancels channel bias, is left
+for future work. All of these must be characterized on hardware.
+
+\textit{What is not measured.} No wall-clock timing is reported, so
+real-time suitability on embedded hardware is not established; the candidate
+counts of Section~\ref{sec:timing} bound the work per epoch but say nothing
+about throughput. The comparison with MC-LAMBDA is analytical
+(Proposition~\ref{prop:mc}) and covers the decision rule only; search-space
+size, runtime and success rate relative to MC-LAMBDA and to the
+attitude-prior methods are not measured. All rates are estimated from 300
+trials per case, which resolves nothing below about $10^{-2}$; the $10^{-5}$
+to $10^{-6}$ failure rates that a spacecraft application would require need a
+rare-event method and are left for future work.
 
 %% ===========================================================================
 \rev{\section{Conclusion}
@@ -1052,40 +1046,43 @@ construction were proved: the pairwise pre-filter is lossless with respect to
 the joint test, and the statistic is the first-order approximation of the
 MC-LAMBDA constraint term.}
 
-\rev{For a minimum-dilution-of-precision satellite triple taken from the
+\rev{For the minimum-$\mathrm{DOP}_b$ satellite triple taken from the
 International Space Station trajectory, the correct integer set was recovered
 in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at 3~mm. The
 baseline error conditional on a correct fix agreed with the closed-form
 prediction $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at every noise
-level. That agreement is an implementation consistency check rather than a
-validation of the noise model, since for a correct fix the baseline error is an
-exact linear image of the simulated phase noise; validating the noise model
-itself requires hardware data. An uncalibrated inter-channel bias of 0.01~cycle
-left no trial with a unique admissible triple, so the method declines to fix
-rather than returning a wrong attitude, provided the implementation reports
-the number of admissible triples. Accuracy is governed by geometry as strongly
-as by noise, and the geometry used here was selected in post-processing and is
-a favorable case.}
+level. That agreement checks the implementation rather than the noise model,
+since for a correct fix the baseline error is an exact linear image of the
+simulated phase noise; validating the noise model itself requires hardware
+data. An uncalibrated inter-channel bias of 0.01~cycle left no trial with a
+unique admissible triple, so the method declined to fix rather than returning
+a wrong integer set, provided the implementation reports the number of
+admissible triples. Accuracy is governed by geometry as strongly as by noise,
+and the geometry used here was selected in post-processing and is a favorable
+case.}
 
 \rev{The results are limited to a single epoch, white Gaussian noise, and a
 three-satellite subset, and the largest unmodeled error term, structural
-multipath, is above the error budget of the method. The method is therefore presented as
-an initialization and update input to an attitude filter rather than as a
-standalone attitude source, and hardware characterization remains necessary.}
+multipath, is above the error budget of the method. The method is therefore
+presented as an input to a downstream estimator that gates its residuals,
+not as a standalone source, and hardware characterization remains
+necessary.}
 
-Future work includes a double-difference formulation, a multi-epoch extension,
-a comparison of search-space size and runtime with C-LAMBDA and
-MC-LAMBDA\rev{~\cite{teunissen2010compass,giorgi2012instantaneous}}, which
-requires a float solution and therefore code observations or multiple
-epochs, and the characterization of performance under low-PDOP and
-reduced-satellite conditions. \rev{The method does not require $L$ to be a
-multiple of the carrier wavelength, so the array design does not preclude a
-dual-frequency extension. With L5 observations, each baseline has a second
-integer set ($L/\lambda_5\approx3.92$), and a candidate must be consistent on
-both frequencies; alternatively, the L1--L5 wide-lane combination
-($\lambda_{WL}\approx0.75$~m, $L/\lambda_{WL}\approx1.33$) reduces the
-enumeration to at most three integers per satellite. Both options are left for
-future work.} Hardware validation with a four-antenna zero-baseline and an
+Future work includes a double-difference formulation, a multi-epoch
+extension, and a comparison of search-space size and runtime with C-LAMBDA
+and MC-LAMBDA\rev{~\cite{teunissen2010compass,giorgi2012instantaneous}},
+which requires a float solution and therefore code observations or multiple
+epochs. \rev{All results here are for the GPS L1 wavelength. A study of the
+method at other carrier wavelengths is planned, both for the other GPS
+signals, L2 ($\lambda_2\approx0.244$~m, $L/\lambda_2\approx4.09$) and L5
+($\lambda_5\approx0.255$~m, $L/\lambda_5\approx3.92$), and for the signals of
+other constellations. The method does not require $L$ to be a multiple of the
+wavelength, so the array design does not preclude this. A longer wavelength
+shrinks the integer grid and therefore the search; a second frequency gives
+each baseline a second integer set, and a candidate must then be consistent
+on both. The L1--L5 wide-lane combination ($\lambda_{WL}\approx0.75$~m,
+$L/\lambda_{WL}\approx1.33$) is the extreme case, with at most three integers
+per satellite.} Hardware validation with a four-antenna zero-baseline and an
 outdoor static test is planned.
 
 %% ===========================================================================
@@ -1100,7 +1097,6 @@ Every triple that the joint test would accept therefore survives the pairwise
 filter, and the triple finally selected is unchanged whenever at least one
 triple is acceptable.
 \end{proposition}
-\label{app:pair}
 
 \begin{IEEEproof}
 Let $Q=\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top}$ and let $g_r$ be the
@@ -1121,18 +1117,16 @@ single component of $\mathbf{g}$ gives the lossless length tolerance used
 below.
 \end{IEEEproof}
 
-\textit{The noise model and the test statistic.}
-\label{app:noise}
-\label{sec:prefilter}
-
 \textit{Observation model and integer bounds.}
 
-Let $\mathbf{s}_j$ be the unit line-of-sight vector from the array center to
-satellite $j$ and let $\mathbf{U}$ have rows $\mathbf{s}_j^{\top}$. For one
-baseline the single-difference observations in cycles satisfy
+Let $\mathbf{s}_j$ be the unit LOS vector from the array center to
+satellite $j$ and let $\mathbf{U}$ have rows $\mathbf{s}_j^{\top}$, as in
+Section~\ref{sec:enum}. For one baseline the single-difference observations
+in cycles satisfy
 $\mathbf{y}_k=\mathbf{U}\mathbf{b}_k/\lambda+\boldsymbol{\epsilon}_k$, with
-$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ and $y_{jk}=N_{jk}+\delta\phi_{jk}$,
-$\delta\phi_{jk}\in[0,1)$. Inverting gives~\eqref{eq:cand}. By
+$y_{jk}=\phi_{1j}-\phi_{k+1,j}$ and $y_{jk}=n_{jk}+\delta\phi_{jk}$,
+$\delta\phi_{jk}\in[0,1)$, where $\boldsymbol{\epsilon}_k$ is the
+single-difference phase noise of baseline $k$. Inverting gives~\eqref{eq:cand}. By
 Cauchy--Schwarz, $|\mathbf{s}_j^{\top}\mathbf{b}_k|\le L$, so
 \begin{multline}
 n_{jk}\in\biggl\{\biggl\lceil-\frac{L}{\lambda}-\delta\phi_{jk}
@@ -1201,23 +1195,30 @@ statistic $r_{ab}^{2}/(\mathbf{h}_{ab}^{\top}\mathbf{S}_{ab}\mathbf{h}_{ab})$
 is $\chi^2_1$ to first order for the true pair, and a triple proceeds only if
 all three lie below the $1-10^{-6}$ quantile, $23.93$.
 
-\textit{\rev{Validation statistic for extra satellites.}}
-\label{app:valstat}
+\textit{Validation statistic for the remaining satellites
+(Section~\ref{sec:mgt3}).}
 
-\rev{Writing $\mathbf{W}$ for the matrix whose rows are
-$\mathbf{u}_j^{\top}\mathbf{U}_3^{-1}$, the residual is
-$\mathbf{r}(:,k)=\mathbf{W}\mathbf{E}_3(:,k)-\mathbf{E}_{\text{ex}}(:,k)$,
-hence}
+Let $\mathbf{U}_3$ be the $3\times3$ LOS matrix of the three satellites used
+in the search and let $\mathbf{W}$ be the $(m-3)\times3$ matrix whose rows
+are $\mathbf{s}_j^{\top}\mathbf{U}_3^{-1}$ for the remaining satellites $j$.
+For a correct fix the residual of baseline $k$ is
+$\mathbf{r}(:,k)=\mathbf{W}\boldsymbol{\epsilon}_k-\boldsymbol{\epsilon}_k'$,
+where $\boldsymbol{\epsilon}_k$ is the single-difference noise of the three
+search satellites and $\boldsymbol{\epsilon}_k'$ that of the remaining ones.
+Stacking the three baselines into the $3(m-3)$ vector $\mathbf{r}$ and
+writing $\sigma_\phi=\sigma_m/\lambda$ for the per-antenna phase noise in
+cycles and $\boldsymbol{\Xi}$ for the $3\times3$ matrix with 2 on the
+diagonal and 1 elsewhere, which accounts for the shared antenna $A_1$ as
+in~\eqref{eq:sigma},
 \begin{equation}
 \boldsymbol{\Sigma}_r=\sigma_\phi^2\,\boldsymbol{\Xi}\otimes
 (\mathbf{W}\mathbf{W}^{\top}+\mathbf{I}),\qquad
 T_v=\mathbf{r}^{\top}\boldsymbol{\Sigma}_r^{-1}\mathbf{r},
 \label{eq:valstat}
 \end{equation}
+and $T_v\sim\chi^2_{3(m-3)}$ for a correct fix.
 
 \textit{Relation to the MC-LAMBDA objective.}
-\label{app:mcrel}
-\label{sec:mcrel}
 
 In the orthonormality-constrained attitude model solved by MC-LAMBDA the
 observations are linear in the ambiguities and in the baseline matrix, and
@@ -1267,14 +1268,13 @@ $\mathbf{g}^{\top}(\mathbf{J}\boldsymbol{\Sigma}_b\mathbf{J}^{\top})^{-1}
 \noindent Without the float term, ranking candidates by $T$ is therefore a
 first-order version of ranking them by the MC-LAMBDA objective. The constraint
 set also contains reflections, which the determinant test of
-Section~\ref{sec:enum} removes. Section~\ref{sec:mclambda} compares the two
-rules numerically.
+Section~\ref{sec:enum} removes. Section~\ref{sec:mclambda} discusses what
+this relation does and does not allow one to compare.
 
-\textit{Attitude covariance for a filter.}
-\label{app:rmekf}
-\label{sec:rmekf}
+\textit{Attitude covariance for a downstream estimator.}
 
-An attitude filter needs the covariance of an attitude correction, not of the
+A downstream estimator that consumes the fixed baselines as an attitude
+measurement needs the covariance of an attitude correction, not of the
 baselines. For a multiplicative error
 $\widehat{\mathbf{R}}=(\mathbf{I}+[\delta\boldsymbol{\theta}\times])\mathbf{R}$
 the baseline perturbation is
@@ -1302,11 +1302,9 @@ diagonal.
 \section{\rev{Sensitivity to Receiver Channel Bias}}
 \label{app:sens}
 
-\rev{A fixed offset in each receiver channel acts on the method in a way the white-noise model does not capture: it is deterministic, so it does not average away within an epoch.}
-
-\label{sec:biasmc}
-
-\rev{To test assumption (A6), a
+A fixed offset in each receiver channel acts on the method in a way the
+white-noise model does not capture: it is deterministic, so it does not
+average away within an epoch. To test assumption (A6), a
 per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
 is applied per channel, not per antenna: a common offset on all four channels
 cancels in the single difference and is therefore invisible to the method,
@@ -1372,21 +1370,23 @@ been performed on hardware.}
 
 %% ===========================================================================
 \section*{Code Availability}
-The MATLAB and Python code, the stored noise sequences and the scenario file
-that reproduce every table and figure in this paper are available at
+The MATLAB and Python code, the stored noise sequences, the scenario file
+and the saved geometry sweep that reproduce every table and figure in this
+paper are available at
 \url{https://github.com/busratican/gnss-iar-attitude}.
 
 \section*{Acknowledgment}
 
-The authors acknowledge the use of generative artificial intelligence (AI)
-tools, specifically Google's Gemini large language model, during the final
-preparation of this manuscript. The AI system was utilized solely as an
-advanced editing assistant to enhance grammatical precision, refine the
-stylistic clarity of the technical narrative, and optimize the typesetting
-parameters of the tabular data and TikZ-based geometric illustrations within
-Section~\rev{\ref{sec:iss}}. It was not used to conceptualize, generate, or
-alter the core scientific methodologies, mathematical formulations, or
-simulation data presented herein.
+The authors acknowledge the use of a generative artificial intelligence
+tool, Claude (Anthropic), during the preparation of this manuscript. It was
+used, under the authors' direction and review, to edit the language and
+structure of the text, to simplify and shorten explanations, to check the
+internal consistency of the numerical values quoted in the text against the
+stored simulation results, to translate code comments into English, and to
+write the plotting script for Fig.~\ref{fig:sky} from the saved geometry
+sweep. The method, its mathematical formulation, the simulation code and all
+simulation results are the authors' own work, and every statement in the
+manuscript was verified by the authors.
 
 \bibliographystyle{IEEEtran}
 \bibliography{refs}
