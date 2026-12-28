@@ -815,30 +815,54 @@ satellite is above $14^\circ$ elevation.}
 \subsection{\rev{Using the Remaining Satellites for Validation}}
 \label{sec:mgt3}
 
-The procedure uses exactly three satellites because~\eqref{eq:cand} inverts
-a square $\mathbf{U}$, but the remaining $m-3$ tracked satellites can be used
-afterwards to check the result. Their integers are unknown, so they cannot
-enter the candidate set; what can be tested is whether the baselines of a
-candidate predict, for each additional satellite, a single difference whose
-fractional part agrees with the observed one. For a candidate
-$\widehat{\mathbf{B}}$ and a satellite $j$ outside the subset, let
-$\mathbf{d}_j=\mathbf{u}_j^{\top}\widehat{\mathbf{B}}/\lambda-\boldsymbol{\delta\phi}_j$
-and $\mathbf{r}_j=\mathbf{d}_j-\mathrm{round}(\mathbf{d}_j)$, a residual in
-$[-0.5,0.5)$ cycles. A correct fix leaves only noise in $\mathbf{r}_j$,
-whereas a wrong fix displaces $\widehat{\mathbf{B}}$ by a wavelength-scale
-amount that is consistent with the three chosen satellites but not with the
-others. Weighting the residuals by their covariance gives a statistic $T_v$
-that follows $\chi^2_{3(m-3)}$ for a correct fix; it is written out in
-Appendix~\ref{app:details}. Over 4000 trials at 2~mm its exceedance rate at
-a false-alarm rate of 0.001 was 0.0008 to 0.0013 for $m=4$ to 14. Against a
-wrong fix displaced by one integer it rejected 79.4\%, 97.2\% and 99.75\% of
-cases at $m=4$, 5 and 6, and every case at $m\ge8$.
+The procedure uses exactly three satellites, because~\eqref{eq:cand} inverts
+a square $\mathbf{U}$. A receiver normally tracks more. Let $m$ be the number
+of satellites tracked; in the scenario of Section~\ref{sec:iss}, $m=14$. The
+other $m-3$ satellites cannot take part in the search, because their integers
+are unknown. They can, however,
+act as a check on its result.
+
+The check works as follows. Suppose the search has produced a candidate
+$\widehat{\mathbf{B}}$. If the candidate is correct, the single-difference
+phase of any other satellite $j$ can be predicted from it: it is
+$\mathbf{s}_j^{\top}\widehat{\mathbf{B}}/\lambda$ cycles, one value per
+baseline. The receiver has measured the fractional part of that phase,
+$\boldsymbol{\delta\phi}_j$. The difference
+$\mathbf{d}_j=\mathbf{s}_j^{\top}\widehat{\mathbf{B}}/\lambda-\boldsymbol{\delta\phi}_j$
+should then be an integer, since the integer part is the only thing the
+measurement does not supply. The residual
+$\mathbf{r}_j=\mathbf{d}_j-\mathrm{round}(\mathbf{d}_j)$ is the distance of
+$\mathbf{d}_j$ from the nearest integer. It always lies in $[-0.5,0.5)$
+cycles; this interval is fixed by the rounding and does not depend on the
+noise. The noise sets how far from zero the residual falls. For a correct
+candidate the residual is pure noise, about 0.01 cycle at $\sigma_m=2$~mm,
+far from the ends of the interval. A wrong candidate is displaced from the
+true baselines by a wavelength-scale amount. That displacement is consistent
+with the three satellites used in the search, but not with the others, so
+their residuals are large. One residual alone is not a reliable measure, since
+a displacement of more than half a cycle folds back into the interval. The
+test therefore combines the residuals of all $m-3$ satellites, weighted by
+their covariance, into one statistic $T_v$. Its form is given in
+Appendix~\ref{app:details}. For a correct candidate $T_v$ follows
+$\chi^2_{3(m-3)}$.
+
+Two properties of the test were checked by simulation at $\sigma_m=2$~mm.
+First, how often it rejects a correct candidate: over 4000 trials, at a
+nominal rate of 0.001, the observed rate was between 0.0008 and 0.0013 for
+every $m$ from 4 to 14. The test is therefore calibrated. Second, how often it
+catches a wrong candidate displaced by one integer: 79.4\% at $m=4$, 97.2\% at
+$m=5$, 99.75\% at $m=6$, and 100\% at $m\ge8$. Each added satellite brings
+three more degrees of freedom. From eight tracked satellites on, no wrong
+candidate of this kind passes.
 
 \begin{table}[!t]
-\caption{\rev{Effect of the Validation Test, $N=300$ Epochs per Row.
-Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. The ISS
-Rows Use the 14 Satellites Visible in the Scenario of
-Section~\ref{sec:iss}.}}
+\caption{Effect of the Validation Test, $N=300$ Epochs per Row.
+Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. $P_s$ Is
+the Fraction of Epochs With Exactly One Admissible Triple That Is Correct,
+$P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None
+or More Than One (Unresolved); $P_s+P_f+P_u=1$. The ISS Rows Use the 14
+Satellites Visible in the Scenario of Section~\ref{sec:iss}; the Synthetic
+Rows Use Geometries With $\mathrm{DOP}_b<4$.}
 \label{tab:mgt3}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -860,19 +884,29 @@ Section~\ref{sec:iss}.}}
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:mgt3} shows the effect on the decision, on the ISS geometry
-and on synthetic geometries with $\mathrm{DOP}_b<4$. The gain is in
-availability rather than in the correct-fix rate, which was already high. On
-the ISS geometry at 3~mm the fraction of unresolved epochs falls from 19.0\%
-with three satellites to 0.3\% with six, and tracking all 14 changes nothing
-further. The validation test removes wrong candidates that pass the
-acceptance test, so the correct triple is more often the only one left. The
-cost of the candidate search is unchanged, because the additional satellites
-only score candidates that the three-satellite search has already produced.
-The $m=3$ row at 3~mm also contains the only silent wrong fix observed in
-this work, one epoch in 300 that returned a unique but wrong triple; it uses
-a different noise realization from Table~\ref{tab:mc}, is consistent with the
-bound given above, and was removed by the validation test.
+Table~\ref{tab:mgt3} shows what the test changes. Every epoch ends in one
+of three ways. Either exactly one triple is admissible and it is correct
+($P_s$); or exactly one is admissible and it is wrong ($P_f$, a silent
+failure); or none or several are admissible ($P_u$, unresolved). The rows use
+a noise realization different from that of Table~\ref{tab:mc}. This is why
+the ISS row at $m=3$ and $\sigma_m=2$~mm reads 0.997 rather than 1.000.
+
+The test improves availability, not correctness, which was already high. On
+the ISS geometry at $\sigma_m=3$~mm, 19.0\% of epochs are unresolved with
+three satellites. With six, 0.3\% are. Tracking all 14 changes nothing
+further. On the synthetic geometries the unresolved fraction falls from
+15.3\% to 0.3\% at $m=6$, and to zero at $m=8$. The reason is simple: the
+validation test removes wrong candidates that had passed the acceptance test,
+so the correct triple is more often the only one left. The cost of the search
+does not change. The extra satellites only score candidates that the
+three-satellite search has already produced.
+
+The $m=3$ row at $\sigma_m=3$~mm also holds the only silent wrong fix seen in
+this work. In one epoch of 300, a single admissible triple was returned and it
+was wrong, $P_f=0.003$. This is consistent with the 1.2\% bound of
+Section~\ref{sec:mc}. The validation test removed that epoch. The remaining
+satellites thus supply the redundancy that a three-satellite single epoch
+lacks, and they do so without enlarging the search.
 
 \subsection{\rev{Relation to Constrained ILS Methods}}
 \label{sec:mclambda}
@@ -1288,9 +1322,8 @@ cases.
 
 \begin{table}[!t]
 \caption{\rev{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
-$P_s$ Is the Fraction of Trials With Exactly One Admissible Triple That Is
-Correct, $P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$
-With None or More Than One; $P_s+P_f+P_u=1$. Uncalibrated Rows Apply the
+$P_s$, $P_f$ and $P_u$ Are Defined as in Table~\ref{tab:mgt3}.
+Uncalibrated Rows Apply the
 Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
 $2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
 $1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
