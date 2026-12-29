@@ -10,8 +10,18 @@
 % Revision highlighting: \showrevtrue marks revised text in blue.
 \newif\ifshowrev
 \showrevfalse
-\definecolor{revblue}{RGB}{0,70,180}
-\newcommand{\rev}[1]{\ifshowrev{\color{revblue}#1}\else#1\fi}
+\definecolor{revgreen}{RGB}{0,140,60}
+% Revised text. With \showrevtrue: a paragraph-level \rev{...} (vertical
+% mode) is set in a thin green frame; an inline \rev{...} (inside a
+% paragraph, a caption or a list item) is set in green, since a frame cannot
+% break across lines there. The driver must load mdframed when \showrevtrue.
+\newcommand{\rev}[1]{%
+  \ifshowrev
+    \ifhmode{\color{revgreen}#1}\else
+      \begin{mdframed}[linecolor=revgreen,linewidth=0.5pt,innertopmargin=3pt,
+        innerbottommargin=3pt,innerleftmargin=4pt,innerrightmargin=4pt,
+        skipabove=4pt,skipbelow=4pt]#1\end{mdframed}\fi
+  \else#1\fi}
 \hyphenation{LAMBDA}
 % Figure files that differ between layouts (Electrica forbids panel letters).
 \newcommand{\figSky}{figures/sky_geometries.png}

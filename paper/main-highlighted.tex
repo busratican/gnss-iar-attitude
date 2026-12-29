@@ -1,0 +1,60 @@
+%% ============================================================================
+%% IEEEtran driver. All text lives in content/*.tex; this file holds only
+%% what is specific to the IEEE journal layout. Build: latexmk -pdf main.tex
+%% Another layout = another driver file that \inputs the same content.
+%% ============================================================================
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[nocompress]{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[framemethod=TikZ]{mdframed}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+\newtheorem{proposition}{Proposition}
+\newenvironment{proof}{\begin{IEEEproof}}{\end{IEEEproof}}
+\input{macros.tex}\showrevtrue
+
+\begin{document}
+\bstctlcite{IEEEexample:BSTcontrol}
+
+\title{Direct Geometry-Driven Integer Ambiguity Resolution for GNSS-Based
+Attitude Determination Using Unit Baseline and DCM Constraints}
+
+\author{First~Author and Second~Author%
+\thanks{The authors are with the Department of \ldots, University of \ldots,
+City, Country (e-mail: \ldots).}}
+
+\markboth{Electrica}%
+{Author \MakeLowercase{\textit{et al.}}: Direct Geometry-Driven Integer
+Ambiguity Resolution}
+
+\maketitle
+
+\begin{abstract}
+\input{content/abstract.tex}
+\end{abstract}
+
+\begin{IEEEkeywords}
+\input{content/keywords.tex}
+\end{IEEEkeywords}
+
+\input{content/highlights.tex}
+\input{content/01-introduction.tex}
+\input{content/02-method.tex}
+\input{content/03-verification.tex}
+\input{content/04-montecarlo.tex}
+\input{content/05-discussion.tex}
+\input{content/06-conclusion.tex}
+
+\appendices
+\input{content/appendix-a.tex}
+\input{content/appendix-b.tex}
+
+\input{content/backmatter.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}
