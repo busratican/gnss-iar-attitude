@@ -1,0 +1,13 @@
+min-DOP (paper)  DOP=1.770 sig=1 m=3  Ps=0.9965 Pf=0.0000 Pu=0.0035 rmse=2.50 pred=2.50 [2 s]
+min-DOP (paper)  DOP=1.770 sig=1 m=6  Ps=0.9960 Pf=0.0000 Pu=0.0040 rmse=2.50 pred=2.50 [2 s]
+min-DOP (paper)  DOP=1.770 sig=2 m=3  Ps=0.9985 Pf=0.0000 Pu=0.0015 rmse=4.96 pred=5.01 [2 s]
+min-DOP (paper)  DOP=1.770 sig=2 m=6  Ps=0.9975 Pf=0.0000 Pu=0.0025 rmse=4.95 pred=5.01 [3 s]
+min-DOP (paper)  DOP=1.770 sig=3 m=3  Ps=0.8125 Pf=0.0000 Pu=0.1875 rmse=7.39 pred=7.51 [5 s]
+min-DOP (paper)  DOP=1.770 sig=3 m=6  Ps=0.9955 Pf=0.0000 Pu=0.0045 rmse=7.51 pred=7.51 [6 s]
+median-DOP       DOP=3.087 sig=1 m=3  Ps=0.9995 Pf=0.0000 Pu=0.0005 rmse=4.40 pred=4.37 [2 s]
+median-DOP       DOP=3.087 sig=1 m=6  Ps=0.9980 Pf=0.0000 Pu=0.0020 rmse=4.39 pred=4.37 [2 s]
+median-DOP       DOP=3.087 sig=2 m=3  Ps=0.9985 Pf=0.0000 Pu=0.0015 rmse=8.58 pred=8.73 [2 s]
+median-DOP       DOP=3.087 sig=2 m=6  Ps=0.9980 Pf=0.0000 Pu=0.0020 rmse=8.58 pred=8.73 [2 s]
+median-DOP       DOP=3.087 sig=3 m=3  Ps=0.9990 Pf=0.0000 Pu=0.0010 rmse=13.25 pred=13.10 [3 s]
+median-DOP       DOP=3.087 sig=3 m=6  Ps=0.9975 Pf=0.0000 Pu=0.0025 rmse=13.24 pred=13.10 [4 s]
+written: /home/claude/gnss-iar-attitude/code/output/study_median_dop.csv

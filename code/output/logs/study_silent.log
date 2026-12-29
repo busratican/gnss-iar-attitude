@@ -1,0 +1,13 @@
+paper  m=3 sig=1  Ps=0.99835 Pf=0.00000 (0) Pu=0.00165  rmse=2.498  [19 s]
+paper  m=6 sig=1  Ps=0.99665 Pf=0.00000 (0) Pu=0.00335  rmse=2.495  [26 s]
+paper  m=3 sig=2  Ps=0.99845 Pf=0.00000 (0) Pu=0.00155  rmse=4.997  [29 s]
+paper  m=6 sig=2  Ps=0.99760 Pf=0.00000 (0) Pu=0.00240  rmse=4.995  [34 s]
+paper  m=3 sig=3  Ps=0.82035 Pf=0.00030 (6) Pu=0.17935  rmse=7.389  [54 s]
+paper  m=6 sig=3  Ps=0.99830 Pf=0.00000 (0) Pu=0.00170  rmse=7.477  [58 s]
+random m=3 sig=1  Ps=0.99845 Pf=0.00000 (0) Pu=0.00155  rmse=2.506  [24 s]
+random m=6 sig=1  Ps=0.99770 Pf=0.00000 (0) Pu=0.00230  rmse=2.504  [29 s]
+random m=3 sig=2  Ps=0.98170 Pf=0.00000 (0) Pu=0.01830  rmse=5.008  [36 s]
+random m=6 sig=2  Ps=0.99845 Pf=0.00000 (0) Pu=0.00155  rmse=5.003  [42 s]
+random m=3 sig=3  Ps=0.84250 Pf=0.00020 (4) Pu=0.15730  rmse=7.519  [58 s]
+random m=6 sig=3  Ps=0.99770 Pf=0.00000 (0) Pu=0.00230  rmse=7.510  [54 s]
+written: /home/claude/gnss-iar-attitude/code/output/study_silent.csv
