@@ -1,28 +1,32 @@
 %% Content file: template-independent. Include from a driver (main.tex).
 \section*{What Is Already Known on This Topic?}
 \begin{itemize}
-\item Carrier-phase integer ambiguities for GNSS attitude determination are
-  normally resolved by integer least squares. The search starts from a float
-  solution, which requires code observations or more than one epoch.
-\item Geometric constraints are already part of that search. C-LAMBDA uses
-  the known baseline length, and MC-LAMBDA additionally requires the baseline
-  matrix to be orthonormal. Both apply the constraint around a float solution,
-  and so inherit its requirements.
+\item \rev{Carrier-phase integer ambiguities for GNSS attitude determination
+  are usually resolved by integer least squares around a float solution,
+  which needs code observations or several epochs; C-LAMBDA and MC-LAMBDA add
+  the known baseline length and the orthonormality of the baseline matrix to
+  that search.}
+\item \rev{Single-epoch, phase-only methods that search the integers
+  directly, bounded by the known baseline length, also exist: Knight's
+  maximum-likelihood direct search (1994), Duncan's four-antenna algorithm
+  for microsatellites (2013) and the closed-form linear-array method of
+  Ballal and Bleakley (2014). They decide with empirically set thresholds,
+  and when several candidates survive one epoch they wait for the next.}
 \end{itemize}
 
 \section*{What Does This Study Add on This Topic?}
 \begin{itemize}
-\item A single-epoch method that resolves the integers from carrier phase
-  alone, with no float solution and no prior attitude. For a rigid array of
-  known baseline length, each integer is confined to a short interval that is
-  written in closed form, and the resulting finite set is enumerated directly.
-\item A noise-based acceptance rule. Each candidate is reconstructed into
-  three baseline vectors, and a chi-square statistic measures how far they
-  depart from the length and orthogonality a rotation matrix requires. The
-  threshold follows from the assumed measurement noise, so no constant is
-  tuned, and the accuracy of an accepted fix is predicted in closed form.
-\item Integrity under receiver error. An uncalibrated channel bias leaves no
-  candidate acceptable, so the method reports the epoch as unresolved rather
-  than returning a wrong attitude.
+\item \rev{A decision rule for the direct search whose threshold is derived
+  from the measurement noise: a six-degree-of-freedom chi-square statistic
+  on the length and orthogonality of the three baselines, with the candidate
+  interval in closed form and a proof that the pre-filters never discard the
+  correct candidate.}
+\item \rev{A single-epoch substitute for multi-epoch confirmation: the
+  satellites not used in the search validate the result through a second
+  chi-square statistic, which removed every silent wrong fix in 240{,}000
+  simulated epochs, including those caused by receiver channel bias.}
+\item \rev{Measured limits of the method: the regime in which the
+  orthonormality constraint is needed (six or fewer tracked satellites), the
+  geometry screen ($\mathrm{DOP}_b$), the array mounting tolerance (about
+  1~mm and $0.1^\circ$), and silent-failure rates resolved to $10^{-4}$.}
 \end{itemize}
-

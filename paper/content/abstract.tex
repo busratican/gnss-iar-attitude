@@ -1,22 +1,25 @@
 %% Content file: template-independent. Include from a driver (main.tex).
-Global Navigation Satellite System (GNSS) attitude determination requires
-the integer number of carrier wavelengths on each signal path to be resolved
-before carrier-phase precision can be exploited. Conventional methods obtain
-these integers from a least-squares float solution, which needs code
-measurements, several epochs, or an a priori attitude, none of which is
-available when a filter starts without prior information. This paper
-presents a single-epoch method that uses carrier phase alone, for four
-antennas mounted rigidly at a known spacing. The spacing bounds each integer
-to a finite interval, and every candidate in that interval is
-evaluated. Each candidate gives three baseline vectors, kept only if their lengths match the spacing and they are mutually orthogonal, as
-the columns of a rotation matrix require. A chi-square statistic tests this
-condition, with a threshold derived from the measurement noise rather than
-from a tuned constant. On a satellite triple from the International
-Space Station trajectory, the correct integers were recovered in all 300
-trials at 1 and 2~mm phase noise and in 99.0\% at 3~mm. At 3~mm, 80.7\%
-of epochs gave a unique admissible solution; the rest were reported as
-unresolved rather than fixed incorrectly. An uncalibrated channel bias of
-0.01~cycle left no epoch with a unique solution, so the method reported
-failure rather than a wrong integer set. The method is intended as an input
-to a downstream estimator; the results assume white noise and a single
-epoch.
+\rev{Global Navigation Satellite System (GNSS) attitude determination
+requires the integer number of carrier wavelengths on each signal path to be
+resolved before carrier-phase precision can be exploited. Least-squares
+methods obtain these integers around a float solution, which needs code
+measurements, several epochs or an a priori attitude. Direct single-epoch
+searches bounded by the known baseline length avoid all three, but decide
+with empirically set thresholds and defer to later epochs when several
+candidates survive. This paper gives such a search a decision rule derived
+from the measurement noise. For four antennas at a known spacing, each
+integer is confined to a closed-form interval and every candidate in it is
+evaluated. A candidate is kept only if its three baselines have the known
+length and are mutually orthogonal, judged by a six-degree-of-freedom
+chi-square statistic; the pre-filters are proved never to discard the
+correct candidate. The
+satellites not used in the search validate the result in the same epoch
+with a second statistic. On a satellite triple from the
+International Space Station trajectory, the correct integer set was the
+unique admissible candidate in 99.8\% of 20{,}000 epochs at 1 and 2~mm
+phase noise and in 82\% at 3~mm; silent wrong fixes occurred at
+$3\times10^{-4}$ at 3~mm and, under an uncalibrated channel bias, at up to
+13\%. Validation by three further satellites removed every silent failure in
+240{,}000 epochs. The orthonormality constraint is decisive with six or
+fewer tracked satellites; the array must be known to about 1~mm and
+$0.1^\circ$. The results assume white noise and a single epoch.}

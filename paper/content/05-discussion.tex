@@ -18,7 +18,8 @@ Differential ionosphere & yes & $<10^{-6}$~m (A2)\\
 Far-field approximation & no & $2.5\times10^{-5}$~mm (A3)\\
 Array position error, 1 / 10 / 100~km & no & $0.04$ / $0.37$ / $3.7$~mm\\
 Satellite position error, 1 / 100~m & no & $7\times10^{-5}$ / $7\times10^{-3}$~mm\\
-Inter-channel bias & partly & calibrated, Table~\ref{tab:bias}\\
+Inter-channel bias & partly & Table~\ref{tab:bias}; validation required\\
+Array mounting error & no & Table~\ref{tab:mount}; tolerance 1~mm, $0.1^\circ$\\
 \midrule
 Structural multipath & no & $5$--$20$~mm at low elevation, \emph{not modeled} (A4)\\
 Phase noise $\sigma_m$ & no & $\sqrt{2}\,\mathrm{DOP}_b\,\sigma_m$\\
@@ -26,61 +27,82 @@ Phase noise $\sigma_m$ & no & $\sqrt{2}\,\mathrm{DOP}_b\,\sigma_m$\\
 \end{tabular}
 \end{table}
 
-The method evaluates every integer candidate on a bounded grid, keeps those
-whose baselines have the known length, and accepts a triple only if its three
-baselines pass a noise-based orthonormality test. On the ISS geometry it
-resolves the integers in every trial at 1 and 2~mm noise and in 99.0\% of
-trials at 3~mm. Across 60 synthetic geometries it resolves them in every epoch
-whenever $\mathrm{DOP}_b<10$. The test statistic is calibrated: its mean over
-300 trials is 5.66 to 6.04 against the $\chi^2_6$ mean of 6. The following
-paragraphs state what these results do and do not establish.
+\rev{The method evaluates every integer candidate on a bounded grid, keeps
+those whose baselines have the known length, accepts a triple only if its
+three baselines pass a noise-based orthonormality test, and validates the
+result with the satellites the search did not use. On the ISS geometry the
+correct integer set is the unique admissible candidate in 99.8\% of 20{,}000
+epochs at 1 and 2~mm noise and in 82\% at 3~mm; with validation by three
+further satellites the latter rises to 99.8\%. Across 60 synthetic
+geometries the integers are resolved in every epoch whenever
+$\mathrm{DOP}_b<10$. The test statistic is calibrated: its mean at the true
+triple is 5.66 to 6.04 against the $\chi^2_6$ mean of 6. The following
+paragraphs state what these results do and do not establish.}
 
-\textit{Range of validity.} All results are for a single epoch, white Gaussian
-phase noise, and a three-satellite subset. The main tables use one ISS
-geometry; the geometry study uses synthetic geometries that are not derived
-from GPS ephemerides. Performance depends on geometry as strongly as on
-noise: at 2~mm the integers are resolved in every epoch for all 44 geometries
-with $\mathrm{DOP}_b<10$ but for only 11 of the 16 above it, and the
-acceptance test itself is calibrated only where
-$\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$. The method therefore requires a
+\textit{Range of validity.} \rev{All results are for a single epoch, white
+Gaussian phase noise and a three-satellite search. The main tables use one
+ISS geometry and the median-$\mathrm{DOP}_b$ triple of the same scenario;
+the geometry study uses synthetic geometries that are not derived from GPS
+ephemerides. Performance depends on geometry as strongly as on noise, and
+the acceptance test itself is calibrated only where
+$\sqrt{2}\sigma_m\mathrm{DOP}_b/L<0.02$; the method therefore requires a
 $\mathrm{DOP}_b$ screen on the satellite triple, not merely an elevation
-mask. The median baseline error, 2.3~mm at 1~mm noise, is about twice the
-noise level, so the method is not a sub-millimeter baseline solution.
+mask. The method is for the satellite-poor regime: Section~\ref{sec:ablation}
+shows that with eight or more tracked satellites the validation test alone
+resolves the integers and the orthonormality constraint adds nothing, so
+the four-antenna array earns its place with six or fewer satellites. The
+median baseline error, 2.3~mm at 1~mm noise, is about twice the noise level,
+so the method is not a sub-millimeter baseline solution.}
 
-\textit{Integrity.} The guarantee that a wrong fix is flagged rather than
-returned rests entirely on the number of admissible triples. An
-implementation that returns only the best-scoring triple discards that
-information and loses the guarantee. Reporting the count, and treating any
-epoch with more than one admissible triple as unresolved, is part of the
-method and not an implementation detail. With one silent wrong fix observed
-in 600 trials at 3~mm (Sections~\ref{sec:mc} and~\ref{sec:mgt3}), the data
-show the silent-failure rate to be small but do not show it to be zero, and
-a three-satellite single epoch carries no redundancy with which to detect
-one. Section~\ref{sec:mgt3} shows that the remaining tracked satellites
-supply that redundancy at no enumeration cost, rejecting 99.75\% of wrong
-fixes at $m=6$ and removing the one silent failure observed. A wrong fix is
-also far outside the method's own error distribution, by three orders of
-magnitude in the attitude covariance of Appendix~\ref{app:details}, so any
-downstream estimator that gates its residuals rejects such an epoch. The
-method is therefore intended as an input to such an estimator, not as a
-standalone source.
+\textit{Integrity.} \rev{The three-satellite search by itself has no
+integrity guarantee. Its silent-failure rate is $3\times10^{-4}$ at 3~mm
+without bias and up to 13\% under an uncalibrated channel bias of 0.01
+cycle, with wrong fixes of about $140^\circ$. Integrity comes from two
+things that are therefore part of the method and not options. The first is
+the count of admissible triples: an implementation that returns the
+best-scoring triple when several pass discards the only information that
+distinguishes a decision from a guess, and the epoch must be reported as
+unresolved. The second is the validation test with the remaining
+satellites, which removed every silent failure in 240{,}000 trials with
+bias and 120{,}000 without. A wrong fix is also far outside the method's own
+error distribution, by three orders of magnitude in the attitude covariance
+of Appendix~\ref{app:details}, so a downstream estimator that gates its
+residuals rejects such an epoch; the method is intended as an input to such
+an estimator, not as a standalone source. None of this says that the rate
+with validation is zero: 240{,}000 trials bound it at $1.2\times10^{-5}$
+with 95\% confidence, and the $10^{-6}$ level a spacecraft application may
+require needs a rare-event method.}
 
-\textit{Unmodeled errors.} The largest unmodeled term is structural
+\textit{Constants that are chosen.} \rev{The threshold of the acceptance test
+is derived, but the method does contain chosen constants: the grid margin
+$\kappa_g=4$, the level $10^{-6}$ of the pairwise filter, the 1\% band and
+the $10^\circ$ minimum elevation of the triple selection rule, and the
+validity limit 0.02, which was set from the geometry study itself. The
+first two are lossless by construction (Appendix~\ref{app:details}) and
+their values only trade search size against a margin; the last three are
+operating rules whose values were chosen for this scenario and should be
+re-examined for another.}
+
+\textit{Unmodeled errors.} \rev{The largest unmodeled term is structural
 multipath (A4). Table~\ref{tab:budget} places it above the error budget of
 the method, and it is not removed by the zero-baseline calibration, which
-removes only the direction-independent channel bias. Channel biases are
-assumed constant between calibrations; temperature-dependent drift, which can
-be large on an orbiting platform, is not modeled. Only the single-difference
-model is studied; double differencing, which cancels channel bias, is left
-for future work. All of these must be characterized on hardware.
+removes only the direction-independent channel bias. A related assumption is
+that the solver knows $\sigma_m$; a threshold set for 2~mm and applied to
+4~mm noise admits wrong triples, and the validation test is then the only
+protection. The array is assumed to match its nominal geometry to about
+1~mm and $0.1^\circ$ (Section~\ref{sec:mount}); thermal expansion of an
+orbiting structure can exceed this and must be designed out or measured.
+Channel biases are assumed constant between calibrations; temperature
+dependent drift is not modeled. Only the single-difference model is studied;
+double differencing, which cancels channel bias, is left for future work.
+All of these must be characterized on hardware, which this work does not
+have.}
 
-\textit{What is not measured.} No wall-clock timing is reported, so
+\textit{What is not measured.} \rev{No wall-clock timing is reported, so
 real-time suitability on embedded hardware is not established; the candidate
 counts of Section~\ref{sec:timing} bound the work per epoch but say nothing
-about throughput. The comparison with MC-LAMBDA is analytical
-(Proposition~\ref{prop:mc}) and covers the decision rule only; search-space
-size, runtime and success rate relative to MC-LAMBDA and to the
-attitude-prior methods are not measured. All rates are estimated from 300
-trials per case, which resolves nothing below about $10^{-2}$; the $10^{-5}$
-to $10^{-6}$ failure rates that a spacecraft application would require need a
-rare-event method and are left for future work.
+about throughput. The comparison with MC-LAMBDA covers the decision rule
+analytically (Proposition~\ref{prop:mc}) and numerically on the ISS data
+(Section~\ref{sec:mclambda-num}); the attitude-prior methods and Knight's
+and Duncan's searches are not run, so no ranking of methods is claimed.
+Failure rates below $10^{-5}$ are not resolved.}

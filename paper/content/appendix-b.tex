@@ -1,69 +1,90 @@
 %% Content file: template-independent. Include from a driver (main.tex).
 \section{Sensitivity to Receiver Channel Bias}
 \label{app:sens}
+\label{sec:bias}
 
 A fixed offset in each receiver channel acts on the method in a way the
 white-noise model does not capture: it is deterministic, so it does not
-average away within an epoch. To test assumption (A6), a
-per-channel bias was added to the SD observations at $\sigma_m=1$~mm. The bias
-is applied per channel, not per antenna: a common offset on all four channels
-cancels in the single difference and is therefore invisible to the method,
-while a channel-dependent offset does not cancel. The uncalibrated rows use
-the deterministic vector $[1,-2,1.5]\beta$ cycles, so the largest component is
-$2\beta$ and the spread between channels is $3.5\beta$; the calibrated rows
-draw the bias uniformly on $[0,1)$ cycles, remove it, and leave a zero-mean
-Gaussian residual of the stated $1\sigma$. The two are not the same condition
-at the same nominal magnitude, which is why a deterministic $0.01$~cycle bias
-is more damaging than a $1\sigma=0.01$~cycle residual.
-Table~\ref{tab:bias} reports the baseline error for uncalibrated and calibrated
-cases.
+average away within an epoch. To test assumption (A6), a per-channel bias
+was added to the SD observations. The bias is applied per channel, not per
+antenna: a common offset on all four channels cancels in the single
+difference and is therefore invisible to the method, while a
+channel-dependent offset does not cancel. \rev{Three bias cases are used.
+The first is the deterministic vector $\beta[1,-2,1.5]$ cycles with
+$\beta=0.01$, so the largest component is 0.02 cycle (3.8~mm) and the
+spread between channels is 0.035 cycle. The second is a vector of the same
+norm in a random direction, new in every trial. The third is a bias drawn
+uniformly on $[0,1)$ cycles per channel, the case of a receiver that has
+never been calibrated. Each is run at $\sigma_m=1$, 2 and 3~mm with $m=3$
+and with the validation test of Section~\ref{sec:mgt3} on the next three
+satellites ($m=6$), 20{,}000 trials per cell. Table~\ref{tab:bias} gives
+the result. The first version of this paper ran this study at $\sigma_m=1$~mm
+only, with 300 trials, and concluded from the first column that an
+uncalibrated bias leaves no admissible candidate. That conclusion is correct
+at 1~mm and wrong at 2 and 3~mm, as the table shows; the correction was
+prompted by a reviewer.}
 
 \begin{table}[!t]
-\caption{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
-$P_s$, $P_f$ and $P_u$ Are Defined as in Table~\ref{tab:mgt3}.
-Uncalibrated Rows Apply the
-Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
-$2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
-$1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
-Set Is Never Enumerated.}
+\caption{\rev{Effect of an Uncalibrated Channel Bias, $N=20{,}000$ Trials per
+Cell, ISS Geometry. $P_s$, $P_f$, $P_u$ as Defined in Section~\ref{sec:mc}.
+Wrong Fixes Have a Median Attitude Error of $139^\circ$ to $141^\circ$ in
+Every Cell With $P_f>0$.}}
 \label{tab:bias}
 \centering
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{llcrrr|rrr}
 \toprule
-Case & $P_s$ & $P_f$ & $P_u$ & Median & $\bar{T}$\\
- & & & & (mm) & \\
+ & & & \multicolumn{3}{c|}{$m=3$} & \multicolumn{3}{c}{$m=6$, validated}\\
+Bias & $\sigma_m$ & & $P_s$ & $P_f$ & $P_u$ & $P_s$ & $P_f$ & $P_u$\\
 \midrule
-Ideal, no bias & 1.000 & 0.000 & 0.000 & 2.28 & 6.0\\
-Uncal., $\beta=10^{-3}$ & 0.997 & 0.000 & 0.003 & 2.31 & 6.7\\
-Uncal., $\beta=10^{-2}$ & 0.000 & 0.000 & 1.000 & 5.29 & 79.1\\
-Uncal., $\beta=10^{-1}$ & 0.000 & 0.000 & 1.000 & -- & --\\
-Uncal., $\beta\sim\mathcal{U}[0,1)$ & 0.000 & 0.000 & 1.000 & -- & 44.9\\
-Cal., $1\sigma=10^{-2}$ & 0.590 & 0.000 & 0.410 & 3.61 & 23.3\\
-Cal., $1\sigma=10^{-3}$ & 1.000 & 0.000 & 0.000 & 2.31 & 6.2\\
+none & 1~mm & & 0.999 & 0 & 0.001 & 0.998 & 0 & 0.002\\
+ & 2~mm & & 0.999 & 0 & 0.001 & 0.998 & 0 & 0.002\\
+ & 3~mm & & 0.822 & $1\times10^{-4}$ & 0.178 & 0.998 & 0 & 0.003\\
+\midrule
+fixed $0.01[1,-2,1.5]$ & 1~mm & & 0 & 0 & 1.000 & 0 & 0 & 1.000\\
+ & 2~mm & & 0.417 & \textbf{0.052} & 0.532 & 0.400 & 0 & 0.600\\
+ & 3~mm & & 0.334 & \textbf{0.083} & 0.583 & 0.866 & 0 & 0.134\\
+\midrule
+fixed, random direction & 1~mm & & 0.107 & 0 & 0.893 & 0.073 & 0 & 0.927\\
+ & 2~mm & & 0.792 & \textbf{0.006} & 0.202 & 0.770 & 0 & 0.231\\
+ & 3~mm & & 0.710 & \textbf{0.018} & 0.272 & 0.954 & 0 & 0.046\\
+\midrule
+uniform $[0,1)$ & 1~mm & & 0 & $2\times10^{-4}$ & 1.000 & 0 & 0 & 1.000\\
+ & 2~mm & & 0.000 & \textbf{0.012} & 0.987 & 0.000 & 0 & 1.000\\
+ & 3~mm & & 0.001 & \textbf{0.127} & 0.873 & 0.001 & 0 & 0.999\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The decisive column is $P_f$, the rate of silent wrong fixes. It is
-zero in every row, including the two largest uncalibrated biases. There the
-offset moves the true integer set far from the orthonormality condition
-(mean $\bar{T}$ of 44.9 for the uniform bias), and in no trial did a single
-admissible triple remain, so no integer set was returned; the epochs are
-reported as unresolved. With 0 silent failures in 300 trials per row the upper 95\%
-confidence bound on $P_f$ is 1.2\%.
+\rev{With three satellites the bias is damaging in a way that depends on the
+noise. At 1~mm the bias moves the true integer set outside the tolerance of
+the length filter and no triple is admissible: availability drops to zero,
+which is a loss of service and not of integrity. At 2 and 3~mm the wider
+tolerance admits the true triple again, but it also admits wrong triples
+that the bias has moved into the region, and in 5\% to 8\% of epochs
+(fixed bias) or 1\% to 13\% (uniform bias) a single wrong triple is
+returned with an attitude error of about $140^\circ$. These are silent
+failures. The three-satellite search therefore has no integrity under an
+uncalibrated bias of 0.01 cycle, and the statement to that effect in the
+first version of this paper is withdrawn.}
 
-The informative result is not the error growth but the uniqueness column.
-A deterministic bias at $\beta=0.01$~cycle (largest component 0.02 cycle, about
-3.8~mm) drives the mean statistic of the selected triple to 79.1, three and a
-half times the threshold of 22.46, and leaves no trial with a single admissible
-triple, so $P_u=1$: no epoch returns an attitude at all. Availability drops to
-zero, which is a loss of service and not a loss of integrity. The same holds for the
-$1\sigma=0.01$~cycle calibrated residual, where 41\% of trials are
-non-unique. The method does not tolerate an uncalibrated inter-channel bias at
-this level; it declines to fix. This guarantee holds only if the implementation
-reports the number of admissible triples and does not simply return the best
-one, which is stated as a requirement in Section~\ref{sec:disc}. Calibration
-to a $1\sigma=0.001$~cycle residual restores the bias-free performance. The
-zero-baseline test is therefore proposed as a required step, and it has not yet
-been performed on hardware.
+\rev{With the validation test the silent failures disappear: $P_f=0$ in all
+twelve validated cells, that is, in 240{,}000 trials. The bias does not
+cancel in the residuals of the validating satellites, so a wrong triple that
+the bias has made consistent with the three search satellites is
+inconsistent with the other three. The test also recovers part of the
+availability (from 33\% to 87\% for the fixed bias at 3~mm), because it
+removes wrong competitors of the true triple. What it cannot recover is the
+1~mm case, where the true triple itself is filtered out before any test is
+applied.}
+
+\rev{Two conclusions follow. First, the validation test is a required part
+of the method, not an option: integrity against receiver bias comes from
+the redundancy of the remaining satellites and from nothing else in the
+single epoch. Second, calibration of the inter-channel bias by a
+zero-baseline test remains necessary for availability, since even a
+validated solver returns nothing at 1~mm under a 0.01-cycle bias. The first
+version of this paper found, in 300 trials at 1~mm, that a residual of 0.001
+cycle after calibration restores the bias-free rates and that a residual of
+0.01 cycle leaves 41\% of epochs unresolved; that result is retained as
+indicative. The zero-baseline test has not yet been performed on hardware.}

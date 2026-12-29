@@ -1,3 +1,25 @@
+\begin{table}[!t]
+\caption{\rev{Single-Epoch, Phase-Only Methods Bounded by the Baseline
+Length: What Each Uses and How It Decides}}
+\label{tab:prior}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{2.0cm}p{2.0cm}p{2.0cm}p{2.1cm}}
+\toprule
+ & Knight 1994~\cite{knight1994mle} & Duncan 2013~\cite{duncan2013gps} & This paper\\
+\midrule
+Array & 3 antennas, 2 baselines & 4 antennas, 3 baselines & 4 antennas, 3 baselines\\
+Integer range & length and roll/pitch limits & length, per epoch & length only, closed form~\eqref{eq:cand}\\
+Constraints & length, included angle, as measurements & length test, pairwise dot products, residual test & length filter, pairwise filter, joint 6-dof statistic~\eqref{eq:chi}\\
+Threshold & empirical ($W>22$) & chi-square, 0.001 & chi-square, $\alpha=0.001$, covariance analytic\\
+Several survivors & no solution if second within 7 & deferred to later epochs & unresolved; validated by remaining satellites in the same epoch\\
+Reported integrity & -- & success rates & silent-failure rate to $10^{-4}$, with and without bias\\
+\bottomrule
+\end{tabular}
+\end{table}
+\efloatseparator
+ 
 \begin{table*}[!t]
 \caption{The Noise-Free Single-Epoch Scenario: Selected Satellites, LOS
 Unit Vectors (Rows of $\mathbf{U}$), Single Differences
@@ -63,6 +85,35 @@ $\sigma_m$ (mm) & P95 err.\ (mm) & P95 att.\ (deg) & Mean cand.\ $[b_1\ b_2\ b_3
 \efloatseparator
  
 \begin{table}[!t]
+\caption{\rev{Silent-Failure Rate Without Channel Bias, $N=20{,}000$ Trials
+per Cell, ISS Geometry. $P_s$, $P_f$, $P_u$ as Defined in
+Section~\ref{sec:mc}; $n_f$ Is the Number of Silent Failures.}}
+\label{tab:silent}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcrrrr}
+\toprule
+Attitude & $m$ & $\sigma_m$ (mm) & $P_s$ & $P_f$ & $n_f$ & $P_u$\\
+\midrule
+Section~\ref{sec:iss} & 3 & 1 & 0.9984 & 0 & 0 & 0.0016\\
+ & 3 & 2 & 0.9985 & 0 & 0 & 0.0015\\
+ & 3 & 3 & 0.8204 & $3\times10^{-4}$ & 6 & 0.1794\\
+ & 6 & 1 & 0.9967 & 0 & 0 & 0.0033\\
+ & 6 & 2 & 0.9976 & 0 & 0 & 0.0024\\
+ & 6 & 3 & 0.9983 & 0 & 0 & 0.0017\\
+\midrule
+Random & 3 & 1 & 0.9985 & 0 & 0 & 0.0015\\
+ & 3 & 2 & 0.9817 & 0 & 0 & 0.0183\\
+ & 3 & 3 & 0.8425 & $2\times10^{-4}$ & 4 & 0.1573\\
+ & 6 & 1 & 0.9977 & 0 & 0 & 0.0023\\
+ & 6 & 2 & 0.9985 & 0 & 0 & 0.0015\\
+ & 6 & 3 & 0.9977 & 0 & 0 & 0.0023\\
+\bottomrule
+\end{tabular}
+\end{table}
+\efloatseparator
+ 
+\begin{table}[!t]
 \caption{Synthetic Geometry Study at $\sigma_m=2$~mm, Grouped by
 $\mathrm{DOP}_b$ (60 Geometries, 100 Epochs Each). The Last Column Is the
 Closed-Form RMS Prediction at the Band's Median $\mathrm{DOP}_b$.}
@@ -86,13 +137,11 @@ $>10$ & 16 & 17.32 & 11/16 & 0.06 & 39.3 & 49.0\\
 \efloatseparator
  
 \begin{table}[!t]
-\caption{Effect of the Validation Test, $N=300$ Epochs per Row.
-Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. $P_s$ Is
-the Fraction of Epochs With Exactly One Admissible Triple That Is Correct,
-$P_f$ With Exactly One That Is Wrong (a Silent Failure), and $P_u$ With None
-or More Than One (Unresolved); $P_s+P_f+P_u=1$. The ISS Rows Use the 14
-Satellites Visible in the Scenario of Section~\ref{sec:iss}; the Synthetic
-Rows Use Geometries With $\mathrm{DOP}_b<4$.}
+\caption{\rev{Effect of the Validation Test, $N=2{,}000$ Trials per Cell.
+Enumeration Always Uses Three Satellites; $m$ Is the Number Tracked. The ISS
+Rows Use the Satellites Visible in the Scenario of Section~\ref{sec:iss}; the
+Synthetic Rows Draw a New Geometry With $\mathrm{DOP}_b<4$ and a New Attitude
+in Every Trial.}}
 \label{tab:mgt3}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -103,13 +152,70 @@ Rows Use Geometries With $\mathrm{DOP}_b<4$.}
 Geometry & $m$ & $P_s$ & $P_f$ & $P_u$ &
 $P_s$ & $P_f$ & $P_u$\\
 \midrule
-ISS & 3 & 0.997 & 0.000 & 0.003 & 0.807 & 0.003 & 0.190\\
-ISS & 6 & 0.997 & 0.000 & 0.003 & 0.997 & 0.000 & 0.003\\
-ISS & 14 & 0.997 & 0.000 & 0.003 & 0.997 & 0.000 & 0.003\\
+ISS & 3 & 1.000 & 0 & 0.000 & 0.835 & 0 & 0.165\\
+ISS & 5 & 1.000 & 0 & 0.000 & 0.997 & 0 & 0.004\\
+ISS & 6 & 1.000 & 0 & 0.000 & 0.996 & 0 & 0.005\\
+ISS & 8 & 1.000 & 0 & 0.000 & 0.996 & 0 & 0.004\\
+ISS & 14 & 1.000 & 0 & 0.001 & 0.996 & 0 & 0.004\\
 \midrule
-Synthetic & 3 & 0.985 & 0.000 & 0.015 & 0.847 & 0.000 & 0.153\\
-Synthetic & 6 & 0.998 & 0.000 & 0.003 & 0.997 & 0.000 & 0.003\\
-Synthetic & 8 & 1.000 & 0.000 & 0.000 & 1.000 & 0.000 & 0.000\\
+Synthetic & 3 & 0.980 & 0 & 0.020 & 0.840 & 0 & 0.161\\
+Synthetic & 5 & 0.998 & 0 & 0.002 & 0.998 & 0 & 0.002\\
+Synthetic & 6 & 0.999 & 0 & 0.001 & 0.997 & 0 & 0.004\\
+Synthetic & 8 & 0.997 & 0 & 0.003 & 1.000 & 0 & 0.001\\
+Synthetic & 14 & 0.998 & 0 & 0.003 & 0.998 & 0 & 0.002\\
+\bottomrule
+\end{tabular}
+\end{table}
+\efloatseparator
+ 
+\begin{table}[!t]
+\caption{\rev{Contribution of the Orthonormality Test (O) and of the
+Validation Test (V) on Top of the Length Filter (L): Correct-Fix Rate $P_s$,
+ISS Scenario, $N=3{,}000$ Trials per Cell. $P_f=0$ in Every Cell Except L+O at
+3~mm ($7\times10^{-4}$) and L+V at $m=6$, 3~mm ($3\times10^{-4}$).}}
+\label{tab:ablation}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrrrrrrr}
+\toprule
+ & & \multicolumn{3}{c}{$\sigma_m=2$~mm} & & \multicolumn{3}{c}{$\sigma_m=3$~mm}\\
+\cmidrule(lr){3-5}\cmidrule(lr){7-9}
+$m$ & L & L+O & L+V & L+O+V & L & L+O & L+V & L+O+V\\
+\midrule
+3  & 0 & 1.000 & 0     & 1.000 & 0 & 0.830 & 0     & 0.830\\
+4  & 0 & 1.000 & 0     & 0.998 & 0 & 0.830 & 0     & 0.997\\
+5  & 0 & 1.000 & 0.003 & 0.999 & 0 & 0.830 & 0     & 0.998\\
+6  & 0 & 1.000 & 0.999 & 0.999 & 0 & 0.830 & 0.396 & 0.998\\
+8  & 0 & 1.000 & 0.999 & 0.999 & 0 & 0.830 & 0.990 & 0.998\\
+10 & 0 & 1.000 & 1.000 & 0.999 & 0 & 0.830 & 0.998 & 0.998\\
+14 & 0 & 1.000 & 0.999 & 0.998 & 0 & 0.830 & 0.998 & 0.997\\
+\bottomrule
+\end{tabular}
+\end{table}
+\efloatseparator
+ 
+\begin{table}[!t]
+\caption{\rev{Correct-Fix Rate $P_s$ With an Unmodeled Mounting Error, ISS
+Geometry, $m=3$, $N=3{,}000$ Trials per Cell. The Validation Test ($m=6$)
+Leaves $P_s$ Unchanged to Within $\pm0.002$ in Every Cell and Removes Every
+Silent Failure.}}
+\label{tab:mount}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{3}{c}{$P_s$} & \multicolumn{3}{c}{$P_f$ ($m=3$)}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Mounting error & 1~mm & 2~mm & 3~mm & 1~mm & 2~mm & 3~mm\\
+\midrule
+none & 0.999 & 0.999 & 0.826 & 0 & 0 & $7\times10^{-4}$\\
+length 1~mm & 0.991 & 0.997 & 0.799 & 0 & 0 & $1\times10^{-3}$\\
+length 2~mm & 0.861 & 0.987 & 0.775 & 0 & 0 & $1\times10^{-3}$\\
+length 3~mm & 0.395 & 0.957 & 0.750 & 0 & 0 & $3\times10^{-3}$\\
+length 5~mm & 0.001 & 0.662 & 0.697 & 0 & 0 & $1.2\times10^{-2}$\\
+non-orth.\ $0.1^\circ$ & 0.998 & 0.998 & 0.841 & 0 & 0 & $7\times10^{-4}$\\
+non-orth.\ $0.25^\circ$ & 0.920 & 0.993 & 0.827 & 0 & 0 & $1\times10^{-3}$\\
+non-orth.\ $0.5^\circ$ & 0.168 & 0.923 & 0.704 & 0 & $3\times10^{-4}$ & $4\times10^{-3}$\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -131,7 +237,8 @@ Differential ionosphere & yes & $<10^{-6}$~m (A2)\\
 Far-field approximation & no & $2.5\times10^{-5}$~mm (A3)\\
 Array position error, 1 / 10 / 100~km & no & $0.04$ / $0.37$ / $3.7$~mm\\
 Satellite position error, 1 / 100~m & no & $7\times10^{-5}$ / $7\times10^{-3}$~mm\\
-Inter-channel bias & partly & calibrated, Table~\ref{tab:bias}\\
+Inter-channel bias & partly & Table~\ref{tab:bias}; validation required\\
+Array mounting error & no & Table~\ref{tab:mount}; tolerance 1~mm, $0.1^\circ$\\
 \midrule
 Structural multipath & no & $5$--$20$~mm at low elevation, \emph{not modeled} (A4)\\
 Phase noise $\sigma_m$ & no & $\sqrt{2}\,\mathrm{DOP}_b\,\sigma_m$\\
@@ -141,28 +248,33 @@ Phase noise $\sigma_m$ & no & $\sqrt{2}\,\mathrm{DOP}_b\,\sigma_m$\\
 \efloatseparator
  
 \begin{table}[!t]
-\caption{Effect of Channel Bias ($\sigma_m=1$~mm, $N=300$).
-$P_s$, $P_f$ and $P_u$ Are Defined as in Table~\ref{tab:mgt3}.
-Uncalibrated Rows Apply the
-Deterministic Vector $[1,-2,1.5]\beta$ Cycles, So the Largest Component Is
-$2\beta$; Calibrated Rows Leave a Zero-Mean Gaussian Residual of the Stated
-$1\sigma$. A Dash Marks a Quantity That Is Undefined Because the True Integer
-Set Is Never Enumerated.}
+\caption{\rev{Effect of an Uncalibrated Channel Bias, $N=20{,}000$ Trials per
+Cell, ISS Geometry. $P_s$, $P_f$, $P_u$ as Defined in Section~\ref{sec:mc}.
+Wrong Fixes Have a Median Attitude Error of $139^\circ$ to $141^\circ$ in
+Every Cell With $P_f>0$.}}
 \label{tab:bias}
 \centering
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{lrrrrr}
+\begin{tabular}{llcrrr|rrr}
 \toprule
-Case & $P_s$ & $P_f$ & $P_u$ & Median & $\bar{T}$\\
- & & & & (mm) & \\
+ & & & \multicolumn{3}{c|}{$m=3$} & \multicolumn{3}{c}{$m=6$, validated}\\
+Bias & $\sigma_m$ & & $P_s$ & $P_f$ & $P_u$ & $P_s$ & $P_f$ & $P_u$\\
 \midrule
-Ideal, no bias & 1.000 & 0.000 & 0.000 & 2.28 & 6.0\\
-Uncal., $\beta=10^{-3}$ & 0.997 & 0.000 & 0.003 & 2.31 & 6.7\\
-Uncal., $\beta=10^{-2}$ & 0.000 & 0.000 & 1.000 & 5.29 & 79.1\\
-Uncal., $\beta=10^{-1}$ & 0.000 & 0.000 & 1.000 & -- & --\\
-Uncal., $\beta\sim\mathcal{U}[0,1)$ & 0.000 & 0.000 & 1.000 & -- & 44.9\\
-Cal., $1\sigma=10^{-2}$ & 0.590 & 0.000 & 0.410 & 3.61 & 23.3\\
-Cal., $1\sigma=10^{-3}$ & 1.000 & 0.000 & 0.000 & 2.31 & 6.2\\
+none & 1~mm & & 0.999 & 0 & 0.001 & 0.998 & 0 & 0.002\\
+ & 2~mm & & 0.999 & 0 & 0.001 & 0.998 & 0 & 0.002\\
+ & 3~mm & & 0.822 & $1\times10^{-4}$ & 0.178 & 0.998 & 0 & 0.003\\
+\midrule
+fixed $0.01[1,-2,1.5]$ & 1~mm & & 0 & 0 & 1.000 & 0 & 0 & 1.000\\
+ & 2~mm & & 0.417 & \textbf{0.052} & 0.532 & 0.400 & 0 & 0.600\\
+ & 3~mm & & 0.334 & \textbf{0.083} & 0.583 & 0.866 & 0 & 0.134\\
+\midrule
+fixed, random direction & 1~mm & & 0.107 & 0 & 0.893 & 0.073 & 0 & 0.927\\
+ & 2~mm & & 0.792 & \textbf{0.006} & 0.202 & 0.770 & 0 & 0.231\\
+ & 3~mm & & 0.710 & \textbf{0.018} & 0.272 & 0.954 & 0 & 0.046\\
+\midrule
+uniform $[0,1)$ & 1~mm & & 0 & $2\times10^{-4}$ & 1.000 & 0 & 0 & 1.000\\
+ & 2~mm & & 0.000 & \textbf{0.012} & 0.987 & 0.000 & 0 & 1.000\\
+ & 3~mm & & 0.001 & \textbf{0.127} & 0.873 & 0.001 & 0 & 0.999\\
 \bottomrule
 \end{tabular}
 \end{table}

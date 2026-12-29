@@ -2,44 +2,51 @@
 \section{Conclusion}
 \label{sec:concl}
 
-A single-epoch integer ambiguity resolution method for a rigid
-four-antenna GNSS array was formulated and evaluated. The method uses carrier
-phase only and requires neither a float solution nor an a priori attitude:
-candidate integers are enumerated on a bounded grid, screened by the known
-baseline length, and accepted only if the reconstructed baselines form an
-orthonormal rotation matrix, which is tested by a chi-square statistic whose
-threshold follows from the assumed phase noise. Two properties of the
-construction were proved: the pairwise pre-filter is lossless with respect to
-the joint test, and the statistic is the first-order approximation of the
-MC-LAMBDA constraint term.
+\rev{A single-epoch integer ambiguity resolution method for a rigid
+four-antenna GNSS array was formulated and evaluated. The method uses
+carrier phase only and requires neither a float solution nor an a priori
+attitude. Direct searches of this kind, bounded by the known baseline
+length, go back to Knight's maximum-likelihood search and Duncan's
+microsatellite algorithm; what this paper adds is the decision rule. The
+candidate interval is written in closed form from the baseline length
+alone; the three baselines are judged together by a chi-square statistic
+whose threshold follows from the phase noise; the pre-filters are proved
+lossless; an epoch is resolved only when exactly one candidate is
+admissible; and the satellites not used in the search validate the result
+in the same epoch, in place of waiting for the next one.}
 
-For the minimum-$\mathrm{DOP}_b$ satellite triple taken from the
-International Space Station trajectory, the correct integer set was recovered
-in all of 300 trials at 1~mm and 2~mm phase noise and in 99.0\% at 3~mm. The
-baseline error conditional on a correct fix agreed with the closed-form
-prediction $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% at every noise
-level. That agreement checks the implementation rather than the noise model,
-since for a correct fix the baseline error is an exact linear image of the
-simulated phase noise; validating the noise model itself requires hardware
-data. An uncalibrated inter-channel bias of 0.01~cycle left no trial with a
-unique admissible triple, so the method declined to fix rather than returning
-a wrong integer set, provided the implementation reports the number of
-admissible triples. Accuracy is governed by geometry as strongly as by noise,
-and the geometry used here was selected in post-processing and is a favorable
-case.
+\rev{For the minimum-$\mathrm{DOP}_b$ triple of the International Space
+Station scenario, the correct integer set was the unique admissible
+candidate in 99.8\% of 20{,}000 epochs at 1 and 2~mm phase noise and in 82\%
+at 3~mm; with validation by three further satellites, in 99.8\% at every
+level. The baseline error conditional on a correct fix agreed with the
+closed-form prediction $\sqrt{2}\,\sigma_m\,\mathrm{DOP}_b$ to within 2\% on
+this triple and on the median-$\mathrm{DOP}_b$ triple of the same scenario.
+That agreement checks the implementation rather than the noise model;
+validating the noise model requires hardware data.}
 
-The results are limited to a single epoch, white Gaussian noise, and a
-three-satellite subset, and the largest unmodeled error term, structural
-multipath, is above the error budget of the method. The method is therefore
-presented as an input to a downstream estimator that gates its residuals,
-not as a standalone source, and hardware characterization remains
-necessary.
+\rev{The study also measured where the method fails. The three-satellite
+search alone returns a wrong integer set, silently, at $3\times10^{-4}$ at
+3~mm and at up to 13\% under an uncalibrated channel bias of 0.01 cycle;
+the validation test removed every such failure in 240{,}000 trials, and is
+therefore part of the method. The orthonormality constraint of the array is
+decisive with six or fewer tracked satellites and redundant with eight or
+more, so the method is aimed at the satellite-poor case. An unmodeled
+mounting error of 3~mm in length or $0.5^\circ$ in orthogonality ends the
+ability to resolve the integers at 1~mm noise; the array must be known to
+about 1~mm and $0.1^\circ$, or its measured geometry supplied to the solver.
+Accuracy is governed by geometry as strongly as by noise, and the scenario
+was selected in post-processing. The results assume white Gaussian noise
+and a single epoch, and the largest unmodeled error, structural multipath,
+is above the error budget of the method. The method is presented as an input
+to a downstream estimator that gates its residuals, not as a standalone
+source, and hardware characterization remains necessary.}
 
 Future work includes a double-difference formulation, a multi-epoch
-extension, and a comparison of search-space size and runtime with C-LAMBDA
-and MC-LAMBDA~\cite{teunissen2010compass,giorgi2012instantaneous},
-which requires a float solution and therefore code observations or multiple
-epochs. All results here are for the GPS L1 wavelength. A study of the
+extension, a calibrated array matrix in place of the nominal one, and a
+runtime comparison with C-LAMBDA and
+MC-LAMBDA~\cite{teunissen2010compass,giorgi2012instantaneous} on embedded
+hardware. All results here are for the GPS L1 wavelength. A study of the
 method at other carrier wavelengths is planned, both for the other GPS
 signals, L2 ($\lambda_2\approx0.244$~m, $L/\lambda_2\approx4.09$) and L5
 ($\lambda_5\approx0.255$~m, $L/\lambda_5\approx3.92$), and for the signals of
