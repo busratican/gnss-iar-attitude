@@ -37,7 +37,7 @@ def epoch_no_orth(y_all, sig_m, m, use_val):
     unless the validation statistic rejects them."""
     cfg = ic.Config(use_pair=False, use_det=False, use_orth=False, use_val=False)
     y3 = y_all[sel]; U3 = scn.U[sel]
-    r = ic.solve_epoch(y3, U3, sig_m, cfg, G, bound)       # returns candidates; no triple loop needed
+    r = ic.solve_epoch(y3, U3, sig_m, cfg, G, bound, candidates_only=True)
     cand = r["cand"]
     n = [c[1].shape[1] for c in cand]
     if min(n) == 0:
@@ -58,11 +58,12 @@ def epoch_no_orth(y_all, sig_m, m, use_val):
     for k in range(3):
         d = (S_ex @ cand[k][1]) / ic.LAM - dphi_ex[:, [k]]       # (m-3) x n_k
         R.append((d - np.round(d)).T)
-    Q = [[R[k] @ Minv @ R[l].T for l in range(3)] for k in range(3)]   # n_k x n_l
-    Tv = (XI_INV[0, 0] * Q[0][0][:, None, None] + XI_INV[1, 1] * Q[1][1][None, :, None]
-          + XI_INV[2, 2] * Q[2][2][None, None, :]
-          + 2 * XI_INV[0, 1] * Q[0][1][:, :, None] + 2 * XI_INV[0, 2] * Q[0][2][:, None, :]
-          + 2 * XI_INV[1, 2] * Q[1][2][None, :, :]) / sig_phi**2
+    Qd = [np.einsum("ij,jk,ik->i", R[k], Minv, R[k]) for k in range(3)]     # diagonal terms, n_k
+    Q01, Q02, Q12 = R[0] @ Minv @ R[1].T, R[0] @ Minv @ R[2].T, R[1] @ Minv @ R[2].T
+    Tv = (XI_INV[0, 0] * Qd[0][:, None, None] + XI_INV[1, 1] * Qd[1][None, :, None]
+          + XI_INV[2, 2] * Qd[2][None, None, :]
+          + 2 * XI_INV[0, 1] * Q01[:, :, None] + 2 * XI_INV[0, 2] * Q02[:, None, :]
+          + 2 * XI_INV[1, 2] * Q12[None, :, :]) / sig_phi**2
     thr = stats.chi2.ppf(0.999, 3 * (m - 3))
     adm = np.argwhere(Tv < thr)
     if len(adm) != 1:

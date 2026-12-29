@@ -59,7 +59,7 @@ def orth_stat(B, L):
     return g, J
 
 
-def solve_epoch(y, U, sm, cfg, G=None, bound=None, S_ex=None, dphi_ex=None):
+def solve_epoch(y, U, sm, cfg, G=None, bound=None, S_ex=None, dphi_ex=None, candidates_only=False):
     """One epoch. y: 3x3 observed SD (rows satellites, cols baselines), cycles.
     U: 3x3 LOS rows of the three search satellites. sm: per-antenna noise [m]
     assumed by the solver. S_ex, dphi_ex: LOS rows and measured fractional SD
@@ -90,7 +90,7 @@ def solve_epoch(y, U, sm, cfg, G=None, bound=None, S_ex=None, dphi_ex=None):
         out["grid_count"].append(int(feas.sum())); out["len_count"].append(int(keep.sum()))
         out["cand"].append((Nk[:, keep], Bc[:, keep]))
     out["frac"] = y - np.floor(y)
-    if any(c[1].shape[1] == 0 for c in out["cand"]):
+    if candidates_only or any(c[1].shape[1] == 0 for c in out["cand"]):
         out.update(adm=[], best=None, n_pass=0, n_tr=0); return out
     B1, B2, B3 = (c[1] for c in out["cand"])
     n1, n2, n3 = B1.shape[1], B2.shape[1], B3.shape[1]
