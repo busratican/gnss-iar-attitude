@@ -54,7 +54,7 @@ cfg.lambda        = 299792458/1575.42e6;  % GPS L1 wavelength [m]
 cfg.sigma_list_mm = [0 1 2 3];                          % phase noise levels to sweep [mm]
 cfg.sigma_bias_mm = 1;                                  % noise level for the bias study [mm]
 cfg.N_mc          = 300;                                % epochs per case
-cfg.k_pre         = [];                                 % asagida sqrt(cfg.thr) olarak set edilir
+cfg.k_pre         = [];                                 % set to sqrt(cfg.thr) below
 cfg.k_bound       = 4;                                  % integer-grid bound margin [SD-noise sigma]
 cfg.alpha         = 0.001;                              % significance level of the chi-square test
 cfg.dof           = 6;                                  % 3 norm + 3 orthogonality conditions
@@ -68,7 +68,7 @@ cfg.pairs         = [1 1; 1 2; 1 3; 2 2; 2 3; 3 3];     % indices of vech(.) ent
 % of true candidates per epoch).
 cfg.k_pre         = sqrt(cfg.thr);                      % = 4.7389, kayipsiz
 cfg.seed          = 1;                                  % reset per case (reproducible)
-cfg.dataDir       = '';                                 % asagida doldurulur
+cfg.dataDir       = '';                                 % filled in below
 
 % Channel bias cases (bias in cycles, one value per baseline)
 none_case = mkcase('ideal (no bias)',           'none',    zeros(3,1), false, 0);

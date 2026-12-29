@@ -35,11 +35,11 @@ ax.plot(x, np.sqrt(2)*SIG*x, "-", color="#444444", lw=1.2, zorder=1)
 handles = []
 for m, mk, lab in [(0, "o", "0$^\\circ$ mask"), (10, "^", "10$^\\circ$ mask")]:
     R = rows[m]; d, c, e = R[:, 0], R[:, 1], R[:, 3]
-    ok = c >= 1.0                       # filled marker: 100 of 100 epochs correct
+    ok = c >= 1.0 - 1e-9                       # filled marker: 100 of 100 epochs correct
     handles.append(ax.plot(d[ok], e[ok], mk, ms=4.5, color="#1F6FB4",
                            mec="#13456F", mew=0.5, ls="none", label=lab, zorder=3)[0])
 for m, mk in [(0, "o"), (10, "^")]:
-    R = rows[m]; bad = R[:, 1] < 0.99   # open marker: correct rate < 0.99
+    R = rows[m]; bad = R[:, 1] < 1.0 - 1e-9   # open marker: any wrong fix among the 100 epochs
     hb = ax.plot(R[bad, 0], R[bad, 3], mk, ms=4.5, mfc="none", color="#C8461E",
                  mew=1.0, ls="none", zorder=4, label="not correct in every epoch")[0]
 handles.append(hb)

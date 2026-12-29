@@ -41,7 +41,8 @@ Code Availability).
 
 \begin{table}[!t]
 \caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
-$\alpha=0.001$). RMSE Is Conditional on a Correct Fix (300, 300, 300 and
+$\alpha=0.001$). $\bar{T}$ Is the Mean of the Acceptance Statistic at the
+True Triple. RMSE Is Conditional on a Correct Fix (300, 300, 300 and
 297 Trials) and Is Compared With the Closed-Form Prediction of
 Section~\ref{sec:noise}.}
 \label{tab:mc}
@@ -85,9 +86,10 @@ candidate list. The candidate grid therefore never excludes the answer; the
 three failures at 3~mm come from the decision, not from the search.
 
 At $\sigma_m=1$ and 2~mm every trial ends with exactly one admissible triple.
-At $\sigma_m=3$~mm, two or more triples pass the acceptance test in 58 of the
-300 trials (19.3\%), so only 242 trials (80.7\%) end with a unique triple, and
-the other 58 are reported as unresolved. This is the intended behavior: when
+At $\sigma_m=3$~mm, 58 of the 300 trials (19.3\%) do not end with a unique
+triple: in 57 of them two or more triples pass the acceptance test, and in one
+no triple passes, the true triple itself having $T=24.0$. Only 242 trials
+(80.7\%) end with a unique triple; the other 58 are reported as unresolved. This is the intended behavior: when
 the noise is large enough that a wrong triple can imitate the true one, the
 method declines to answer rather than guessing. The three wrong selections at
 3~mm confirm this: in none of them was the wrong triple the only admissible
@@ -95,8 +97,8 @@ one, so no wrong integer set was returned as an answer. Zero such silent
 failures in 300 trials bounds their rate at 1.2\% with 95\% confidence; the
 data show the rate to be small, not zero.
 
-The fourth column gives the mean of the acceptance statistic $T$ over the
-selected triples: 5.96, 5.66 and 6.04 at $\sigma_m=1$, 2 and 3~mm. The
+The fourth column gives the mean of the acceptance statistic $T$ evaluated
+at the true triple: 5.96, 5.66 and 6.04 at $\sigma_m=1$, 2 and 3~mm. The
 theoretical mean of a $\chi^2_6$ variable is 6, so the statistic follows the
 distribution assumed in deriving the threshold; the threshold of 22.46 is
 therefore a calibrated quantity and not a tuned one.
@@ -104,8 +106,8 @@ therefore a calibrated quantity and not a tuned one.
 The accuracy columns are conditional on a correct fix. The distinction matters
 because a wrong fix is not a small error: the length filter obliges a wrong
 candidate to have length $L$ as well, so it returns a baseline of the right
-length pointing the wrong way, with an error of up to $2L=1.56$~m. The three
-wrong fixes at $\sigma_m=3$~mm carry errors of about that size, and averaging
+length pointing the wrong way, with an error of up to $2L=2$~m. The three
+wrong fixes at $\sigma_m=3$~mm carry errors of about 1.56~m, and averaging
 them with the correct fixes would describe neither. Conditional on a correct
 fix, the observed RMS baseline error is 2.456, 4.976 and 7.434~mm at
 $\sigma_m=1$, 2 and 3~mm, against predicted values of 2.503, 5.006 and
@@ -193,8 +195,8 @@ geometries at $\sigma_m=2$~mm, 100 single epochs each. The line is the
 closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
 Points lie slightly below it because a median is below the RMS of the same
 error distribution. Open markers denote the five geometries that did not fix the
-integers correctly in every one of their 100 epochs; a wrong fix displaces the
-baseline by a wavelength-scale amount and places the point above the line.}
+integers correctly in every one of their 100 epochs; their medians are taken
+over all 100 epochs, correct and wrong fixes together.}
 \label{fig:doperr}
 \end{figure}
 

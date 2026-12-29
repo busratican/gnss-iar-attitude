@@ -23,7 +23,8 @@ $A_2$ & $A_3$ & $A_4$ & (m)\\
  
 \begin{table}[!t]
 \caption{Monte Carlo Results Versus Per-Antenna Phase Noise ($N=300$,
-$\alpha=0.001$). RMSE Is Conditional on a Correct Fix (300, 300, 300 and
+$\alpha=0.001$). $\bar{T}$ Is the Mean of the Acceptance Statistic at the
+True Triple. RMSE Is Conditional on a Correct Fix (300, 300, 300 and
 297 Trials) and Is Compared With the Closed-Form Prediction of
 Section~\ref{sec:noise}.}
 \label{tab:mc}

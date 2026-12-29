@@ -19,8 +19,8 @@ geometries at $\sigma_m=2$~mm, 100 single epochs each. The line is the
 closed-form prediction $\sqrt{2}\sigma_m\mathrm{DOP}_b$ and is not a fit.
 Points lie slightly below it because a median is below the RMS of the same
 error distribution. Open markers denote the five geometries that did not fix the
-integers correctly in every one of their 100 epochs; a wrong fix displaces the
-baseline by a wavelength-scale amount and places the point above the line.}
+integers correctly in every one of their 100 epochs; their medians are taken
+over all 100 epochs, correct and wrong fixes together.}
 \label{fig:doperr}
 \end{figure}
 \efloatseparator
