@@ -221,6 +221,48 @@ non-orth.\ $0.5^\circ$ & 0.168 & 0.923 & 0.704 & 0 & $3\times10^{-4}$ & $4\times
 \end{table}
 \efloatseparator
  
+\begin{table*}[!t]
+\caption{\rev{MC-LAMBDA (Code + Phase, All $m$ Satellites) and the Present
+Method (Phase Only, Three Satellites + Validation) on the Same Epochs, $N=200$
+per Cell. $P_s$/$P_f$: MC-LAMBDA Always Fixing; $P_f^{\,r}$: Its Silent-Failure
+Rate With the Ratio Test; $P_s$, $P_u$ of the Present Method, Whose $P_f$ Was
+Zero in Every Cell. Cells Marked $^\dagger$ Could Not Be Verified by the Exact
+Search.}}
+\label{tab:mclambda}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrrrrrrrrrr}
+\toprule
+ & & \multicolumn{5}{c}{$\sigma_m=2$~mm} & \multicolumn{5}{c}{$\sigma_m=3$~mm}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+ & & \multicolumn{3}{c}{MC-LAMBDA} & \multicolumn{2}{c}{This paper} & \multicolumn{3}{c}{MC-LAMBDA} & \multicolumn{2}{c}{This paper}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}
+$m$ & $\sigma_c$ (m) & $P_s$ & $P_f$ & $P_f^{\,r}$ & $P_s$ & $P_u$ & $P_s$ & $P_f$ & $P_f^{\,r}$ & $P_s$ & $P_u$\\
+\midrule
+4$^\dagger$ & 0.1 & 0.150 & 0.850 & 0.030 & 0.995 & 0.005 & 0.190 & 0.810 & 0.080 & 1.000 & 0\\
+ & 0.3$^\dagger$ & 0 & 1.000 & 0 & 0.995 & 0.005 & 0 & 1.000 & 0.005 & 1.000 & 0\\
+ & 1.0$^\dagger$ & 0 & 1.000 & 0 & 0.995 & 0.005 & 0 & 1.000 & 0 & 1.000 & 0\\
+\addlinespace[2pt]
+5 & 0.1 & 0.985 & 0.015 & 0.005 & 1.000 & 0 & 0.985 & 0.015 & 0.005 & 1.000 & 0\\
+ & 0.3$^\dagger$ & 0.140 & 0.860 & 0.140 & 1.000 & 0 & 0.085 & 0.915 & 0.050 & 1.000 & 0\\
+ & 1.0$^\dagger$ & 0 & 1.000 & 0.010 & 1.000 & 0 & 0 & 1.000 & 0.005 & 1.000 & 0\\
+\addlinespace[2pt]
+6 & 0.1 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 0.3 & 0.940 & 0.060 & 0.015 & 1.000 & 0 & 0.825 & 0.175 & 0.035 & 1.000 & 0\\
+ & 1.0$^\dagger$ & 0.040 & 0.960 & 0.070 & 1.000 & 0 & 0.020 & 0.980 & 0.035 & 1.000 & 0\\
+\addlinespace[2pt]
+8 & 0.1 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 0.3 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 1.0 & 1.000 & 0 & 0 & 1.000 & 0 & 0.805 & 0.195 & 0.030 & 1.000 & 0\\
+\addlinespace[2pt]
+14 & 0.1 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 0.3 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 1.0 & 1.000 & 0 & 0 & 1.000 & 0 & 0.995 & 0.005 & 0 & 1.000 & 0\\
+\bottomrule
+\end{tabular}
+\end{table*}
+\efloatseparator
+ 
 \begin{table}[!t]
 \caption{Error Budget for a 1~m Baseline at GPS L1 ($\lambda=0.1903$~m).
 SD Denotes the Between-Antenna Single Difference.}

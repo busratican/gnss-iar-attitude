@@ -23,12 +23,19 @@ Manuscript: `paper/main.pdf` (submitted to *Electrica*).
 
 | Output | Script | Notes |
 |---|---|---|
-| Table I (scenario) | `code/matlab/gen_scenario_ephemeris.m` | writes `code/data/sat.mat`; needs the YUMA almanac for day 322 of 2024 |
-| Tables II, III and Appendix B | `code/matlab/gnss_sd_joint_ia.m` | stored noise, `seed = 1` |
-| Table IV, Fig. 2 and Fig. 3 data | `code/matlab/gen_sweep.m` | `cfg.run_tail = false` |
+| Table II (scenario) | `code/matlab/gen_scenario_ephemeris.m` | writes `code/data/sat.mat`; needs the YUMA almanac for day 322 of 2024 |
+| Tables III and IV | `code/matlab/gnss_sd_joint_ia.m` | stored noise, `seed = 1` |
+| Table VI, Fig. 2 and Fig. 3 data | `code/matlab/gen_sweep.m` | `cfg.run_tail = false` |
 | Fig. 2 | `code/python/make_fig_dop_error.py` | reads `code/output/sweep_results.mat` |
 | Fig. 3 (sky plots) | `code/python/make_fig_sky.py` | reads `code/output/sweep_results.mat`; `--no-letters` makes the Electrica version |
-| Table V (validation with m > 3) | `code/python/mgt3_study.py` | independent implementation |
+| Table V (silent failures, 20 000 epochs) | `code/python/study_silent.py` | writes `code/output/study_silent.csv` |
+| Table VII (validation test) | `code/python/study_mgt3.py` | writes `code/output/study_mgt3.csv` |
+| Table VIII (ablation L / L+O / L+V / L+O+V) | `code/python/study_ablation.py` | writes `code/output/study_ablation.csv` |
+| Table IX (mounting errors) | `code/python/study_mounting.py` | writes `code/output/study_mounting.csv` |
+| Table X (MC-LAMBDA comparison) | `code/python/study_mclambda.py` (uses `mclambda.py`) | writes `code/output/study_mclambda.csv` |
+| Table XII (channel bias, three noise levels) | `code/python/study_bias.py` | writes `code/output/study_bias.csv` |
+| Median-DOP triple (Section IV-C text) | `code/python/study_median_dop.py` | writes `code/output/study_median_dop.csv` |
+| Cross-check of the Python implementation | `code/python/check_table1.py` | reproduces Tables III and IV from the stored noise |
 
 The Python implementation was cross-checked against the MATLAB pipeline:
 on the three-satellite case both give a uniqueness rate of 0.807 at 3 mm,

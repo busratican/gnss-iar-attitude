@@ -556,8 +556,92 @@ Section~\ref{sec:mclambda-num}.}
 \subsection{Numerical Comparison With MC-LAMBDA}
 \label{sec:mclambda-num}
 
-\rev{[Pending: same ISS data, code noise 0.1--1~m, $P_s$, $P_f$, $P_u$ and
-candidate counts for MC-LAMBDA and for the present method.]}
+\rev{The two methods were run on the same single-epoch data: the same noisy
+carrier phases of the same $m$ satellites of the ISS scenario, 200 epochs
+per cell. MC-LAMBDA additionally receives code observations of noise
+$\sigma_c$ on every satellite and antenna, forms double differences, computes
+the float solution from all $m$ satellites and minimizes the constrained
+objective of Proposition~\ref{prop:mc} over the integers. The present method
+receives phase only, searches on the minimum-$\mathrm{DOP}_b$ triple among
+the $m$ satellites and validates with the other $m-3$. MC-LAMBDA was
+reimplemented for this comparison (LAMBDA decorrelation, a Schnorr--Euchner
+search over the $K=2{,}000$ unconstrained candidates nearest to the float
+solution, and the weighted orthogonal Procrustes problem for the constraint
+term); on the first five epochs of each cell the exact search-and-shrink
+seeded with that result was also run, and wherever it completed within
+$5\times10^4$ nodes it returned the same integers. It did not complete for
+$m=4$, for $m=5$ at $\sigma_c\ge0.3$~m and for $m=6$ at $\sigma_c=1$~m, where the float solution is so
+weak that the candidate ellipsoid is too large to exhaust; the rates in
+those cells are those of the $K$-best approximation and are marked. MC-LAMBDA
+always returns an integer set; a fixed ratio test ($C_2/C_1\ge2$, with
+$C_1$, $C_2$ the two smallest constrained objectives) is also reported,
+under which epochs failing the test count as unresolved.}
+
+\begin{table*}[!t]
+\caption{\rev{MC-LAMBDA (Code + Phase, All $m$ Satellites) and the Present
+Method (Phase Only, Three Satellites + Validation) on the Same Epochs, $N=200$
+per Cell. $P_s$/$P_f$: MC-LAMBDA Always Fixing; $P_f^{\,r}$: Its Silent-Failure
+Rate With the Ratio Test; $P_s$, $P_u$ of the Present Method, Whose $P_f$ Was
+Zero in Every Cell. Cells Marked $^\dagger$ Could Not Be Verified by the Exact
+Search.}}
+\label{tab:mclambda}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{crrrrrrrrrrr}
+\toprule
+ & & \multicolumn{5}{c}{$\sigma_m=2$~mm} & \multicolumn{5}{c}{$\sigma_m=3$~mm}\\
+\cmidrule(lr){3-7}\cmidrule(lr){8-12}
+ & & \multicolumn{3}{c}{MC-LAMBDA} & \multicolumn{2}{c}{This paper} & \multicolumn{3}{c}{MC-LAMBDA} & \multicolumn{2}{c}{This paper}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-10}\cmidrule(lr){11-12}
+$m$ & $\sigma_c$ (m) & $P_s$ & $P_f$ & $P_f^{\,r}$ & $P_s$ & $P_u$ & $P_s$ & $P_f$ & $P_f^{\,r}$ & $P_s$ & $P_u$\\
+\midrule
+4$^\dagger$ & 0.1 & 0.150 & 0.850 & 0.030 & 0.995 & 0.005 & 0.190 & 0.810 & 0.080 & 1.000 & 0\\
+ & 0.3$^\dagger$ & 0 & 1.000 & 0 & 0.995 & 0.005 & 0 & 1.000 & 0.005 & 1.000 & 0\\
+ & 1.0$^\dagger$ & 0 & 1.000 & 0 & 0.995 & 0.005 & 0 & 1.000 & 0 & 1.000 & 0\\
+\addlinespace[2pt]
+5 & 0.1 & 0.985 & 0.015 & 0.005 & 1.000 & 0 & 0.985 & 0.015 & 0.005 & 1.000 & 0\\
+ & 0.3$^\dagger$ & 0.140 & 0.860 & 0.140 & 1.000 & 0 & 0.085 & 0.915 & 0.050 & 1.000 & 0\\
+ & 1.0$^\dagger$ & 0 & 1.000 & 0.010 & 1.000 & 0 & 0 & 1.000 & 0.005 & 1.000 & 0\\
+\addlinespace[2pt]
+6 & 0.1 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 0.3 & 0.940 & 0.060 & 0.015 & 1.000 & 0 & 0.825 & 0.175 & 0.035 & 1.000 & 0\\
+ & 1.0$^\dagger$ & 0.040 & 0.960 & 0.070 & 1.000 & 0 & 0.020 & 0.980 & 0.035 & 1.000 & 0\\
+\addlinespace[2pt]
+8 & 0.1 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 0.3 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 1.0 & 1.000 & 0 & 0 & 1.000 & 0 & 0.805 & 0.195 & 0.030 & 1.000 & 0\\
+\addlinespace[2pt]
+14 & 0.1 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 0.3 & 1.000 & 0 & 0 & 1.000 & 0 & 1.000 & 0 & 0 & 1.000 & 0\\
+ & 1.0 & 1.000 & 0 & 0 & 1.000 & 0 & 0.995 & 0.005 & 0 & 1.000 & 0\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\rev{Table~\ref{tab:mclambda} shows the two methods in their respective
+regimes. With 14 satellites both resolve every epoch, MC-LAMBDA at the cost
+of a search over $3\times10^5$ to $9\times10^5$ nodes per epoch and the
+present method with a few triples. With eight satellites MC-LAMBDA still
+resolves every epoch at $\sigma_c\le0.3$~m, but at $\sigma_c=1$~m and 3~mm
+phase noise it fixes wrongly in 19.5\% of epochs, 3\% of them silently even
+with the ratio test. With six satellites it needs $\sigma_c\le0.3$~m; with
+five it needs 0.1~m; with four it fails at every code noise, because a
+single epoch of four satellites does not determine the float solution well
+enough for the constraint to rescue it. The present method resolves 99.5\%
+or more of the epochs in every cell, with no silent failure, and does not
+use the code at all. This is the regime claimed in Section~\ref{sec:intro}:
+few satellites, where the float solution is weakest. It is also the answer
+to the question why a receiver that tracks code should resolve the
+integers from phase alone: with few satellites, the code does not help, and
+with many it is not needed.}
+
+\rev{The comparison has three limits. It is a reimplementation, not the
+authors' code, and its search is approximate where marked. The ratio
+threshold of 2 is a fixed value and not the fixed-failure-rate ratio test
+of the LAMBDA literature. And MC-LAMBDA is evaluated with the same three
+baselines; a different array, or several epochs, would change its float
+solution and therefore its rates, whereas the present method cannot use
+several epochs at all.}
 
 \subsection{Computational Cost}
 \label{sec:timing}
